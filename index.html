@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="color-scheme" content="light dark"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EPF 2"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#14161a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"></head><body><title>EPF 2 – Einsatzprotokoll Feuerwehr Tautenhain</title>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="color-scheme" content="light dark"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EPF 2"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#14161a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><title>EPF 2 – Einsatzprotokoll Feuerwehr Tautenhain</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -44,7 +44,7 @@
 :root[data-theme="d112"] .halarm { background: #ff3b6b; color: #12020a; }
 :root[data-theme="night"] .halarm { background: #5a0d08; color: #ffd6d2; border: 1px solid #c0291f; }
 :root[data-theme="night"] {
-  --bg: #000000; --surface: #0b0000; --fg: #d23a2e; --muted: #94322a; --line: #2e0805; --chip: #150202;
+  --bg: #000000; --surface: #0b0000; --fg: #e0453a; --muted: #cc4a3e; --line: #2e0805; --chip: #150202;
   --accent: #c0291f; --accent-fg: #ffd6d2; --ok: #c0291f; --ok-bg: #1a0402; --warn: #ff5a4d; --warn-bg: #240503; color-scheme: dark;
 }
 :root[data-theme="night"] img, :root[data-theme="night"] video, :root[data-theme="night"] iframe { filter: brightness(.55) sepia(1) hue-rotate(-30deg) saturate(2); }
@@ -156,7 +156,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .accbar .flow { flex: 1 1 100%; font-size: 14px; line-height: 1.5; }
 .accbar > span { flex: 1; min-width: 180px; }
 .accbar button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; font-weight: 600; }
-.nav button { flex: none; touch-action: manipulation; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; min-height: 40px; padding: 0 8px; font-size: 14px; font-weight: 500; }
+.nav button { flex: none; touch-action: manipulation; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; min-height: 44px; padding: 0 8px; font-size: 14px; font-weight: 500; }
 
 /* Karten */
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 16px; margin-top: 16px; align-items: start; }
@@ -460,7 +460,7 @@ textarea.altxt { min-height: 64px; resize: vertical; }
 .navl { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .navl[hidden] { display: none; }
 .lgsw { margin: 2px 0 0; }
-.lgsw .btn { margin: 0; min-height: 40px; padding: 6px 12px; }
+.lgsw .btn { margin: 0; min-height: 44px; padding: 6px 12px; }
 .lgsw .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
 .qstart { display: grid; gap: 6px; margin: -4px 0 4px; }
 .qstart .chips { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
@@ -605,7 +605,7 @@ details.settings select { min-height: 48px; width: 100%; border: 1px solid var(-
 .absrow.ok { border-left-color: var(--ok); color: var(--muted); }
 .absi { font-weight: 800; text-align: center; color: var(--warn); }
 .absrow.ok .absi { color: var(--ok); }
-.absrow .mini { margin: 0; min-height: 40px; min-width: 44px; font-size: 18px; }
+.absrow .mini { margin: 0; min-height: 44px; min-width: 44px; font-size: 18px; }
 .sharebtn { width: 100%; min-height: 56px; font-size: 18px; }
 .absmall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .absmall .btn { width: 100%; margin: 0; padding-left: 6px; padding-right: 6px; }
@@ -774,7 +774,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .atqa .btn { flex: 1 1 140px; min-height: 52px; }
 .atdet { margin-top: 18px !important; }
 /* EPF 2: Rückgängig-Leiste und Spracheingabe */
-.toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); z-index: 50; width: min(560px, calc(100vw - 24px)); display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 12px; background: #1b1d21; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.35); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); z-index: 80; width: min(560px, calc(100vw - 24px)); display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 12px; background: #1b1d21; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.35); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .toast span { flex: 1; min-width: 0; overflow-wrap: break-word; }
 .toast button { flex: none; min-height: 48px; padding: 0 16px; border: 0; border-radius: 10px; background: #ffd400; color: #000; font-weight: 800; }
@@ -785,16 +785,18 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
 .cpdia .btn .ic { color: inherit; }
 .cpst small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* EPF 2: Gesichert-Anzeige, Wischen, Zeitleiste, EPF-Übernahme */
-.hsave { font-size: 11px; font-weight: 700; color: var(--ok); white-space: nowrap; line-height: 1.2; }
+.hsave { font-size: 12px; font-weight: 700; color: var(--ok); white-space: nowrap; line-height: 1.2; }
 .hsave.bad { color: #fff; background: #d32f2f; border-radius: 6px; padding: 1px 6px; }
-body.scrolled .hsave { display: none; }
+body.scrolled .hsave:not(.bad) { display: none; }
+body.offline .brand::after { content: 'OFFLINE'; display: inline-block; margin-left: 8px; padding: 1px 6px; border-radius: 6px; background: #d32f2f; color: #fff; font-size: 11px; letter-spacing: .04em; vertical-align: middle; }
+.savebanner { position: fixed; left: 0; right: 0; top: 0; z-index: 90; background: #d32f2f; color: #fff; font-weight: 800; text-align: center; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; font-size: 15px; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
 #app.swl > :not([hidden]) { animation: swl .22s ease-out; }
 #app.swr > :not([hidden]) { animation: swr .22s ease-out; }
 @keyframes swl { from { transform: translateX(28px); opacity: .4; } }
 @keyframes swr { from { transform: translateX(-28px); opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { #app.swl > *, #app.swr > * { animation: none; } }
 .vfilt { margin-bottom: 8px; }
-.vfilt .chip { min-height: 40px; font-size: 14px; }
+.vfilt .chip { min-height: 44px; font-size: 14px; }
 .vrow.tl { grid-template-columns: 50px 34px minmax(0, 1fr); gap: 8px; align-items: start; border-top: 0; padding: 0; position: relative; }
 .vrow.tl .vt { padding-top: 7px; }
 .vrow.tl .vdot { position: relative; display: flex; justify-content: center; padding: 4px 0; }
@@ -838,7 +840,7 @@ body.glove .mic { width: 64px; min-height: 58px; }
 body.glove .toast button { min-height: 60px; padding: 0 22px; }
 body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 /* EPF 2: Vorlesemodus Lagemeldung */
-.rdov { position: fixed; inset: 0; z-index: 40; background: #0b0d10; color: #f4f5f7; display: grid; grid-template-rows: auto 1fr auto; padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)); }
+.rdov { position: fixed; inset: 0; z-index: 70; background: #0b0d10; color: #f4f5f7; display: grid; grid-template-rows: auto 1fr auto; padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)); }
 .rdh { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 2px solid #c8102e; }
 .rdh b { font-family: var(--font-d); font-size: 22px; text-transform: uppercase; letter-spacing: .05em; flex: 1; }
 .rdh span { font-family: var(--font-d); font-size: 22px; font-variant-numeric: tabular-nums; color: #9ca2ab; }
@@ -857,6 +859,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 .rdfoot .rdsent { flex: 1 1 100%; background: #1f7a3f; border-color: #1f7a3f; color: #fff; }
 .cpdia .btn { min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 </style>
+</head><body>
 
 <div class="top"><div class="top-in">
   <div class="top-row">
@@ -871,7 +874,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 <main class="wrap"><div class="grid" id="app"></div>
 <p class="foot">Alle Eingaben, Fotos und Videos liegen nur in diesem Browser auf diesem Gerät. Nach dem Einsatz Bericht kopieren und Medien über Sichern ablegen. Befehlsschema und Abläufe gegen die aktuelle FwDV 3 und die Thüringer Vorgaben prüfen.</p></main>
 
-<script src="drohne.js?v=13"></script>
+<script src="drohne.js?v=14"></script>
 <script>
 (function () {
   try { if (!document.documentElement.lang) document.documentElement.lang = 'de'; } catch (e) { /* Sprache */ }
@@ -1037,7 +1040,12 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   function fresh() { return { f: { datum: todayS() }, c: {}, crew: {}, chk: {}, zf: false, diary: [], at: {}, fk: {}, ab: [{}, {}, {}], vb: {}, note: '', lage: [], draft: '', media: [], gm: {}, gg: {}, rk: {}, loc: {}, rc: {} }; }
   var KT0 = [['Notruf Feuerwehr / Rettungsdienst', '112'], ['Polizei', '110'], ['Leitstelle', ''], ['Autobahnmeisterei', ''], ['Notfallleitstelle Bahn / Notfallmanager', ''], ['Bahnhof / Streckenverantwortlicher', ''], ['Netzbetreiber Strom (Störung)', ''], ['Gasversorger (Störung)', ''], ['Wasserversorger (Störung)', ''], ['Untere Wasserbehörde / Umweltamt', ''], ['Abschleppdienst', ''], ['Kreisbrandmeister', ''], ['Gemeinde / Bürgermeister', ''], ['Notfallseelsorge (PSNV)', ''], ['Giftinformationszentrum', '']];
   function load() {
-    try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); S = JSON.parse(raw); } catch (e) {
+      S = null;
+      /* Beschädigte Daten nicht beim nächsten Speichern überschreiben: Rohtext beiseitelegen */
+      if (raw) { try { localStorage.setItem(KEY + '-defekt', raw); } catch (e2) { /* kein Platz */ } setTimeout(function () { toast('Gespeicherte Daten waren beschädigt – Kopie unter „' + KEY + '-defekt“ aufbewahrt.', null, 10000); }, 500); }
+    }
     if (!S || typeof S !== 'object') S = {};
     if (!CFG[S.mode]) S.mode = 'brand';
     if (!S.e || typeof S.e !== 'object') {
@@ -1045,6 +1053,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       S.e = old[S.mode] || old.brand || old.thl || null;
     }
     delete S.m;
+    if (S.e && typeof S.e === 'object') archNorm(S.e); /* fehlende Felder älterer Stände ergänzen */
     if (!S.open || typeof S.open !== 'object') S.open = { 'sec-daten': true };
     if (!Array.isArray(S.names)) S.names = [];
     if (!Array.isArray(S.kt)) { S.kt = KT0.map(function (x) { return { n: x[0], t: x[1] }; }); S.ktv = 2; }
@@ -1060,24 +1069,41 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var ach = false;
     if (!AUTO_BUSY) { AUTO_BUSY = true; try { ach = autoFill(S.e); } catch (e) { ach = false; } AUTO_BUSY = false; }
     SAVED.ok = false;
-    for (var tries = 0; tries < 12; tries++) {
-      try { localStorage.setItem(KEY, JSON.stringify(S)); SAVED.ok = true; SAVED.t = nowT(); break; } catch (e) {
-        /* Speicher voll: ältesten archivierten Einsatz entfernen und nochmal versuchen */
-        /* Nur bei wirklich vollem Speicher; andere Fehler (Speicher gesperrt) dürfen das Archiv nicht leeren */
-        var full = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
-        if (full && S.arch && S.arch.length) { var old = S.arch.pop(); ((old.e && old.e.media) || []).forEach(function (m) { mDel(m.id); }); } else break;
+    var json = JSON.stringify(S);
+    try { localStorage.setItem(KEY, json); SAVED.ok = true; SAVED.t = nowT(); } catch (e) {
+      /* Speicher voll: nur den ältesten archivierten Einsatz entfernen (höchstens einen je Fehler) und deutlich melden.
+         Andere Fehler (Speicher gesperrt) dürfen das Archiv nicht leeren. */
+      var full = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
+      if (full && S.arch && S.arch.length) {
+        var old = S.arch.pop();
+        try { localStorage.setItem(KEY, JSON.stringify(S)); SAVED.ok = true; SAVED.t = nowT(); ((old.e && old.e.media) || []).forEach(function (m) { mDel(m.id); }); }
+        catch (e2) { S.arch.push(old); }
+        if (SAVED.ok) { var of = (old.e && old.e.f) || {}; setTimeout(function () { toast('Speicher voll: ältester Archiv-Einsatz (' + (of.datum || '?') + (of.ort ? ', ' + of.ort : '') + ') wurde entfernt. Bitte Archiv als Datei sichern!', null, 10000); }, 50); }
       }
     } savePaint(); try { refreshBadges(); headWx(); headStatus(); if (ach) upd(); } catch (e) { /* Anzeige */ } }
   /* EPF 2: „Gesichert“-Anzeige in der Kopfzeile */
   var SAVED = { ok: null, t: '' };
   function savePaint() {
+    /* Dauerhaftes Banner, solange das Speichern scheitert (verschwindet nicht beim Scrollen) */
+    var bn = document.getElementById('savebanner');
+    if (SAVED.ok === false && !bn) { bn = h('div', { id: 'savebanner', class: 'savebanner', role: 'alert', text: '⚠ Eingaben werden NICHT gespeichert (Speicher voll oder gesperrt). Bericht jetzt teilen oder kopieren!' }); document.body.append(bn); }
+    else if (SAVED.ok && bn) bn.remove();
     var el = document.getElementById('hsave'); if (!el || SAVED.ok == null) return;
     el.textContent = SAVED.ok ? '✓ gesichert ' + SAVED.t : '⚠ NICHT gesichert';
     el.className = 'hsave' + (SAVED.ok ? '' : ' bad');
     el.title = SAVED.ok ? 'Alle Eingaben sind auf diesem Gerät gespeichert (zuletzt ' + SAVED.t + ' Uhr).' : 'Speichern fehlgeschlagen: Speicher voll oder gesperrt. Bericht sichern!';
   }
+  /* Für Rückmeldungen, die später eintreffen (Standort, Fotos): noch derselbe Einsatz?
+     Nach „Rückgängig“ ist S.e ein neues Objekt mit gleichem Inhalt – dann dorthin schreiben; nach Beenden/Wechsel verwerfen. */
+  function curE(d) {
+    var e = S.e; if (!e || !d) return null; if (e === d) return d;
+    var a = d.f || {}, b = e.f || {};
+    var d0 = (d.diary || [])[0], e0 = (e.diary || [])[0];
+    return a.datum === b.datum && String(a.alarm || '') === String(b.alarm || '') && JSON.stringify(d0 || null) === JSON.stringify(e0 || null) ? e : null;
+  }
   function D() {
     var d = S.e || (S.e = fresh());
+    archNorm(d);
     if (!d.lage) d.lage = [];
     if (!d.media) d.media = [];
     if (!d.gm) d.gm = {};
@@ -1177,7 +1203,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
           return mPut(id, b).then(function (ok) {
             if (!ok) failed++;
             var en = { id: id, t: nowT(), k: vid ? 'vid' : 'img', c: '', n: f.name || '', e: extOf(b, vid) };
-            d.media.push(en);
+            var dc = curE(d); if (!dc) { mDel(id); failed++; return; } /* Einsatz inzwischen beendet oder gewechselt */
+            d = dc; d.media = d.media || []; d.media.push(en);
             if (onAdd) onAdd(en);
             save();
           });
@@ -1258,6 +1285,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     v = String(v || '').trim();
     if (v.length < 2) return;
     var low = v.toLowerCase();
+    if (S.namesDel) S.namesDel = S.namesDel.filter(function (n) { return n !== low; }); /* bewusst neu eingetragen */
     S.names = S.names.filter(function (n) { return n.toLowerCase() !== low; });
     S.names.unshift(v);
     if (S.names.length > 150) S.names.length = 150;
@@ -1316,12 +1344,12 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       ['word/document.xml', doc]
     ]);
   }
-  function saveDocx(cfg, d, st, zw) {
+  function saveDocx(cfg, d, st, zw, onOk) {
     var blob;
     try { blob = makeDocx(report(cfg, d, zw).split('\n')); } catch (e) { st.textContent = 'Word-Datei konnte nicht erstellt werden.'; return; }
     var name = (zw ? 'Zwischenbericht_' : 'Einsatzbericht_') + String(d.f.nr || d.f.datum || cfg.label).replace(/[^A-Za-z0-9ÄÖÜäöüß.-]+/g, '-') + '.docx';
     if (DL) {
-      DL.save({ filename: name, data: blob }).then(function () { st.textContent = 'Word-Datei gesichert: ' + name; }, function (e) {
+      DL.save({ filename: name, data: blob }).then(function () { st.textContent = 'Word-Datei gesichert: ' + name; if (onOk) onOk(); }, function (e) {
         st.textContent = e && e.code === 'declined' ? 'Abgebrochen.' : (e && e.code === 'host_unavailable' ? 'Speichern in dieser App nicht möglich. Seite im Browser öffnen oder „Bericht erstellen und kopieren“ nutzen.' : 'Speichern nicht möglich.');
       });
       return;
@@ -1330,6 +1358,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
     st.textContent = 'Download gestartet: ' + name;
+    if (onOk) onOk();
   }
   function timeField(label, obj, key) {
     var i = h('input', { type: 'time', value: obj[key] || '', 'aria-label': label, oninput: function () { obj[key] = i.value; save(); upd(); } });
@@ -1374,7 +1403,41 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     clearTimeout(TOAST_T); TOAST_T = setTimeout(hide, ms || (undo ? 8000 : 3000));
   }
   /* Zustand vorher merken; „Rückgängig“ stellt ihn wieder her */
-  function snapUndo() { var snap = JSON.stringify(S); return function () { S = JSON.parse(snap); EVQ = null; save(); render(); }; }
+  /* Nimmt NUR die eine Aktion zurück: Was danach geändert wurde (z. B. Atemschutzdruck, weitere Einträge), bleibt erhalten.
+     Dreiwege-Abgleich: vorher (b), direkt nach der Aktion (a), jetzt (c). */
+  function jeq(x, y) { return JSON.stringify(x) === JSON.stringify(y); }
+  function undo3(b, a, c) {
+    if (jeq(c, a)) return b === undefined ? undefined : JSON.parse(JSON.stringify(b));
+    if (Array.isArray(b) && Array.isArray(a) && Array.isArray(c)) {
+      var p = 0; while (p < b.length && p < a.length && jeq(b[p], a[p])) p++;
+      var s = 0; while (s < b.length - p && s < a.length - p && jeq(b[b.length - 1 - s], a[a.length - 1 - s])) s++;
+      var bm = b.slice(p, b.length - s), am = a.slice(p, a.length - s);
+      if (!jeq(c.slice(0, p), a.slice(0, p)) || !jeq(c.slice(p, p + am.length), am)) return c;
+      return c.slice(0, p).concat(JSON.parse(JSON.stringify(bm)), c.slice(p + am.length));
+    }
+    var isO = function (o) { return o && typeof o === 'object' && !Array.isArray(o); };
+    if (isO(b) && isO(a) && isO(c)) {
+      var r = {}, keys = {};
+      [b, a, c].forEach(function (o) { Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
+      Object.keys(keys).forEach(function (k) {
+        var v = jeq(a[k], b[k]) ? c[k] : (c[k] === undefined && a[k] !== undefined ? undefined : undo3(b[k], a[k], c[k]));
+        if (v !== undefined) r[k] = v;
+      });
+      return r;
+    }
+    return c; /* danach erneut geändert: neuere Eingabe gewinnt */
+  }
+  function snapUndo() {
+    var before = JSON.stringify(S), after = null;
+    setTimeout(function () { after = JSON.stringify(S); }, 0); /* Stand direkt nach der Aktion */
+    var fn = function () {
+      if (after == null) after = JSON.stringify(S);
+      S = undo3(JSON.parse(before), JSON.parse(after), JSON.parse(JSON.stringify(S))) || {};
+      EVQ = null; save(); render();
+    };
+    fn.mark = function () { after = JSON.stringify(S); }; /* bei Aktionen, die erst später fertig werden */
+    return fn;
+  }
   function undoable(msg, fn) { return function () { var u = snapUndo(); fn(); toast(msg, u); }; }
   /* ---------- EPF 2: Spracheingabe (Web Speech API, Deutsch) ---------- */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, REC = null;
@@ -1709,9 +1772,11 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     btn.disabled = true; st.textContent = 'Standort wird ermittelt …';
     var done = function (msg) { btn.disabled = false; st.textContent = msg; };
     locate().then(function (L) {
+      var d0 = curE(d); if (!d0) { done('Einsatz wurde inzwischen gewechselt – Standort nicht übernommen.'); return; } d = d0;
       d.loc = { lat: L.lat, lon: L.lon, acc: L.acc, t: L.t };
       var gps = L.lat.toFixed(5) + ', ' + L.lon.toFixed(5);
       var fill = function (ort, str, how) {
+        var d1 = curE(d); if (!d1) { done('Einsatz wurde inzwischen gewechselt – Adresse nicht übernommen.'); return; } d = d1;
         if (ort) { d.f.ort = ort; ortI.value = ort; }
         d.f.str = str || ('GPS ' + gps); strI.value = d.f.str;
         d.diary.push({ t: nowT(), x: 'Einsatzort per Standort: ' + [d.f.str, ort].filter(Boolean).join(', ') + ' (GPS ' + gps + ')' });
@@ -2715,11 +2780,19 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   var UST = [['r', 'Alarmieren'], ['y', 'Auf dem Weg'], ['g', 'Vor Ort']];
   var FZ = ['LF 10', 'LF 20', 'HLF 10', 'HLF 20', 'TLF 3000', 'TLF 4000', 'KLF', 'TSF-W', 'MLF', 'DLK 23-12', 'RW', 'GW-L', 'GW-G', 'GW-A', 'MTW', 'ELW 1', 'KdoW', 'SW 2000', 'WLF', 'Sonstiges'];
   function unitCount(d) { var c = [0, 0, 0]; (d.nu || []).forEach(function (u) { c[u.s || 0]++; }); return c; }
+  /* Stärke einer Einheit lesen: „1/8/9“ = Führung/Mannschaft/Gesamt (wie die App sie anzeigt),
+     „1/2/19/22“ = Zugführer/Unterführer/Mannschaft/Gesamt, „1/2/8“ (Summe passt nicht) = ZF/GF/Mannschaft, „9“ = Gesamtzahl */
+  function crewParse(b) {
+    var p = String(b || '').split('/').map(function (x) { return parseInt(x, 10) || 0; });
+    if (p.length >= 4) return [p[0] + p[1], p[2]];
+    if (p.length === 3) return p[2] === p[0] + p[1] ? [p[0], p[1]] : [p[0] + p[1], p[2]];
+    if (p.length === 2) return [p[0], p[1]];
+    return [0, p[0]];
+  }
   function unitCrew(d) {
     var f = 0, m = 0, a = 0;
     (d.nu || []).forEach(function (u) {
-      var p = String(u.b || '').split('/').map(function (x) { return parseInt(x, 10) || 0; });
-      if (p.length >= 3) { f += p[0] + p[1]; m += p[2]; } else if (p.length === 2) { f += p[0]; m += p[1]; } else { m += p[0]; }
+      var p = crewParse(u.b); f += p[0]; m += p[1];
       a += parseInt(u.agt, 10) || 0;
     });
     return { f: f, m: m, a: a, txt: stk(f, m, a), any: f + m + a > 0 };
@@ -2728,8 +2801,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var own = crewCount(d), f = own.gf, m = own.ma, a = own.agt;
     (d.nu || []).forEach(function (u) {
       if ((u.s || 0) !== 2) return;
-      var p = String(u.b || '').split('/').map(function (x) { return parseInt(x, 10) || 0; });
-      if (p.length >= 3) { f += p[0] + p[1]; m += p[2]; } else if (p.length === 2) { f += p[0]; m += p[1]; } else { m += p[0]; }
+      var p = crewParse(u.b); f += p[0]; m += p[1];
       a += parseInt(u.agt, 10) || 0;
     });
     return { f: f, m: m, a: a, txt: stk(f, m, a), any: f + m + a > 0 };
@@ -2776,7 +2848,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         var del = h('button', { type: 'button', class: 'btn ghost danger' }, 'Einheit entfernen');
         del.onclick = undoable('Einheit entfernt', function () { d.nu.splice(i, 1); save(); draw(); sum(); });
         box.append(h('div', { class: 'unit' }, u.src ? h('h4', { class: 'usrc', text: u.src }) : null,
-          h('div', { class: 'fields' }, labeled('Feuerwehr', wf), labeled('Fahrzeug', fz), labeled('Besatzung', textField('Besatzung ' + (i + 1), u, 'b', { ph: 'z. B. 1/8 oder 6' })), labeled('davon AGT', (function () { var a = textField('AGT ' + (i + 1), u, 'agt', { cap: 'none', ph: 'Anzahl' }); a.setAttribute('inputmode', 'numeric'); return a; })())),
+          h('div', { class: 'fields' }, labeled('Feuerwehr', wf), labeled('Fahrzeug', fz), labeled('Besatzung', textField('Besatzung ' + (i + 1), u, 'b', { ph: 'z. B. 1/8/9, 1/8 oder 9' })), labeled('davon AGT', (function () { var a = textField('AGT ' + (i + 1), u, 'agt', { cap: 'none', ph: 'Anzahl' }); a.setAttribute('inputmode', 'numeric'); return a; })())),
           amp, tm, h('div', { class: 'tools', style: 'margin-top:8px' }, del)));
       });
     }
@@ -3166,7 +3238,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         var u = used[n.toLowerCase()];
         var b = h('button', { type: 'button', class: 'chip' + (edit ? ' del' : ''), 'aria-pressed': !edit && !!u, 'aria-label': edit ? n + ' aus der Liste löschen' : (u ? n + ', eingeteilt als ' + u + '. Antippen nimmt den Namen wieder heraus.' : n + ' einteilen') }, edit ? n + '  ✕' : n);
         b.onclick = function () {
-          if (edit) { S.names = S.names.filter(function (x) { return x !== n; }); nameOpts(); save(); drawNames(); return; }
+          if (edit) { S.names = S.names.filter(function (x) { return x !== n; }); S.namesDel = (S.namesDel || []).concat([n.toLowerCase()]).slice(-150); nameOpts(); save(); drawNames(); return; }
           if (u) { d.crew[u].n = ''; inputs[u].value = ''; act = u; nst.textContent = n + ' herausgenommen.'; }
           else {
             var tgt = act || ROLES.filter(function (r) { return !nm(r); })[0];
@@ -3468,6 +3540,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         if (!hasAdr) { EVQ = null; if (EV_REDRAW) EV_REDRAW(); openOnly('sec-daten'); setTimeout(function () { var b = document.querySelector('button[aria-label="Aktuellen Standort als Einsatzort eintragen"]'); if (b) b.click(); }, 60); return; }
         loc.disabled = true; locSt.textContent = 'Standort wird ermittelt …';
         locate().then(function (L) {
+          var dc = curE(d); if (!dc) { loc.disabled = false; locSt.textContent = 'Einsatz gewechselt – nicht übernommen.'; return; } d = dc;
           d.loc = { lat: L.lat, lon: L.lon, acc: L.acc, t: L.t };
           d.diary.push({ t: nowT(), x: 'Standort an der Einsatzstelle festgehalten: ' + L.lat.toFixed(5) + ', ' + L.lon.toFixed(5) });
           loc.textContent = '✓ Standort gemerkt'; locSt.textContent = L.acc ? 'Genauigkeit ca. ' + Math.round(L.acc) + ' m' : ''; evRefresh();
@@ -3750,7 +3823,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       drawQuick();
     }
     /* EPF 2: Schnell-Eingabe für den gewählten Trupp – Druck antippen statt drehen */
-    function qDone(msg) { try { if (navigator.vibrate && S.vib !== false) navigator.vibrate(40); } catch (e) { /* kein Vibrieren */ } QMSG = { t: Date.now(), x: msg }; save(); render(); }
+    function qDone(msg, un) { try { if (navigator.vibrate && S.vib !== false) navigator.vibrate(40); } catch (e) { /* kein Vibrieren */ } QMSG = { t: Date.now(), x: msg }; save(); render(); if (un) toast(msg, un); }
     function pBtns(from, n, rzv, onPick) {
       var g = h('div', { class: 'atpg' });
       for (var i = 0; i < n; i++) {
@@ -3777,13 +3850,14 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         }));
       } else if (s.run) {
         quick.append(h('p', { class: 'atqt', text: 'Abfrage: niedrigsten Druck im Trupp antippen (Uhrzeit jetzt).' + (s.rzv != null ? ' Rot = Rückzugsdruck (' + s.rzv + ' bar).' : '') }));
-        quick.append(pBtns(base - 10, Math.max(5, Math.floor((base - 10 - 50) / 10) + 1), s.rzv, function (v) {
+        /* erster Knopf = gleicher Druck wie bei der letzten Abfrage */
+        quick.append(pBtns(base, Math.max(5, Math.floor((base - 50) / 10) + 1), s.rzv, function (v) {
           o.zw.push({ t: nowT(), p: String(v), q: 1 });
           qDone(tp[1] + ': ' + v + ' bar um ' + nowT() + (s.rzv != null && v <= s.rzv ? ' – RÜCKZUG einleiten!' : ''));
         }));
-        if (o.h == null || o.h === '') acts.append(h('button', { type: 'button', class: 'btn', disabled: lp == null || !o.zw.length ? true : null, onclick: function () { o.h = String(lp); if (!String(o.ht || '').trim()) o.ht = nowT(); qDone(tp[1] + ': Einsatzziel um ' + o.ht + ' mit ' + lp + ' bar – Rückzugsdruck wird berechnet'); } }, 'Ziel erreicht' + (lp != null && o.zw.length ? ' (' + lp + ' bar)' : '')));
-        if (!String(o.r || '').trim()) acts.append(h('button', { type: 'button', class: 'btn', onclick: function () { o.r = nowT(); qDone(tp[1] + ': Rückzug um ' + o.r); } }, 'Rückzug'));
-        acts.append(h('button', { type: 'button', class: 'btn', onclick: function () { o.e = nowT(); qDone(tp[1] + ': Ende um ' + o.e + '. Jetzt Enddruck antippen.'); } }, 'Trupp raus (Ende)'));
+        if (o.h == null || o.h === '') acts.append(h('button', { type: 'button', class: 'btn', disabled: lp == null || !o.zw.length ? true : null, onclick: function () { var un = snapUndo(); o.h = String(lp); if (!String(o.ht || '').trim()) o.ht = nowT(); qDone(tp[1] + ': Einsatzziel um ' + o.ht + ' mit ' + lp + ' bar – Rückzugsdruck wird berechnet', un); } }, 'Ziel erreicht' + (lp != null && o.zw.length ? ' (' + lp + ' bar)' : '')));
+        if (!String(o.r || '').trim()) acts.append(h('button', { type: 'button', class: 'btn', onclick: function () { var un = snapUndo(); o.r = nowT(); qDone(tp[1] + ': Rückzug um ' + o.r, un); } }, 'Rückzug'));
+        acts.append(h('button', { type: 'button', class: 'btn', onclick: function () { var un = snapUndo(); o.e = nowT(); qDone(tp[1] + ': Ende um ' + o.e + '. Jetzt Enddruck antippen.', un); } }, 'Trupp raus (Ende)'));
         var lz = o.zw[o.zw.length - 1];
         if (lz && lz.q) acts.append(h('button', { type: 'button', class: 'btn ghost', onclick: function () { o.zw.pop(); qDone('Abfrage ' + lz.t + ' (' + lz.p + ' bar) zurückgenommen'); } }, 'Letzte Abfrage zurück'));
       } else if (!String(o.ef || '').trim() && !String(o.em || '').trim()) {
@@ -4045,12 +4119,18 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   /* „Neuer Einsatz“ löscht nicht: Der bisherige Einsatz kommt ins Archiv. Die letzten ARCH_MAX bleiben auf dem Gerät,
      Fotos und Videos nur bei den letzten ARCH_FOTO (danach bleibt nur die Liste der Fotos im Bericht). */
   var ARCH_MAX = 50, ARCH_FOTO = 10;
-  function hasData(d) { return !!d && ((d.diary || []).length || (d.lage || []).length || (d.media || []).length || d.lg || Object.keys(d.f || {}).some(function (k) { return k !== 'datum' && k !== 'temp' && k !== 'tempAuto' && String(d.f[k] || '').trim(); })); }
+  function hasData(d) { return !!d && ((d.diary || []).length || (d.lage || []).length || (d.media || []).length || d.lg || Object.keys(d.at || {}).some(function (k) { var o = d.at[k]; return o && typeof o === 'object' && (String(o.a || '').trim() || (o.zw || []).length); }) || Object.keys(d.f || {}).some(function (k) { return k !== 'datum' && k !== 'temp' && k !== 'tempAuto' && String(d.f[k] || '').trim(); })); }
   function archTitle(a) { var d = a.e || {}, L = lageById(d.lg); return [d.f && d.f.datum, d.f && d.f.alarm ? d.f.alarm + ' Uhr' : '', L ? L.name : CFG[a.mode] ? CFG[a.mode].label : '', adr(d)].filter(Boolean).join(' · '); }
   function archTrim() {
-    var A = S.arch || [];
-    while (A.length > ARCH_MAX) { var old = A.pop(); ((old.e && old.e.media) || []).forEach(function (m) { mDel(m.id); }); }
-    A.forEach(function (a, i) { if (i >= ARCH_FOTO) ((a.e && a.e.media) || []).forEach(function (m) { if (!m.gone) { mDel(m.id); m.gone = true; } }); });
+    var A = S.arch || [], r = { cut: 0, fotos: 0 };
+    while (A.length > ARCH_MAX) { var old = A.pop(); r.cut++; ((old.e && old.e.media) || []).forEach(function (m) { mDel(m.id); }); }
+    /* Fotos bleiben bei den letzten ARCH_FOTO Einsätzen, die noch Fotos haben (importierte Einsätze ohne Fotos zählen nicht mit) */
+    var withFoto = 0;
+    A.forEach(function (a) {
+      var live = ((a.e && a.e.media) || []).filter(function (m) { return !m.gone; }); if (!live.length) return;
+      if (withFoto++ >= ARCH_FOTO) live.forEach(function (m) { mDel(m.id); m.gone = true; r.fotos++; });
+    });
+    return r;
   }
   function archPush(e, mode) {
     if (!hasData(e)) { ((e && e.media) || []).forEach(function (m) { mDel(m.id); }); return; }
@@ -4112,7 +4192,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     copy.forEach(function (a) { ((a.e && a.e.media) || []).forEach(function (m) { if (m && m.id) ids.push(m.id); }); });
     epfMediaCopy(ids).then(function (nf) {
       S.arch = (S.arch || []).concat(copy).sort(function (a, b) { return new Date(b.at) - new Date(a.at); }).slice(0, ARCH_MAX);
-      save(); render();
+      save(); render(); un.mark();
       toast(copy.length + (copy.length === 1 ? ' Einsatz' : ' Einsätze') + ' aus EPF übernommen' + (nf ? ', ' + nf + ' Fotos' : ''), un, 10000);
     });
   }
@@ -4197,8 +4277,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         /* Fotos stecken nicht in der Datei: als fehlend markieren */
         add.forEach(function (a) { a.mode = CFG[a.mode] ? a.mode : 'brand'; (a.e.media || []).forEach(function (m) { m.gone = true; }); });
         S.arch = (S.arch || []).concat(add).sort(function (x, y) { return archDate(y) - archDate(x); });
-        archTrim(); save(); render();
-        var st2 = document.querySelector('.archv .status'); if (st2) st2.textContent = add.length ? add.length + (add.length === 1 ? ' Einsatz' : ' Einsätze') + ' übernommen' + (neu.length > add.length ? ', ' + (neu.length - add.length) + ' waren schon da.' : '.') : 'Nichts Neues in der Datei.';
+        var tr = archTrim(); save(); render();
+        var st2 = document.querySelector('.archv .status'); if (st2) st2.textContent = (add.length ? add.length + (add.length === 1 ? ' Einsatz' : ' Einsätze') + ' übernommen' + (neu.length > add.length ? ', ' + (neu.length - add.length) + ' waren schon da.' : '.') : 'Nichts Neues in der Datei.') + (tr.cut ? ' Archiv auf ' + ARCH_MAX + ' Einsätze begrenzt: ' + tr.cut + ' älteste entfernt.' : '') + (tr.fotos ? ' ' + tr.fotos + ' Fotos älterer Einsätze entfernt.' : '');
       };
       r.onerror = function () { st.textContent = 'Datei konnte nicht gelesen werden.'; };
       r.readAsText(f);
@@ -4263,11 +4343,16 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     S.e = fresh(); S.mode = 'brand'; S.lagOpen = false; S.showAll = false; S.open = {};
     S.idle = true; S.idleTool = false; S.view = null;
     save(); render(); try { window.scrollTo(0, 0); } catch (e) { /* kein Scrollen */ }
+    /* Daten liegen nur auf dem Gerät: alle 5 Einsätze an die Sicherung als Datei erinnern */
+    var na = (S.arch || []).length;
+    toast('Einsatz im Archiv gespeichert.' + (na && na % 5 === 0 ? ' Tipp: Archiv öffnen → „Ganzes Archiv als Datei sichern“ (Daten liegen nur auf diesem Gerät).' : ''), null, na % 5 === 0 ? 9000 : 3000);
   }
   /* Vom Startbildschirm: Einsatz anlegen. Was vorher in der Toolbox eingetragen wurde (z. B. Gefahrgut, Atemschutz), bleibt im Einsatz. */
   function startEinsatz() {
     var d = S.e || (S.e = fresh());
-    if (!String(d.f.alarm || '').trim()) { d.f.alarm = nowT(); d.f.alarmAuto = true; }
+    /* Neuer Einsatz: Datum und Alarmzeit von jetzt (fresh() lief schon beim Beenden des vorigen Einsatzes) */
+    if (!String(d.f.alarm || '').trim()) { d.f.alarm = nowT(); d.f.alarmAuto = true; d.f.datum = todayS(); }
+    else if (d.f.datum !== todayS()) toast('Hinweis: Einsatzdatum ist ' + (d.f.datum || '–') + ' – bei Bedarf unter Alarm ändern.', null, 6000);
     d.diary = d.diary || []; d.diary.push({ t: nowT(), x: 'Einsatz angelegt' });
     S.idle = false; S.idleTool = false; S.view = null; S.lagOpen = false; S.showAll = false; S.open = { 'sec-daten': true }; S.tab = 'jetzt';
     save(); render(); openOnly('sec-daten');
@@ -4301,7 +4386,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     S.arch.splice(i, 1);
     archPush(S.e, S.mode);
     S.idle = false; S.idleTool = false; S.view = null;
-    S.e = a.e; S.mode = CFG[a.mode] ? a.mode : 'brand'; S.lagOpen = false;
+    S.e = archNorm(a.e); S.mode = CFG[a.mode] ? a.mode : 'brand'; S.lagOpen = false;
     save(); render(); try { window.scrollTo(0, 0); } catch (e) { /* kein Scrollen */ }
   }
   function backupName() { var d = S.e || {}; return 'Einsatzsicherung_' + String((d.f && (d.f.nr || d.f.datum)) || todayS()).replace(/[^A-Za-z0-9ÄÖÜäöüß.-]+/g, '-') + '_' + nowT().replace(':', '') + '.json'; }
@@ -4319,7 +4404,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     go.onclick = armed(function () {
       if (!pending) return;
       archPush(S.e, S.mode);
-      S.e = pending.e; if (CFG[pending.mode]) S.mode = pending.mode;
+      S.e = archNorm(pending.e); if (CFG[pending.mode]) S.mode = pending.mode;
       (pending.names || []).forEach(function (n) { if (S.names.indexOf(n) < 0) S.names.push(n); });
       S.wehren = S.wehren || []; (pending.wehren || []).forEach(function (n) { if (S.wehren.indexOf(n) < 0) S.wehren.push(n); });
       S.kt = S.kt || []; (Array.isArray(pending.kt) ? pending.kt : []).forEach(function (k) {
@@ -4507,13 +4592,15 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     }
     function mailIt() {
       var z = zw(), txt = report(cfg, d, z), to = (S.mail || '').trim(), body = txt, cut = false;
-      while (encodeURIComponent(body).length > 5500 && body.length > 200) { body = body.slice(0, Math.floor(body.length * 0.9)); cut = true; }
+      /* nach Zeichen kürzen (Array.from), damit kein Emoji zerteilt wird – sonst wirft encodeURIComponent */
+      while (encodeURIComponent(body).length > 5500 && body.length > 200) { var ch = Array.from(body); body = ch.slice(0, Math.floor(ch.length * 0.9)).join(''); cut = true; }
       if (cut) body = body.replace(/\n[^\n]*$/, '') + '\n[… gekürzt, der vollständige Text steht in der Zwischenablage oder in der Word-Datei]';
       try { navigator.clipboard.writeText(txt).catch(function () {}); } catch (e) { /* Zwischenablage nicht verfügbar */ }
       var a = h('a', { href: 'mailto:' + encodeURIComponent(to).replace(/%40/g, '@').replace(/%2C/g, ',') + '?subject=' + encodeURIComponent(repSubj(d, z)) + '&body=' + encodeURIComponent(body) });
       document.body.append(a); a.click(); a.remove();
-      markSent(d, 'per E-Mail', z);
-      st.textContent = 'E-Mail wird vorbereitet. Öffnet sich kein Mailprogramm, ist der Text in der Zwischenablage.' + (cut ? ' Der Text in der E-Mail ist gekürzt.' : '');
+      /* Erst als verschickt vermerken, wenn die E-Mail wirklich raus ist */
+      st.textContent = 'E-Mail wird vorbereitet. Öffnet sich kein Mailprogramm, ist der Text in der Zwischenablage.' + (cut ? ' Der Text in der E-Mail ist gekürzt.' : '') + ' ';
+      st.append(h('button', { type: 'button', class: 'btn ghost', onclick: function () { markSent(d, 'per E-Mail', z); st.textContent = 'Als verschickt vermerkt.'; } }, 'E-Mail ist verschickt'));
     }
     var to = h('p', { class: 'sub', style: 'margin:0' });
     hooks.push(function () {
@@ -4526,7 +4613,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       h('div', { class: 'tools' }, shareB),
       h('div', { class: 'tools absmall' },
         h('button', { type: 'button', class: 'btn ghost', onclick: copyIt }, 'Kopieren'),
-        h('button', { type: 'button', class: 'btn ghost', onclick: function () { var z = zw(); saveDocx(cfg, d, st, z); markSent(d, 'als Word-Datei gespeichert', z); } }, 'Word-Datei'),
+        h('button', { type: 'button', class: 'btn ghost', onclick: function () { var z = zw(); saveDocx(cfg, d, st, z, function () { markSent(d, 'als Word-Datei gespeichert', z); }); } }, 'Word-Datei'),
         h('button', { type: 'button', class: 'btn ghost', onclick: mailIt }, 'E-Mail')),
       to, h('div', { class: 'chips' }, kurz, anonB), prev, st,
       h('p', { class: 'sub repdsg', text: 'Datenschutz: Der Bericht enthält personenbezogene Daten (Namen, Adressen, Verletzte). Nur an berechtigte Stellen schicken (z. B. Wehrführung, Gemeinde), nicht in Gruppenchats. „Ohne Daten Beteiligter“ lässt Melder, Namen und Kennzeichen Beteiligter weg.' }));
@@ -5047,7 +5134,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       show: BASIS.concat(['sec-matrix', 'sec-medien', 'sec-funk']), promote: ['sec-gefahrgut', 'sec-atem'],
       pre: { 'Einsatzart': ['Gefahrstoff'] },
       gef: ['Unbekannter Stoff: giftig, ätzend, brennbar oder explosiv', 'Ausbreitung mit dem Wind, in Kanal und Gewässer', 'Kontamination von Einsatzkräften und Betroffenen', 'Fließender Verkehr'],
-      vor: ['Mit Wind im Rücken und großem Abstand anfahren und aufstellen', 'Gefahr erkennen: Warntafel, Gefahrzettel, Begleitpapiere, Fahrer befragen (Reiter Gefahrgut)', 'Absperren: Gefahrenbereich festlegen, Personen fernhalten', 'Menschenrettung nur mit geeigneter Schutzausrüstung', 'Spezialkräfte nachfordern (Gefahrgutzug, ABC)', 'Ausbreitung verhindern: Kanal abdecken, auffangen', 'Notdekontamination vorbereiten'],
+      vor: ['Mit Wind im Rücken und großem Abstand anfahren und aufstellen', 'Gefahr erkennen: Warntafel, Gefahrzettel, Begleitpapiere, Fahrer befragen (Reiter Gefahrgut)', 'Absperren (GAMS): Gefahrenbereich ohne Messung mind. 50 m, Absperrbereich ca. 100 m (FwDV 500) – Personen fernhalten', 'Menschenrettung nur mit geeigneter Schutzausrüstung', 'Spezialkräfte nachfordern (Gefahrgutzug, ABC)', 'Ausbreitung verhindern: Kanal abdecken, auffangen', 'Notdekontamination vorbereiten'],
       wasser: 'Schnellangriff als Brandschutz. Kein Wasser bei X vor der Kemler-Zahl.',
       atem: 'Atemschutz für jeden Einsatz im Gefahrenbereich. Für Chemikalienschutz Spezialkräfte nachfordern.',
       nachf: ['Gefahrgutzug / ABC', 'Rettungsdienst', 'Polizei', 'Kreisbrandmeister', 'Untere Wasserbehörde'],
@@ -5165,7 +5252,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       show: BASIS.concat(['sec-matrix', 'sec-medien', 'sec-funk', 'sec-verbrauch']), promote: ['sec-standort', 'sec-rettung'],
       pre: {},
       gef: ['Zugverkehr: Der Zug hat einen langen Bremsweg, die Strecke ist erst nach Sperrung sicher', 'Oberleitung unter Spannung, Lichtbogen möglich', 'Nachbargleis kann befahren werden', 'Fahrzeug und Zug verkeilt, Menschen eingeklemmt', 'Verletzte im Fahrzeug und im Zug, Fahrgäste', 'Betriebsstoffe, bei Triebwagen Diesel'],
-      vor: ['Anfahrt nur bis zum Bahnübergang, Halt außerhalb des Gleisbereichs', 'Leitstelle: Strecke sperren lassen, Notfallmanager Bahn anfordern, Strecke und Kilometer melden', 'Gleisbereich erst nach bestätigter Streckensperrung und Bahnerdung betreten (unten festhalten)', 'Erkundung: Fahrzeug, Personen, Zug (Fahrgäste, Triebfahrzeugführer), Betriebsstoffe, Oberleitung', 'Menschenrettung zuerst, Rettungsdienst und Notarzt, bei vielen Verletzten sofort an die Leitstelle melden', 'Brandschutz sicherstellen, Fahrzeug stabilisieren', 'Räumung des Zuges nur nach Weisung der Bahn, Sammelplatz abseits der Gleise', 'Betriebsstoffe auffangen, Polizei und Bergung abstimmen'],
+      vor: ['Anfahrt nur bis zum Bahnübergang, Halt außerhalb des Gleisbereichs', 'Leitstelle: Strecke sperren lassen, Notfallmanager Bahn anfordern, Strecke und Kilometer melden', 'Gleisbereich erst nach bestätigter Streckensperrung und Bahnerdung betreten (Name und Uhrzeit der Bahnerdung unten eintragen)', 'Erkundung: Fahrzeug, Personen, Zug (Fahrgäste, Triebfahrzeugführer), Betriebsstoffe, Oberleitung', 'Menschenrettung zuerst, Rettungsdienst und Notarzt, bei vielen Verletzten sofort an die Leitstelle melden', 'Brandschutz sicherstellen, Fahrzeug stabilisieren', 'Räumung des Zuges nur nach Weisung der Bahn, Sammelplatz abseits der Gleise', 'Betriebsstoffe auffangen, Polizei und Bergung abstimmen'],
       wasser: 'Schnellangriff als Brandschutz. Bei Brand am Zug oder Fahrzeug die Lage wechseln.',
       atem: 'In der Regel kein Atemschutz. Bei Brand oder Gefahrgut die Lage wechseln.',
       nachf: ['Rettungsdienst', 'Notarzt', 'Polizei', 'Notfallmanager Bahn', 'Abschleppdienst', 'Kreisbrandmeister'],
@@ -5194,7 +5281,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       show: BASIS.concat(['sec-medien', 'sec-funk', 'sec-verbrauch']), promote: ['sec-atem', 'sec-gefahrgut', 'sec-standort'],
       pre: { 'Objekt': ['Fahrzeug'] },
       gef: ['Oberleitung: Löschen nur nach bestätigter Bahnerdung', 'Fahrgäste im Zug, Räumung auf freier Strecke ist gefährlich', 'Rauch in Tunneln und Einschnitten', 'Gefahrgut bei Güterzügen (Kesselwagen, Warntafeln, Gefahrzettel)', 'Bremsen, Akkus, Transformator, Diesel als Brandursache oder Brandlast', 'Nachbargleis kann befahren werden'],
-      vor: ['Leitstelle: Strecke sperren, Strom abschalten und erden lassen, Notfallmanager Bahn', 'Nicht in den Gleisbereich vor bestätigter Bahnerdung (unten festhalten)', 'Erkundung: Personen im Zug, Zugart (Personen oder Güter), Warntafeln und Gefahrzettel, Brandort', 'Menschenrettung: Räumung nur nach Weisung und mit Hilfe des Zugpersonals, Fahrgäste zu einem sicheren Sammelplatz', 'Löschangriff unter Atemschutz nach Freigabe, Sicherheitstrupp bereitstellen', 'Wasserversorgung früh sichern, Wege zum Gleis klären', 'Bei Gefahrgut die Lage wechseln und den Gefahrenbereich festlegen', 'Nachlöschen, Übergabe an die Bahn'],
+      vor: ['Leitstelle: Strecke sperren, Strom abschalten und erden lassen, Notfallmanager Bahn', 'Nicht in den Gleisbereich vor bestätigter Bahnerdung (Name und Uhrzeit der Bahnerdung unten eintragen)', 'Erkundung: Personen im Zug, Zugart (Personen oder Güter), Warntafeln und Gefahrzettel, Brandort', 'Menschenrettung: Räumung nur nach Weisung und mit Hilfe des Zugpersonals, Fahrgäste zu einem sicheren Sammelplatz', 'Löschangriff unter Atemschutz nach Freigabe, Sicherheitstrupp bereitstellen', 'Wasserversorgung früh sichern, Wege zum Gleis klären', 'Bei Gefahrgut die Lage wechseln und den Gefahrenbereich festlegen', 'Nachlöschen, Übergabe an die Bahn'],
       wasser: 'Der Tank reicht oft nicht, besonders bei Personenzügen. Früh Wasserförderung und Tanklöschfahrzeuge nachfordern.',
       atem: 'Angriffstrupp und Sicherheitstrupp unter Atemschutz nach FwDV 7.',
       nachf: ['Notfallmanager Bahn', 'Wasserförderung', 'Atemschutz', 'Rettungsdienst', 'Polizei', 'Kreisbrandmeister'],
@@ -5281,7 +5368,14 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     if (!L || old === id) return;
     var before = layout(d).main;
     d.lg = id; d.lh = d.lh || []; d.lh.push({ t: nowT(), l: id });
-    if (L.mode) S.mode = L.mode;
+    if (L.mode && L.mode !== S.mode) {
+      /* Häkchen der Einsatzbereitschaft/Hygiene hängen am Listenplatz: je Modus getrennt aufbewahren, sonst ändern sie beim Wechsel Brand ↔ TH ihre Bedeutung */
+      d.chk = d.chk || {}; d.chkM = d.chkM || {};
+      var keep = {}; Object.keys(d.chk).forEach(function (k) { if (/^(eb|hy):\d+$/.test(k)) { keep[k] = d.chk[k]; delete d.chk[k]; } });
+      d.chkM[S.mode] = keep;
+      var back = d.chkM[L.mode] || {}; Object.keys(back).forEach(function (k) { d.chk[k] = back[k]; }); delete d.chkM[L.mode];
+      S.mode = L.mode;
+    }
     /* Keine stille Vorbelegung mehr (L.pre): Angaben vor Ort trägt man in der Erkundung selbst ein */
     if (!old && !String(d.f.alarm || '').trim()) { d.f.alarm = nowT(); d.f.alarmAuto = true; }
     if (L.bahn && !d.bahn) bahnOn(d);
@@ -5479,6 +5573,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     if (!app) return;
     app.addEventListener('touchstart', function (e) {
       x0 = null;
+      if (S.swipe === false) return;
       if ((S.idle && S.view !== 'drohne') || S.view === 'arch' || e.touches.length !== 1) return;
       var tg = e.target;
       if (tg.closest && tg.closest('input, textarea, select, .wheel, .whrow, .lth, .mstrip, .atpg, .seg, .evg, [data-noswipe]')) return;
@@ -5602,15 +5697,19 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     ['sec-daten', 'sec-besatzung', 'sec-ablauf', 'sec-lage', 'sec-tagebuch', 'sec-abschluss'].concat(cfg.atem ? ['sec-atem'] : []).forEach(function (x) { if (lay.main.indexOf(x) < 0) lay.main.push(x); });
     var FL = PHASES.map(function (g) { return [g[0], g[1].filter(function (x) { return lay.main.indexOf(x) >= 0; }).map(function (x) { return [x, NAVT[x]]; })]; }).filter(function (g) { return g[1].length; });
     NUM = {}; PHASE = {}; verlaufRedraw = null; unitChipRedraw = []; lageTplHook = null;
-    [S.e].forEach(function (ee) { var cr = (ee && ee.crew) || {}; Object.keys(cr).forEach(function (r) { var nm = String(cr[r].n || '').trim(); if (nm.length > 1 && S.names.map(function (x) { return x.toLowerCase(); }).indexOf(nm.toLowerCase()) < 0) S.names.push(nm); }); });
+    /* Namen der Besatzung in die Vorschlagsliste – aber nicht, wenn sie unter „Namen bearbeiten“ bewusst gelöscht wurden */
+    [S.e].forEach(function (ee) { var cr = (ee && ee.crew) || {}, del = S.namesDel || []; Object.keys(cr).forEach(function (r) { var nm = String((cr[r] && cr[r].n) || '').trim(), lo = nm.toLowerCase(); if (nm.length > 1 && del.indexOf(lo) < 0 && S.names.map(function (x) { return x.toLowerCase(); }).indexOf(lo) < 0 && S.names.length < 150) S.names.push(nm); }); });
     app.append(h('datalist', { id: 'nameList' })); nameOpts();
     /* Drohneneinsatz: eigene Seite mit eigener Leiste (drohne.js) */
     if (S.view === 'drohne' && DR && (S.dr || S.drBook)) {
       document.body.classList.remove('idle');
       document.getElementById('nav').textContent = '';
-      DR.view(app);
-      headWx(); try { upd(); } catch (e) { /* später */ }
-      return;
+      var drOk = true;
+      try { DR.view(app); } catch (e) { drOk = false; try { console.error(e); } catch (e2) { /* */ } }
+      if (drOk) { headWx(); try { upd(); } catch (e) { /* später */ } return; }
+      /* Fehler im Drohnenmodul: nicht leer stehen bleiben, zurück zur normalen Ansicht */
+      S.view = null; S.drBook = false; app.textContent = ''; app.append(h('datalist', { id: 'nameList' })); nameOpts();
+      setTimeout(function () { toast('Drohnenansicht konnte nicht geöffnet werden – Daten bleiben erhalten.', null, 6000); }, 50);
     }
     if (S.view === 'drohne') S.view = null;
     /* Kein laufender Einsatz: Startbildschirm */
@@ -5839,7 +5938,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         setField('Design', sel),
         h('div', { class: 'setrow col' }, h('div', { class: 'setl' }, h('b', { text: 'Schriftgröße' }), h('span', { text: 'Vergrößert alle Bereiche unterhalb der Kopfzeile' })), zs),
         setToggle('Erklärtexte anzeigen', 'Hinweise unter den Überschriften der Bereiche', 'hilfe', applyView),
-        setToggle('Handschuh-Modus', 'Alle Knöpfe und Felder deutlich größer – mit Einsatzhandschuhen bedienbar', 'glove', applyView)),
+        setToggle('Handschuh-Modus', 'Alle Knöpfe und Felder deutlich größer – mit Einsatzhandschuhen bedienbar', 'glove', applyView),
+        setToggle('Wischen zwischen Bereichen', 'Nach links/rechts wischen wechselt den Bereich. Aus, wenn es mit Handschuhen oder bei Regen versehentlich passiert', 'swipe')),
       sec('Feuerwehr & Fahrzeug',
         setField('Feuerwehr (Ort)', setText('wehr', 'Tautenhain', 'Tautenhain', 'Feuerwehr (Ort)', applyWehr)),
         setField('Fahrzeug', fzIn),
@@ -5866,7 +5966,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v13 · 05.12.2026';
+  var APPVER = 'EPF 2 · v14 · 06.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* EPF 2: Sonnenauf- und -untergang (NOAA-Näherung), Minuten nach Mitternacht Ortszeit */
@@ -5897,6 +5997,16 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   load(); if (S.idle == null) S.idle = !hasData(S.e);
   DR = window.EPF2_DROHNE ? window.EPF2_DROHNE({ h: h, nowT: nowT, pad: pad, todayS: todayS, S: function () { return S; }, save: save, render: render, toast: toast, readMode: readMode, listen: listen, locate: locate, upd: upd, armed: armed, wehr: wehr, makeDocx: makeDocx }) : null;
   applyTheme(); applyWehr(); applyView(); render(); clock(); topH();
+  /* Anzeige „offline“ in der Kopfzeile (Spracheingabe, Adresssuche, Karte und Wetter brauchen Netz) */
+  var offPaint = function () { document.body.classList.toggle('offline', navigator.onLine === false); };
+  window.addEventListener('online', offPaint); window.addEventListener('offline', offPaint); offPaint();
+  /* Daten vor automatischem Löschen durch den Browser schützen */
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* nicht unterstützt */ }
+  /* Zweites Fenster (Startbildschirm-App + Browser-Tab): fremde Änderungen übernehmen statt sie zu überschreiben */
+  window.addEventListener('storage', function (ev) {
+    if (ev.key !== KEY || !ev.newValue) return;
+    load(); render(); toast('In einem anderen Fenster geändert – aktueller Stand übernommen.');
+  });
   capGet('downloads').then(function (x) { DL = x; });
   capGet('sample').then(function (x) {
     if (!x) return;

@@ -1,11 +1,11 @@
 /* EPF 2 – Service Worker: App offline verfügbar machen.
    Bei jeder Änderung an der App VERSION hochzählen, damit Handys die neue Fassung übernehmen. */
-var VERSION = 'epf2-v13';
+var VERSION = 'epf2-v14';
 /* drohne.js mit Versionsnummer – muss zur Angabe im <script>-Tag in index.html passen */
 var CORE = [
   './',
   './index.html',
-  './drohne.js?v=13',
+  './drohne.js?v=14',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -47,7 +47,17 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(caches.open(VERSION).then(function (c) {
       return c.match('./index.html').then(function (hit) {
         var net = fetch(req).then(function (res) {
-          if (res && res.ok) c.put('./index.html', res.clone());
+          /* Neue index.html nur übernehmen, wenn die dazu passende drohne.js schon im Speicher liegt –
+             sonst fehlt offline das Drohnenmodul. Neue Fassungen kommen dann mit dem nächsten Service Worker. */
+          if (res && res.ok) {
+            var copy = res.clone();
+            copy.text().then(function (t) {
+              var m = t.match(/drohne\.js\?v=(\d+)/);
+              return (m ? c.match('./drohne.js?v=' + m[1]) : Promise.resolve(true)).then(function (ok) {
+                if (ok) return c.put('./index.html', new Response(t, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+              });
+            }).catch(function () {});
+          }
           return res;
         }).catch(function () { return hit; });
         if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
