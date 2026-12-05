@@ -784,6 +784,24 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
 .cpdia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cpdia .btn .ic { color: inherit; }
 .cpst small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* EPF 2: Vorlesemodus Lagemeldung */
+.rdov { position: fixed; inset: 0; z-index: 40; background: #0b0d10; color: #f4f5f7; display: grid; grid-template-rows: auto 1fr auto; padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)); }
+.rdh { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 2px solid #c8102e; }
+.rdh b { font-family: var(--font-d); font-size: 22px; text-transform: uppercase; letter-spacing: .05em; flex: 1; }
+.rdh span { font-family: var(--font-d); font-size: 22px; font-variant-numeric: tabular-nums; color: #9ca2ab; }
+.rdh .setx { color: #fff; background: transparent; border: 1px solid #4a5058; }
+.rdlines { overflow-y: auto; padding: 14px 0 40vh; display: grid; gap: 8px; align-content: start; }
+.rdl { display: grid; gap: 2px; text-align: left; background: transparent; border: 0; border-left: 6px solid transparent; border-radius: 8px; padding: 10px 12px; color: #6b717a; font-size: 26px; font-weight: 600; line-height: 1.25; }
+.rdl small { font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.rdl.past { color: #8a9099; }
+.rdl.cur { color: #fff; background: #1e2126; border-left-color: #ffd400; font-size: 32px; }
+.rdl.cur small { color: #ffd400; }
+.rdl.empty span { font-style: italic; color: #f0b04a; }
+.rdfoot { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #353a42; }
+.rdfoot .btn { min-height: 60px; font-size: 18px; }
+.rdfoot .btn.ghost { color: #f4f5f7; border-color: #4a5058; }
+.rdfoot .rdnext { flex: 1 1 140px; background: #ffd400; border-color: #ffd400; color: #000; font-weight: 800; }
+.rdfoot .rdsent { flex: 1 1 100%; background: #1f7a3f; border-color: #1f7a3f; color: #fff; }
 .cpdia .btn { min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 </style>
 
@@ -3454,6 +3472,7 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
     if (id === 'pu') chipSet(d, 'Verletzte', 'Rettungsdienst übernommen');
     d.diary.push(en);
     EVQ = id;
+    try { if (S.vib !== false && navigator.vibrate) navigator.vibrate(35); } catch (e2) { /* kein Vibrieren */ }
     evRefresh(); draw();
     toast(en.t + ' Uhr: ' + en.x, un);
   }
@@ -4477,7 +4496,8 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
       d.lage.push(en); d.draft = ''; d.draftm = []; ta.value = ''; save(); renderList(); mediaRefresh();
     } }, 'Als Lagemeldung speichern');
     lageTplHook = function (i) { if (tpl[i]) tpl[i].click(); };
-    c.append(h('div', { class: 'lbar' }, tpl), ta, h('div', { class: 'tools', style: 'margin-top:10px' }, go), h('h3', { text: 'Foto oder Video zur Lage' }), mediaBar(d, { ids: function () { return d.draftm || (d.draftm = []); }, onAdd: function (en) { (d.draftm || (d.draftm = [])).push(en.id); }, drop: function (id) { d.draftm = (d.draftm || []).filter(function (v) { return v !== id; }); } }), h('h3', { text: 'Gespeicherte Lagemeldungen' }), list);
+    var rd = h('button', { type: 'button', class: 'btn ghost', onclick: function () { readMode(ta.value, function () { go.click(); toast('Lagemeldung um ' + nowT() + ' Uhr gespeichert'); }); } }, 'Vorlesen (große Schrift)');
+    c.append(h('div', { class: 'lbar' }, tpl), ta, h('div', { class: 'tools', style: 'margin-top:10px' }, rd, go), h('h3', { text: 'Foto oder Video zur Lage' }), mediaBar(d, { ids: function () { return d.draftm || (d.draftm = []); }, onAdd: function (en) { (d.draftm || (d.draftm = [])).push(en.id); }, drop: function (id) { d.draftm = (d.draftm || []).filter(function (v) { return v !== id; }); } }), h('h3', { text: 'Gespeicherte Lagemeldungen' }), list);
     renderList();
     return c;
   }
@@ -5351,6 +5371,41 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
     }
     return { t: 'Bericht abschließen', s: 'Abschluss prüfen und Bericht weitergeben', go: function () { openOnly('sec-abschluss'); } };
   }
+  /* ---------- EPF 2: Lagemeldung im Vorlesemodus (große Schrift, Zeile für Zeile) ---------- */
+  var READ_OPEN = false;
+  function readMode(text, onSent) {
+    var lines = String(text || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!lines.length) { toast('Erst eine Vorlage wählen oder Text schreiben.'); return; }
+    var cur = 0, rows = [], TTS = window.speechSynthesis;
+    var box = h('div', { class: 'rdlines' });
+    lines.forEach(function (ln, i) {
+      var m = /^([^:]{2,30}):\s*(.*)$/.exec(ln), empty = m && !m[2];
+      var r = h('button', { type: 'button', class: 'rdl' + (empty ? ' empty' : ''), onclick: function () { go(i); } },
+        m && i > 0 ? h('small', { text: m[1] }) : null, h('span', { text: m && i > 0 ? (m[2] || '— fehlt noch —') : ln }));
+      rows.push(r); box.append(r);
+    });
+    function go(i) {
+      cur = Math.max(0, Math.min(lines.length - 1, i));
+      rows.forEach(function (r, k) { r.classList.toggle('cur', k === cur); r.classList.toggle('past', k < cur); });
+      try { rows[cur].scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* kein Scrollen */ }
+      nx.textContent = cur < lines.length - 1 ? 'Weiter ▶' : 'Ende ✓';
+    }
+    function close() { if (TTS) try { TTS.cancel(); } catch (e) { /* still */ } ov.remove(); READ_OPEN = false; document.body.classList.remove('setopen'); upd(); }
+    var nx = h('button', { type: 'button', class: 'btn rdnext', onclick: function () { if (cur < lines.length - 1) go(cur + 1); else nx.blur(); } }, 'Weiter ▶');
+    var tts = TTS ? h('button', { type: 'button', class: 'btn ghost', onclick: function () {
+      try { TTS.cancel(); var u = new SpeechSynthesisUtterance(lines[cur].replace(/–/g, ',')); u.lang = 'de-DE'; TTS.speak(u); } catch (e) { toast('Vorlesen geht hier nicht.'); }
+    } }, '🔊 Zeile hören') : null;
+    var foot = h('div', { class: 'rdfoot' },
+      h('button', { type: 'button', class: 'btn ghost', onclick: function () { go(cur - 1); } }, '◀'), nx,
+      tts,
+      onSent ? h('button', { type: 'button', class: 'btn rdsent', onclick: function () { close(); onSent(); } }, 'Gesendet – speichern') : h('button', { type: 'button', class: 'btn', onclick: close }, 'Fertig'));
+    var ov = h('div', { class: 'rdov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Lagemeldung vorlesen' },
+      h('div', { class: 'rdh' }, h('b', { text: 'Lagemeldung vorlesen' }), h('span', { text: nowT() + ' Uhr' }), h('button', { type: 'button', class: 'setx', 'aria-label': 'Vorlesemodus schließen', onclick: close }, '×')),
+      box, foot);
+    document.body.append(ov); document.body.classList.add('setopen'); READ_OPEN = true;
+    var tst = document.getElementById('toast'); if (tst) tst.classList.remove('on');
+    go(0); try { headStatus(); } catch (e) { /* Bildschirm-an später */ }
+  }
   function cockpit(d) {
     var box = h('section', { class: 'cockpit', id: 'cockpit', 'aria-label': 'Jetzt: Überblick und nächster Schritt' });
     var draw = function () {
@@ -5515,7 +5570,9 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
       if (S.vib !== false) { try { if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]); } catch (e) { /* kein Vibrieren */ } }
       if (S.snd !== false) beep();
     }
-    var run = S.wl !== false && TRUPPS.some(function (tp) { var o = d.at && d.at[tp[0]]; return o && atStatus(o).run; });
+    /* EPF 2: Bildschirm bleibt an, solange ein Einsatz läuft (bis Einsatzende), ein Trupp läuft oder vorgelesen wird */
+    var live = !S.idle && S.view !== 'arch' && !String((d.f || {}).ende || '').trim();
+    var run = S.wl !== false && (READ_OPEN || live || TRUPPS.some(function (tp) { var o = d.at && d.at[tp[0]]; return o && atStatus(o).run; }));
     if (run && !WLOCK && navigator.wakeLock && document.visibilityState === 'visible') {
       WLOCK = 'wait';
       navigator.wakeLock.request('screen').then(function (l) { WLOCK = l; l.addEventListener('release', function () { WLOCK = null; }); }, function () { WLOCK = null; });
@@ -5629,8 +5686,8 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
         h('p', { class: 'sub', text: 'Steht in Überschrift, Lagemeldung („Hier …“), Lagevortrag, Bericht und E-Mail-Betreff.' })),
       sec('Atemschutz-Signal',
         setToggle('Ton', 'Piepton bei Atemschutz-Meldung, jede Minute wiederholt', 'snd'),
-        setToggle('Vibration', 'Funktioniert nicht auf dem iPhone', 'vib'),
-        setToggle('Bildschirm anlassen', 'Solange ein Trupp unter Atemschutz läuft', 'wl', function () { if (S.wl === false && WLOCK && WLOCK !== 'wait') { try { WLOCK.release(); } catch (e) { /* frei */ } WLOCK = null; } }),
+        setToggle('Vibration', 'Lang bei Atemschutz-Meldungen, kurz als Bestätigung bei Ereignissen. Funktioniert nicht auf dem iPhone', 'vib'),
+        setToggle('Bildschirm anlassen', 'Während des Einsatzes bis Einsatzende, solange ein Trupp läuft und im Vorlesemodus', 'wl', function () { if (S.wl === false && WLOCK && WLOCK !== 'wait') { try { WLOCK.release(); } catch (e) { /* frei */ } WLOCK = null; } }),
         h('div', { class: 'setrow' }, testBtn, tst),
         h('p', { class: 'sub', text: 'Signale gibt es nur, solange die App offen und im Vordergrund ist. Lautlos-Modus des Handys beachten.' })),
       sec('Bericht',
@@ -5648,7 +5705,7 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v4 · 05.12.2026';
+  var APPVER = 'EPF 2 · v5 · 05.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   function applyTheme() {
