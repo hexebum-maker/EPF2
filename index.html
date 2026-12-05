@@ -706,6 +706,42 @@ ul.bl { margin: 4px 0 8px; padding-left: 22px; display: grid; gap: 4px; }
 .gginfo { display: grid; gap: 8px; }
 .ggrow { display: grid; gap: 2px; padding: 8px 10px; border-left: 4px solid #f28c00; background: var(--chip); border-radius: 6px; }
 .ggwiki p { margin: 4px 0 8px; }
+/* ---------- EPF 2: Cockpit „Jetzt“ und Leiste unten ---------- */
+body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.nav { display: none !important; }
+#app > [hidden] { display: none !important; }
+#app > .card .acc .n { display: none; }
+.cockpit { grid-column: 1 / -1; display: grid; gap: 10px; }
+.cpst { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.4fr); gap: 8px; }
+.cpst button { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-height: 66px; display: grid; align-content: start; gap: 2px; min-width: 0; touch-action: manipulation; }
+.cpst small, .cplage small { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cpst b { font-family: var(--font-d); font-size: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
+.cpst .cpo b { font-family: var(--font-b); font-size: 15px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.cplage { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 12px; padding: 10px 12px; }
+.cplage > .ic { color: var(--accent); }
+.cplage .lt { flex: 1; min-width: 0; }
+.cplage .lt b { display: block; font-family: var(--font-d); font-size: 22px; letter-spacing: .02em; text-transform: uppercase; line-height: 1.15; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.cplage .btn { flex: none; min-height: 48px; }
+.cpnext { display: grid; gap: 4px; width: 100%; text-align: left; border: 0; border-radius: 14px; padding: 14px 18px; background: var(--accent); color: var(--accent-fg); min-height: 84px; touch-action: manipulation; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+.cpnext small { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.cpnext b { font-family: var(--font-d); font-size: 28px; letter-spacing: .03em; text-transform: uppercase; line-height: 1.05; }
+.cpnext span { font-size: 15px; opacity: .92; }
+.cpnext.warn { background: #d32f2f; color: #fff; animation: cpblink 1.2s ease-in-out infinite; }
+@keyframes cpblink { 50% { box-shadow: 0 0 0 6px rgba(211, 47, 47, .35); } }
+@media (prefers-reduced-motion: reduce) { .cpnext.warn { animation: none; } }
+.cpat { display: grid; gap: 6px; }
+.cpat button { display: flex; gap: 10px; align-items: center; text-align: left; border-radius: 10px; padding: 8px 12px; min-height: 52px; background: var(--chip); border: 1px solid var(--line); font-size: 16px; }
+.cpat button b { flex: none; }
+.cpat button span:last-child { margin-left: auto; text-align: right; color: var(--muted); font-size: 15px; }
+.cpat button.al { background: #d32f2f; border-color: #d32f2f; color: #fff; }
+.cpat button.al span:last-child { color: #fff; font-weight: 700; }
+.bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; display: grid; grid-template-columns: repeat(var(--bn, 5), minmax(0, 150px)); justify-content: center; gap: 2px; background: var(--surface); border-top: 2px solid var(--accent); padding: 4px max(6px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); box-shadow: 0 -2px 12px rgba(0,0,0,.12); }
+.bnav:empty, body.idle .bnav, body.setopen .bnav { display: none; }
+.bnav button { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 60px; border: 0; background: transparent; border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--muted); padding: 0 2px; touch-action: manipulation; }
+.bnav button[aria-current="page"] { color: var(--accent); background: var(--chip); }
+.bnav .bb { position: absolute; top: 3px; left: calc(50% + 7px); min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--muted); color: var(--surface); font-size: 11px; line-height: 19px; text-align: center; }
+.bnav .bb:empty { display: none; }
+.bnav .bb.al { background: #d32f2f; color: #fff; }
 </style>
 
 <div class="top"><div class="top-in">
@@ -717,6 +753,7 @@ ul.bl { margin: 4px 0 8px; padding-left: 22px; display: grid; gap: 4px; }
   <button type="button" class="halarm" id="halarm" hidden></button>
   <nav class="nav" id="nav" aria-label="Abschnitte"></nav>
 </div></div>
+<nav class="bnav" id="bnav" aria-label="Bereiche"></nav>
 <main class="wrap"><div class="grid" id="app"></div>
 <p class="foot">Alle Eingaben, Fotos und Videos liegen nur in diesem Browser auf diesem Gerät. Nach dem Einsatz Bericht kopieren und Medien über Sichern ablegen. Befehlsschema und Abläufe gegen die aktuelle FwDV 3 und die Thüringer Vorgaben prüfen.</p></main>
 
@@ -1411,6 +1448,7 @@ ul.bl { margin: 4px 0 8px; padding-left: 22px; display: grid; gap: 4px; }
     'theme': '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
     'gear': '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     'plus': '<path d="M12 5v14M5 12h14"/>',
+    'now': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     'brand': '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 2 1 2 0-3 1-5 2-8z"/>',
     'thl': '<path d="M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-2-2z"/>'
   };
@@ -1447,6 +1485,9 @@ ul.bl { margin: 4px 0 8px; padding-left: 22px; display: grid; gap: 4px; }
     try { window.scrollTo(0, Math.max(0, y)); } catch (e) { try { el.scrollIntoView(true); } catch (e2) { /* kein Scrollen möglich */ } }
   }
   function openOnly(id) {
+    /* EPF 2: erst in den passenden Bereich der Leiste unten wechseln */
+    var tg = document.getElementById(id), tb = tg && tg.getAttribute('data-tab');
+    if (tb && tb !== curTab()) { S.tab = tb; applyTab(); }
     Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) { setOpen(c, c.id === id); });
     save(); upd();
     goTo(id);
@@ -1486,6 +1527,7 @@ ul.bl { margin: 4px 0 8px; padding-left: 22px; display: grid; gap: 4px; }
     if (verlaufRedraw) verlaufRedraw();
     ABL_HOOKS.forEach(function (f) { f(); });
     if (EV_TICK) EV_TICK();
+    bnavPaint();
     unitChipRedraw = unitChipRedraw.filter(function (fn) { return fn.alive(); }); unitChipRedraw.forEach(function (fn) { fn(); });
     Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) {
       var b = c.querySelector('.bd'); if (b) { b.textContent = badgeFor(c.id, d, cfg); if (c.id === 'sec-nachf') nachfBadge(b, d); }
@@ -3939,7 +3981,7 @@ ul.bl { margin: 4px 0 8px; padding-left: 22px; display: grid; gap: 4px; }
     var d = S.e || (S.e = fresh());
     if (!String(d.f.alarm || '').trim()) { d.f.alarm = nowT(); d.f.alarmAuto = true; }
     d.diary = d.diary || []; d.diary.push({ t: nowT(), x: 'Einsatz angelegt' });
-    S.idle = false; S.idleTool = false; S.view = null; S.lagOpen = false; S.showAll = false; S.open = { 'sec-daten': true };
+    S.idle = false; S.idleTool = false; S.view = null; S.lagOpen = false; S.showAll = false; S.open = { 'sec-daten': true }; S.tab = 'jetzt';
     save(); render(); openOnly('sec-daten');
   }
   function startScreen(cfg, d) {
@@ -5098,11 +5140,108 @@ ul.bl { margin: 4px 0 8px; padding-left: 22px; display: grid; gap: 4px; }
   }
 
   /* ---------- Aufbau ---------- */
+  /* ---------- EPF 2: Leiste unten (Jetzt · Lage · Atem · Tagebuch · Ende) ---------- */
+  var TABS = [['jetzt', 'Jetzt', 'now'], ['lage', 'Lage', 'sec-lage'], ['atem', 'Atem', 'sec-atem'], ['tb', 'Tagebuch', 'sec-tagebuch'], ['ende', 'Ende', 'sec-abschluss']];
+  var TAB_OF = { 'sec-daten': 'jetzt', 'sec-besatzung': 'jetzt', 'sec-ablauf': 'jetzt', 'sec-atem': 'atem', 'sec-tagebuch': 'tb', 'sec-medien': 'tb', 'sec-verbrauch': 'ende', 'sec-abschluss': 'ende' };
+  function tabOf(id) { return TAB_OF[id] || 'lage'; }
+  function tabsOn() { return TABS.filter(function (t) { return t[0] !== 'atem' || CFG[S.mode].atem; }); }
+  function curTab() { var t = S.tab; return tabsOn().some(function (x) { return x[0] === t; }) ? t : 'jetzt'; }
+  function applyTab() {
+    var t = curTab(), app = document.getElementById('app');
+    Array.prototype.forEach.call(app.children, function (c) { var tb = c.getAttribute('data-tab'); if (tb) c.hidden = tb !== t; });
+    Array.prototype.forEach.call(document.querySelectorAll('#bnav button'), function (b) { if (b.getAttribute('data-tab') === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  }
+  function setTab(t) {
+    S.tab = t; applyTab();
+    /* Bereich mit nur einer Karte (Atem, Tagebuch, Ende): gleich aufklappen */
+    var cards = Array.prototype.filter.call(document.querySelectorAll('#app > .card'), function (c) { return c.getAttribute('data-tab') === t; });
+    var main = document.getElementById({ atem: 'sec-atem', tb: 'sec-tagebuch', ende: 'sec-abschluss' }[t]);
+    if (main && !cards.some(function (c) { return c.classList.contains('open'); })) setOpen(main, true);
+    save(); upd();
+    try { window.scrollTo(0, 0); } catch (e) { /* kein Scrollen */ }
+  }
+  function bnavPaint() {
+    var d = S.e, nav = document.getElementById('bnav'); if (!nav || !d) return;
+    var al = CFG[S.mode].atem ? atAlerts(d) : [], run = TRUPPS.filter(function (tp) { var o = d.at && d.at[tp[0]]; return o && atStatus(o).run; }).length;
+    var B = { atem: [al.length ? '!' : run ? String(run) : '', al.length > 0], tb: [d.diary.length ? String(d.diary.length) : '', false], lage: [(d.lage || []).length ? String(d.lage.length) : '', false] };
+    Array.prototype.forEach.call(nav.querySelectorAll('button'), function (b) {
+      var x = B[b.getAttribute('data-tab')], bb = b.querySelector('.bb'); if (!bb) return;
+      bb.textContent = x ? x[0] : ''; bb.classList.toggle('al', !!(x && x[1]));
+    });
+  }
+  function bnavBuild() {
+    var nav = document.getElementById('bnav'); if (!nav) return;
+    nav.textContent = '';
+    var on = tabsOn(); nav.style.setProperty('--bn', on.length);
+    on.forEach(function (t) {
+      nav.append(h('button', { type: 'button', 'data-tab': t[0], onclick: function () { setTab(t[0]); } }, icon(t[2], 26), h('span', { text: t[1] }), h('span', { class: 'bb', 'aria-hidden': 'true' })));
+    });
+    bnavPaint();
+  }
+  /* Ereignis aus dem Cockpit auslösen (wie in der Ereignis-Leiste) */
+  function evGo(id) {
+    var e = (EV[S.mode] || EV.brand).filter(function (x) { return x[0] === id; })[0];
+    if (e && EV_REDRAW) { evFire(S.e, e, EV_REDRAW); if (id !== 'lm' && id !== 'nf') goTo('evbar'); }
+  }
+  /* Nächster sinnvoller Schritt – die App denkt mit */
+  function nextStep(d) {
+    var al = CFG[S.mode].atem ? atAlerts(d) : [];
+    if (al.length) return { warn: true, t: 'Atemschutz prüfen', s: al[0], go: function () { openOnly('sec-atem'); } };
+    if (!d.lg) return { t: 'Einsatzlage wählen', s: 'Alarmtext einfügen oder Lage antippen', go: function () { openOnly('sec-daten'); } };
+    if (!String(d.f.str || '').trim() && !String(d.f.ort || '').trim()) return { t: 'Einsatzort eintragen', s: 'Ort und Straße – oder „Hier“ an der Einsatzstelle', go: function () { openOnly('sec-daten'); } };
+    var an = arrived(d);
+    if (!an && !evList(d, 'aus').length && !String(d.f.aus || '').trim()) return { t: 'Ausgerückt', s: 'Beim Losfahren antippen – Uhrzeit kommt ins Tagebuch', go: function () { evGo('aus'); } };
+    if (!crewCount(d).total) return { t: 'Besatzung eintragen', s: 'Wer sitzt auf dem Fahrzeug?', go: function () { openOnly('sec-besatzung'); } };
+    if (!an) return { t: 'Eingetroffen', s: 'An der Einsatzstelle antippen', go: function () { evGo('an'); } };
+    if (!(d.lage || []).length) return { t: 'Erste Lagemeldung', s: 'Vorlage öffnen und an die Leitstelle geben', go: function () { evGo('lm'); } };
+    if (!String(d.f.ende || '').trim()) {
+      var ac = ablCount(d);
+      if (ac.t && ac.n < ac.t) return { t: 'Abarbeitung', s: ac.n + ' von ' + ac.t + ' Punkten erledigt – weiter abhaken', go: function () { openOnly('sec-ablauf'); } };
+      return { t: 'Einsatzende', s: 'Alles erledigt? Dann Einsatzende eintragen', go: function () { evGo('ende'); } };
+    }
+    return { t: 'Bericht abschließen', s: 'Abschluss prüfen und Bericht weitergeben', go: function () { openOnly('sec-abschluss'); } };
+  }
+  function cockpit(d) {
+    var box = h('section', { class: 'cockpit', id: 'cockpit', 'aria-label': 'Jetzt: Überblick und nächster Schritt' });
+    var draw = function () {
+      box.textContent = '';
+      var a = tMin(String(d.f.alarm || '').trim()), e = tMin(String(d.f.ende || '').trim()), nw = new Date(), nm = nw.getHours() * 60 + nw.getMinutes();
+      var m = a == null ? null : tDiff(a, e != null ? e : nm);
+      var dur = m == null ? '–' : m < 60 ? m + ' min' : Math.floor(m / 60) + ':' + pad(m % 60) + ' h';
+      var tc = totalCrew(d), L = lageById(d.lg), ort = [String(d.f.str || '').trim(), String(d.f.ort || '').trim()].filter(Boolean).join(', ');
+      box.append(h('div', { class: 'cpst' },
+        h('button', { type: 'button', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: e != null ? 'Dauer' : 'Seit Alarm' }), h('b', { text: dur })),
+        h('button', { type: 'button', onclick: function () { openOnly('sec-besatzung'); } }, h('small', { text: 'Stärke' }), h('b', { text: tc.any ? stk(tc.f, tc.m, 0) : '–' })),
+        h('button', { type: 'button', class: 'cpo', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: 'Einsatzort' }), h('b', { text: ort || '–' }))));
+      box.append(h('div', { class: 'cplage' },
+        icon(S.mode === 'thl' ? 'thl' : 'brand', 30),
+        h('div', { class: 'lt' }, h('small', { text: 'Einsatzlage' }), h('b', { text: L ? L.name : 'Noch keine Lage' })),
+        h('button', { type: 'button', class: 'btn ghost', onclick: function () { openOnly('sec-daten'); } }, L ? 'Ändern' : 'Wählen')));
+      var n = nextStep(d);
+      box.append(h('button', { type: 'button', class: 'cpnext' + (n.warn ? ' warn' : ''), onclick: n.go }, h('small', { text: 'Nächster Schritt' }), h('b', { text: n.t }), h('span', { text: n.s })));
+      var run = CFG[S.mode].atem ? TRUPPS.filter(function (tp) { var o = d.at && d.at[tp[0]]; return o && atStatus(o).run; }) : [];
+      if (run.length) {
+        var at = h('div', { class: 'cpat' });
+        run.forEach(function (tp) {
+          var s = atStatus(d.at[tp[0]]), hit = s.rzHit.length || s.over || s.due;
+          at.append(h('button', { type: 'button', class: hit ? 'al' : '', onclick: function () { openOnly('sec-atem'); if (atTabHook) atTabHook(tp[0]); } },
+            icon('sec-atem', 22), h('b', { text: tp[1] }), h('span', { text: s.m + ' min · ' + (s.rzHit.length ? 'Rückzugsdruck!' : s.over ? 'Zeit erreicht' : s.due || s.next) })));
+        });
+        box.append(at);
+      }
+      bnavPaint();
+    };
+    tick.push(draw);
+    draw();
+    return box;
+  }
   function render() {
     var cfg = CFG[S.mode], d = D(), app = document.getElementById('app');
     wxApply(); try { autoFill(d); } catch (e) { /* Automatik später */ }
     tick = []; REFS = []; smpHooks = []; MEDIA_VIEWS = []; listHooks = []; ABL_HOOKS = []; EV_TICK = null; app.textContent = '';
     var lay = layout(d), n0 = 0, SECS = [], flowTxt = [];
+    /* EPF 2: Jeder Bereich der Leiste unten hat immer seinen Inhalt */
+    ['sec-daten', 'sec-besatzung', 'sec-ablauf', 'sec-lage', 'sec-tagebuch', 'sec-abschluss'].concat(cfg.atem ? ['sec-atem'] : []).forEach(function (x) { if (lay.main.indexOf(x) < 0) lay.main.push(x); });
     var FL = PHASES.map(function (g) { return [g[0], g[1].filter(function (x) { return lay.main.indexOf(x) >= 0; }).map(function (x) { return [x, NAVT[x]]; })]; }).filter(function (g) { return g[1].length; });
     NUM = {}; PHASE = {}; verlaufRedraw = null; unitChipRedraw = []; lageTplHook = null;
     [S.e].forEach(function (ee) { var cr = (ee && ee.crew) || {}; Object.keys(cr).forEach(function (r) { var nm = String(cr[r].n || '').trim(); if (nm.length > 1 && S.names.map(function (x) { return x.toLowerCase(); }).indexOf(nm.toLowerCase()) < 0) S.names.push(nm); }); });
@@ -5127,12 +5266,8 @@ ul.bl { margin: 4px 0 8px; padding-left: 22px; display: grid; gap: 4px; }
       g[1].forEach(function (x) { n0++; NUM[x[0]] = n0; PHASE[x[0]] = g[0]; SECS.push([x[0], x[1], n0]); });
       flowTxt.push(first + (n0 > first ? '–' + n0 : '') + ' ' + g[0]);
     });
-    app.append(h('div', { class: 'accbar' },
-      h('span', { text: 'Bereiche antippen zum Auf- und Zuklappen.' }),
-      h('span', { class: 'flow', text: 'Ablauf: ' + flowTxt.join('  ›  ') }),
-      h('button', { type: 'button', class: 'navall', onclick: function () { openAll(true); } }, 'Alle auf'),
-      h('button', { type: 'button', class: 'navall', onclick: function () { openAll(false); } }, 'Alle zu'),
-      null));
+    /* EPF 2: Cockpit „Jetzt“ statt der Ablaufzeile; die Ereignis-Leiste gehört dazu */
+    app.append(cockpit(d));
     app.append(evBar(d));
     var BUILD = { 'sec-taktik': secTaktik, 'sec-atem': function (c2, d2) { return secAtem(d2); }, 'sec-rettung': secRettung, 'sec-gefahrgut': secGefahrgut, 'sec-standort': secStandort, 'sec-wetter': secWetter, 'sec-daten': secDaten, 'sec-besatzung': secBesatzung, 'sec-toolbox': secToolbox, 'sec-nachf': secNachf, 'sec-gefahr': secGefahr, 'sec-matrix': secMatrix, 'sec-lage': secLage, 'sec-ablauf': secAblauf, 'sec-beachten': secBeachten, 'sec-tagebuch': secTagebuch, 'sec-medien': secMedien, 'sec-funk': secFunk, 'sec-verbrauch': secVerbrauch, 'sec-abschluss': secAbschluss };
     /* Noch keine Lage gewählt: Bereich „Alarm“ automatisch aufklappen */
@@ -5155,6 +5290,13 @@ ul.bl { margin: 4px 0 8px; padding-left: 22px; display: grid; gap: 4px; }
       if (!document.getElementById(s[0])) return;
       nav.append(h('button', { type: 'button', 'data-sec': s[0], onclick: function () { openOnly(s[0]); } }, icon(s[0], 16), s[2] + ' ' + s[1]));
     });
+    /* EPF 2: jede Karte einem Bereich der Leiste unten zuordnen */
+    Array.prototype.forEach.call(app.children, function (c) {
+      if (c.id === 'cockpit' || c.id === 'evbar') c.setAttribute('data-tab', 'jetzt');
+      else if (c.classList.contains('card')) c.setAttribute('data-tab', tabOf(c.id));
+      else if (c.id === 'lagebox') c.setAttribute('data-tab', 'jetzt');
+    });
+    bnavBuild(); applyTab();
     refreshBadges(); headWx();
   }
   function headWx() {
@@ -5258,7 +5400,7 @@ ul.bl { margin: 4px 0 8px; padding-left: 22px; display: grid; gap: 4px; }
   function applyWehr() {
     var b = document.querySelector('.brand'); if (b && b.firstChild) b.firstChild.textContent = 'Einsatzprotokoll Feuerwehr ' + wehr();
     var sm = b && b.querySelector('small'); if (sm) sm.textContent = 'Gruppen- und Zugführer · ' + fz();
-    document.title = 'Einsatzprotokoll Feuerwehr ' + wehr();
+    document.title = 'EPF 2 – Einsatzprotokoll Feuerwehr ' + wehr();
   }
   var ZOOMS = [['1', 'Normal'], ['1.12', 'Groß'], ['1.25', 'Sehr groß']];
   function applyView() {

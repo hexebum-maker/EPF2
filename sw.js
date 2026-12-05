@@ -1,6 +1,6 @@
 /* EPF 2 – Service Worker: App offline verfügbar machen.
    Bei jeder Änderung an der App VERSION hochzählen, damit Handys die neue Fassung übernehmen. */
-var VERSION = 'epf2-v1';
+var VERSION = 'epf2-v2';
 var CORE = [
   './',
   './index.html',
