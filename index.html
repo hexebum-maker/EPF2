@@ -784,6 +784,28 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
 .cpdia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cpdia .btn .ic { color: inherit; }
 .cpst small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* EPF 2: Gesichert-Anzeige, Wischen, Zeitleiste, EPF-Übernahme */
+.hsave { font-size: 11px; font-weight: 700; color: var(--ok); white-space: nowrap; line-height: 1.2; }
+.hsave.bad { color: #fff; background: #d32f2f; border-radius: 6px; padding: 1px 6px; }
+body.scrolled .hsave { display: none; }
+#app.swl > :not([hidden]) { animation: swl .22s ease-out; }
+#app.swr > :not([hidden]) { animation: swr .22s ease-out; }
+@keyframes swl { from { transform: translateX(28px); opacity: .4; } }
+@keyframes swr { from { transform: translateX(-28px); opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { #app.swl > *, #app.swr > * { animation: none; } }
+.vfilt { margin-bottom: 8px; }
+.vfilt .chip { min-height: 40px; font-size: 14px; }
+.vrow.tl { grid-template-columns: 50px 34px minmax(0, 1fr); gap: 8px; align-items: start; border-top: 0; padding: 0; position: relative; }
+.vrow.tl .vt { padding-top: 7px; }
+.vrow.tl .vdot { position: relative; display: flex; justify-content: center; padding: 4px 0; }
+.vrow.tl .vdot::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--line); }
+.vrow.tl:first-child .vdot::before { top: 50%; }
+.vrow.tl:last-child .vdot::before { bottom: 50%; }
+.vrow.tl .vdot .ic { position: relative; width: 30px; height: 30px; border-radius: 50%; background: var(--chip); border: 2px solid var(--accent); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+.vrow.tl .vx { display: grid; gap: 2px; padding: 6px 0 12px; }
+.vrow.tl .vk { justify-self: start; grid-column: auto; }
+.epfimp { display: grid; gap: 8px; border: 2px dashed var(--accent); border-radius: 12px; padding: 12px; margin: 10px 0; }
+.epfhint { color: var(--accent); font-weight: 700; }
 /* EPF 2: Tablet quer – zwei Spalten */
 @media (min-width: 900px) {
   .wrap, .top-in { max-width: 1400px; }
@@ -840,7 +862,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   <div class="top-row">
     <div class="brand">Einsatzprotokoll Feuerwehr Tautenhain<small>Gruppen- und Zugführer · HLF 10</small></div>
     <button type="button" class="gear" id="hgear" aria-label="Einstellungen" title="Einstellungen"></button>
-    <div class="clocks"><button type="button" class="hwx hstr" id="hstr" hidden></button><button type="button" class="hwx" id="hwx" aria-label="Wetter"></button><div class="clockbox"><div class="cdate" id="cdate"></div><div class="clock" id="clock" aria-label="Uhrzeit">--:--</div></div></div>
+    <div class="clocks"><button type="button" class="hwx hstr" id="hstr" hidden></button><button type="button" class="hwx" id="hwx" aria-label="Wetter"></button><div class="clockbox"><div class="cdate" id="cdate"></div><div class="clock" id="clock" aria-label="Uhrzeit">--:--</div><div class="hsave" id="hsave"></div></div></div>
   </div>
   <button type="button" class="halarm" id="halarm" hidden></button>
   <nav class="nav" id="nav" aria-label="Abschnitte"></nav>
@@ -1035,14 +1057,23 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   function save() {
     var ach = false;
     if (!AUTO_BUSY) { AUTO_BUSY = true; try { ach = autoFill(S.e); } catch (e) { ach = false; } AUTO_BUSY = false; }
+    SAVED.ok = false;
     for (var tries = 0; tries < 12; tries++) {
-      try { localStorage.setItem(KEY, JSON.stringify(S)); break; } catch (e) {
+      try { localStorage.setItem(KEY, JSON.stringify(S)); SAVED.ok = true; SAVED.t = nowT(); break; } catch (e) {
         /* Speicher voll: ältesten archivierten Einsatz entfernen und nochmal versuchen */
         /* Nur bei wirklich vollem Speicher; andere Fehler (Speicher gesperrt) dürfen das Archiv nicht leeren */
         var full = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
         if (full && S.arch && S.arch.length) { var old = S.arch.pop(); ((old.e && old.e.media) || []).forEach(function (m) { mDel(m.id); }); } else break;
       }
-    } try { refreshBadges(); headWx(); headStatus(); if (ach) upd(); } catch (e) { /* Anzeige */ } }
+    } savePaint(); try { refreshBadges(); headWx(); headStatus(); if (ach) upd(); } catch (e) { /* Anzeige */ } }
+  /* EPF 2: „Gesichert“-Anzeige in der Kopfzeile */
+  var SAVED = { ok: null, t: '' };
+  function savePaint() {
+    var el = document.getElementById('hsave'); if (!el || SAVED.ok == null) return;
+    el.textContent = SAVED.ok ? '✓ gesichert ' + SAVED.t : '⚠ NICHT gesichert';
+    el.className = 'hsave' + (SAVED.ok ? '' : ' bad');
+    el.title = SAVED.ok ? 'Alle Eingaben sind auf diesem Gerät gespeichert (zuletzt ' + SAVED.t + ' Uhr).' : 'Speichern fehlgeschlagen: Speicher voll oder gesperrt. Bericht sichern!';
+  }
   function D() {
     var d = S.e || (S.e = fresh());
     if (!d.lage) d.lage = [];
@@ -3589,11 +3620,23 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     c.append(h('h3', { text: 'Gesamtverlauf des Einsatzes' }), h('p', { class: 'sub', text: 'Alles, was im Protokoll mit Uhrzeit eingetragen ist, von Alarm bis Einsatzende, nach Uhrzeit geordnet (von oben nach unten, älteste zuerst).' }));
     var vl = h('div', { class: 'verlauf' });
     c.append(vl);
+    /* EPF 2: Verlauf als Zeitleiste mit Symbolen und Filter */
+    var VIC = { 'Einsatzdaten': 'now', 'Atemschutz': 'sec-atem', 'Lagemeldung': 'sec-lage', 'Medien': 'sec-medien', 'Nachforderung': 'sec-nachf', 'Tagebuch': 'sec-tagebuch', 'Abarbeitung': 'sec-ablauf', 'Funk': 'sec-funk', 'Hygiene': 'sec-verbrauch', 'Einsatzbereitschaft': 'sec-abschluss', 'Unfall': 'sec-gefahr', 'Bahn': 'sec-gefahr' };
+    var vf = h('div', { class: 'chips vfilt', role: 'group', 'aria-label': 'Verlauf filtern' });
+    vl.before(vf);
     function drawV() {
-      vl.textContent = '';
+      vl.textContent = ''; vf.textContent = '';
       var V = verlauf(cfg, d);
       if (!V.length) { vl.append(h('div', { class: 'empty', text: 'Noch nichts mit Uhrzeit eingetragen.' })); return; }
-      V.forEach(function (v) { vl.append(h('div', { class: 'vrow' }, h('span', { class: 'vt', text: v.t }), h('span', { class: 'vx', text: v.x }), h('span', { class: 'vk', text: v.k }))); });
+      var ks = []; V.forEach(function (v) { if (ks.indexOf(v.k) < 0) ks.push(v.k); });
+      if (S.vfilt && ks.indexOf(S.vfilt) < 0) S.vfilt = null;
+      if (ks.length > 1) [null].concat(ks).forEach(function (k) {
+        var n = k ? V.filter(function (v) { return v.k === k; }).length : V.length;
+        vf.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': (S.vfilt || null) === k ? 'true' : 'false', onclick: function () { S.vfilt = k; save(); drawV(); } }, (k || 'Alle') + ' ' + n));
+      });
+      V.filter(function (v) { return !S.vfilt || v.k === S.vfilt; }).forEach(function (v) {
+        vl.append(h('div', { class: 'vrow tl' }, h('span', { class: 'vt', text: v.t }), h('span', { class: 'vdot' }, icon(VIC[v.k] || 'sec-tagebuch', 18)), h('span', { class: 'vx' }, h('span', { text: v.x }), h('small', { class: 'vk', text: v.k }))));
+      });
     }
     verlaufRedraw = drawV; drawV();
     return c;
@@ -4036,11 +4079,51 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   var MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   function openArch() { S.view = 'arch'; S.archOpen = null; save(); render(); try { window.scrollTo(0, 0); } catch (e) { /* kein Scrollen */ } }
   function closeArch() { S.view = null; save(); render(); try { window.scrollTo(0, 0); } catch (e) { /* kein Scrollen */ } }
+  /* ---------- EPF 2: Archiv aus der alten App EPF übernehmen (nur lesen, EPF bleibt unverändert) ---------- */
+  function epfArch() { try { var o = JSON.parse(localStorage.getItem('einsatzprotokoll-hlf10-v1')); return o && Array.isArray(o.arch) ? o.arch : []; } catch (e) { return []; } }
+  function epfNew() { var have = {}; (S.arch || []).forEach(function (a) { have[a.at] = 1; }); return epfArch().filter(function (a) { return a && a.e && a.at && !have[a.at]; }); }
+  function epfMediaCopy(ids) {
+    if (!ids.length || !window.indexedDB) return Promise.resolve(0);
+    return new Promise(function (ok) {
+      try {
+        var q = indexedDB.open('einsatz-media', 1);
+        q.onupgradeneeded = function () { try { q.transaction.abort(); } catch (e) { /* keine Fotos in EPF */ } };
+        q.onerror = function () { ok(0); };
+        q.onsuccess = function () {
+          var db = q.result, n = 0, left = ids.length, st;
+          try { st = db.transaction('m').objectStore('m'); } catch (e) { db.close(); ok(0); return; }
+          ids.forEach(function (id) {
+            var g = st.get(id);
+            g.onsuccess = function () { if (g.result) { n++; mPut(id, g.result); delete MEM[id]; } if (--left === 0) { db.close(); ok(n); } };
+            g.onerror = function () { if (--left === 0) { db.close(); ok(n); } };
+          });
+        };
+      } catch (e) { ok(0); }
+    });
+  }
+  function epfImport(btn) {
+    var neu = epfNew(); if (!neu.length) return;
+    btn.disabled = true; btn.textContent = 'Wird übernommen …';
+    var un = snapUndo(), copy = JSON.parse(JSON.stringify(neu)), ids = [];
+    copy.forEach(function (a) { ((a.e && a.e.media) || []).forEach(function (m) { if (m && m.id) ids.push(m.id); }); });
+    epfMediaCopy(ids).then(function (nf) {
+      S.arch = (S.arch || []).concat(copy).sort(function (a, b) { return new Date(b.at) - new Date(a.at); }).slice(0, ARCH_MAX);
+      save(); render();
+      toast(copy.length + (copy.length === 1 ? ' Einsatz' : ' Einsätze') + ' aus EPF übernommen' + (nf ? ', ' + nf + ' Fotos' : ''), un, 10000);
+    });
+  }
+  function epfImportBox() {
+    var n = epfNew().length; if (!n) return null;
+    var b = h('button', { type: 'button', class: 'btn', onclick: function () { epfImport(b); } }, 'Archiv aus EPF übernehmen');
+    return h('div', { class: 'epfimp' }, h('b', { text: 'In der alten App EPF ' + (n === 1 ? 'liegt 1 früherer Einsatz' : 'liegen ' + n + ' frühere Einsätze') + ', die hier noch fehlen.' }),
+      h('span', { class: 'sub', text: 'Einmal übernehmen (mit Fotos, soweit vorhanden). EPF selbst bleibt unverändert, doppelte werden übersprungen.' }), b);
+  }
   function archView() {
     var A = S.arch || [];
     var wrap = h('div', { class: 'archv' });
     wrap.append(h('div', { class: 'archtop' }, h('button', { type: 'button', class: 'btn ghost', onclick: closeArch }, '← Zurück'), h('h2', { text: 'Archiv' })),
       h('p', { class: 'sub', text: 'Frühere Einsätze auf diesem Gerät (höchstens ' + ARCH_MAX + ', Fotos bei den letzten ' + ARCH_FOTO + '). Antippen zeigt Bericht und Aktionen. Nichts davon verlässt das Gerät, solange du es nicht selbst sicherst oder verschickst.' }));
+    var ib = epfImportBox(); if (ib) wrap.append(ib);
     /* Jahresübersicht */
     var years = []; A.forEach(function (a) { var y = archDate(a).getFullYear(); if (years.indexOf(y) < 0) years.push(y); }); years.sort(function (x, y) { return y - x; });
     if (S.archYear && years.indexOf(S.archYear) < 0) S.archYear = null;
@@ -4205,7 +4288,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var A = S.arch || [], y = new Date().getFullYear(), ny = A.filter(function (a) { return archDate(a).getFullYear() === y; }).length;
     return h('button', { type: 'button', class: 'bigbtn archbtn', onclick: openArch },
       h('b', null, icon('sec-tagebuch', 28), h('span', { text: 'Archiv' })),
-      h('span', { class: 'bs', text: A.length ? A.length + (A.length === 1 ? ' früherer Einsatz' : ' frühere Einsätze') + ' · ' + y + ': ' + ny + ' · zuletzt ' + (archTitle(A[0]) || 'ohne Angaben') : 'Noch keine früheren Einsätze' }));
+      h('span', { class: 'bs', text: A.length ? A.length + (A.length === 1 ? ' früherer Einsatz' : ' frühere Einsätze') + ' · ' + y + ': ' + ny + ' · zuletzt ' + (archTitle(A[0]) || 'ohne Angaben') : 'Noch keine früheren Einsätze' }),
+      epfNew().length ? h('span', { class: 'bs epfhint', text: 'Aus der alten App EPF übernehmbar: ' + epfNew().length }) : null);
   }
   function archOpen(i) {
     var a = S.arch && S.arch[i]; if (!a) return;
@@ -5384,6 +5468,27 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     });
     bnavPaint();
   }
+  /* EPF 2: Wischen nach links/rechts wechselt den Bereich der Leiste unten */
+  (function () {
+    var app = document.getElementById('app'), x0 = null, y0 = 0, t0 = 0;
+    if (!app) return;
+    app.addEventListener('touchstart', function (e) {
+      x0 = null;
+      if (S.idle || S.view === 'arch' || e.touches.length !== 1) return;
+      var tg = e.target;
+      if (tg.closest && tg.closest('input, textarea, select, .wheel, .whrow, .lth, .mstrip, .atpg, .seg, .evg, [data-noswipe]')) return;
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+    }, { passive: true });
+    app.addEventListener('touchend', function (e) {
+      if (x0 == null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Date.now() - t0 > 700 || Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) * 0.5) return;
+      var on = tabsOn().map(function (t) { return t[0]; }), i = on.indexOf(curTab()) + (dx < 0 ? 1 : -1);
+      if (i < 0 || i >= on.length) return;
+      setTab(on[i]);
+      app.classList.remove('swl', 'swr'); void app.offsetWidth; app.classList.add(dx < 0 ? 'swl' : 'swr');
+    }, { passive: true });
+  })();
   /* Ereignis aus dem Cockpit auslösen (wie in der Ereignis-Leiste) */
   function evGo(id) {
     var e = (EV[S.mode] || EV.brand).filter(function (x) { return x[0] === id; })[0];
@@ -5745,7 +5850,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v6 · 05.12.2026';
+  var APPVER = 'EPF 2 · v7 · 05.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* EPF 2: Sonnenauf- und -untergang (NOAA-Näherung), Minuten nach Mitternacht Ortszeit */
