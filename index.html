@@ -742,6 +742,37 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .bnav .bb { position: absolute; top: 3px; left: calc(50% + 7px); min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--muted); color: var(--surface); font-size: 11px; line-height: 19px; text-align: center; }
 .bnav .bb:empty { display: none; }
 .bnav .bb.al { background: #d32f2f; color: #fff; }
+/* EPF 2: Atemschutz-Kacheln und Druck-Knöpfe */
+.atkach { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.atk { display: grid; gap: 2px; text-align: left; padding: 10px 12px; min-height: 104px; border-radius: 14px; border: 2px solid var(--line); background: var(--chip); color: var(--fg); touch-action: manipulation; position: relative; }
+.atk[aria-selected="true"] { outline: 4px solid var(--fg); outline-offset: 2px; }
+.atkh { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.atkh b { font-family: var(--font-d); font-size: 24px; letter-spacing: .04em; }
+.atkh small { font-size: 13px; font-weight: 600; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.atkm { font-family: var(--font-d); font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.atks { font-size: 14px; font-weight: 700; }
+.atkp { font-size: 14px; font-variant-numeric: tabular-nums; opacity: .9; }
+.atkp:empty { display: none; }
+.atk.grn { background: #1f7a3f; border-color: #1f7a3f; color: #fff; }
+.atk.yel { background: #f2b705; border-color: #f2b705; color: #111; }
+.atk.red { background: #d32f2f; border-color: #d32f2f; color: #fff; animation: cpblink 1.2s ease-in-out infinite; }
+.atk.done { opacity: .75; }
+.atk.add { place-content: center; justify-items: center; border-style: dashed; color: var(--accent); background: transparent; min-height: 64px; }
+.atqmsg.bad { background: #d32f2f; color: #fff; }
+.atk.add b { font-size: 34px; line-height: 1; }
+:root[data-theme="night"] .atk.grn, :root[data-theme="night"] .atk.yel { background: #2a0603; border-color: #c0291f; color: #ff8a7f; }
+@media (prefers-reduced-motion: reduce) { .atk.red { animation: none; } }
+.atq { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; display: grid; gap: 10px; background: var(--surface); }
+.atqh b { font-family: var(--font-d); font-size: 20px; text-transform: uppercase; letter-spacing: .04em; }
+.atqt { margin: 0; font-size: 15px; color: var(--muted); }
+.atqmsg { background: var(--ok-bg); color: var(--ok); border-radius: 8px; padding: 8px 12px; font-weight: 700; }
+.atpg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.atpb { min-height: 56px; border: 2px solid var(--line); background: var(--chip); color: var(--fg); border-radius: 10px; font-family: var(--font-d); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; touch-action: manipulation; }
+.atpb:active { background: var(--accent); color: var(--accent-fg); }
+.atpb.rz { border-color: #d32f2f; color: #d32f2f; background: rgba(211, 47, 47, .12); }
+.atqa { display: flex; flex-wrap: wrap; gap: 8px; }
+.atqa .btn { flex: 1 1 140px; min-height: 52px; }
+.atdet { margin-top: 18px !important; }
 </style>
 
 <div class="top"><div class="top-in">
@@ -3228,7 +3259,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
     if (cfg.atem) TRUPPS.forEach(function (tp) {
       var o = (d.at || {})[tp[0]]; if (!o) return;
       var au = o.auf && o.auf !== 'Sonstiges' ? ' (' + o.auf + ')' : '';
-      add(o.a, 'Atemschutz', tp[1] + au + ': angelegt' + (o.nf || o.nm ? ' – ' + [o.nf, o.nm].filter(Boolean).join(', ') : ''));
+      add(o.a, 'Atemschutz', tp[1] + au + ': angeschlossen' + (o.nf || o.nm ? ' – ' + [o.nf, o.nm].filter(Boolean).join(', ') : ''));
       (o.zw || []).forEach(function (z, n) { add(z.t, 'Atemschutz', tp[1] + ': Zwischenabfrage ' + (n + 1)); });
       add(o.r, 'Atemschutz', tp[1] + ': Rückzug');
       add(o.e, 'Atemschutz', tp[1] + ': Ende des Einsatzes');
@@ -3522,7 +3553,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   function zwP(z) { var p = nNum(z && z.p); if (p != null) return p; var a = [nNum(z && z.f), nNum(z && z.m)].filter(function (x) { return x != null; }); return a.length ? Math.min.apply(null, a) : null; }
   function atZiel(o) { var p = nNum(o.h); if (p != null) return p; var a = [nNum(o.hf), nNum(o.hm)].filter(function (x) { return x != null; }); return a.length ? Math.min.apply(null, a) : null; }
   function atUsed(o) { return !!o && (['a', 'r', 'e', 'ax', 'nf', 'nm', 'bf', 'bm', 'ef', 'em', 'hf', 'hm', 'h', 'auf'].some(function (k) { return o[k]; }) || (o.zw || []).some(function (z) { return z.t || zwP(z) != null; })); }
-  var atTabHook = null;
+  var atTabHook = null, QMSG = null;
   function secAtem(d) {
     var c = card('sec-atem', 'Atemschutzüberwachung', 'Je Trupp ein Reiter, weitere Trupps über „+ Trupp“. Druck mit dem Rad einstellen (0–320 bar). Zeit läuft ab dem Anschließen des Lungenautomaten. Danach zählt nur noch der niedrigste Druck im Trupp. Erinnert an die Rückmeldung nach 1/3 und 2/3 der erwarteten Einsatzzeit (FwDV 7) und berechnet den Rückzugsdruck. Werte und Ortsvorgaben bitte selbst prüfen.', true);
     var PERS = [['f', 'Truppführer'], ['m', 'Truppmann']];
@@ -3531,22 +3562,85 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
       : ['Menschenrettung', 'Brandbekämpfung', 'Innenangriff', 'Erkundung', 'Riegelstellung', 'Wasserversorgung', 'Sicherheitstrupp', 'Sonstiges'];
     var mins = tMin, diff = tDiff, num = nNum;
     if (!Array.isArray(d.atOn)) d.atOn = [];
-    var tabs = h('div', { class: 'attabs', role: 'tablist', 'aria-label': 'Trupps' }), menu = h('div', { class: 'chips atmenu', hidden: true }), paneBox = h('div'), panes = {};
+    var tabs = h('div', { class: 'atkach', role: 'tablist', 'aria-label': 'Trupps' }), menu = h('div', { class: 'chips atmenu', hidden: true }), paneBox = h('div'), panes = {};
+    var quick = h('div', { class: 'atq', 'aria-live': 'polite' });
     function shown() { return TRUPPS.filter(function (tp) { return tp[0] === 'AT' || d.atOn.indexOf(tp[0]) >= 0 || atUsed(d.at[tp[0]]); }); }
+    /* EPF 2: letzter bekannter (niedrigster) Druck des Trupps */
+    function lastP(o) {
+      var v = null; (o.zw || []).forEach(function (z) { var p = zwP(z); if (p != null) v = p; });
+      var en = [num(o.ef), num(o.em)].filter(function (x) { return x != null; }); if (en.length) return Math.min.apply(null, en);
+      if (v == null) { var b = [num(o.bf), num(o.bm)].filter(function (x) { return x != null; }); if (b.length) v = Math.min.apply(null, b); }
+      return v;
+    }
+    function tileState(o, s) { return !o.a ? 'idle' : !s.run ? 'done' : (s.over || s.rzHit.length) ? 'red' : s.due ? 'yel' : 'grn'; }
+    /* EPF 2: Trupps als Ampel-Kacheln (grün = läuft, gelb = Rückmeldung fällig, rot = Zeit/Rückzugsdruck erreicht) */
     function drawTabs() {
       var sh = shown();
       if (!sh.some(function (tp) { return tp[0] === d.atTab; })) d.atTab = sh[0][0];
       tabs.textContent = '';
       sh.forEach(function (tp) {
-        var o = d.at[tp[0]] || {}, s = atStatus(o);
-        var cls = 'attab' + (s.run && (s.over || s.rzHit.length) ? ' over' : s.run && s.due ? ' warn' : '') + (s.run ? ' run' : '') + (!s.run && o.e ? ' done' : '');
-        tabs.append(h('button', { type: 'button', role: 'tab', class: cls, title: tp[1], 'aria-label': tp[1] + (o.a ? ', ' + s.m + ' Minuten' : ''), 'aria-selected': d.atTab === tp[0] ? 'true' : 'false', onclick: function () { d.atTab = tp[0]; menu.hidden = true; save(); showPane(); } },
-          tp[0] + (o.a ? ' · ' + s.m + ' min' : '') + (!s.run && o.e ? ' ✓' : '')));
+        var o = d.at[tp[0]] || {}, s = atStatus(o), st = tileState(o, s), lp = lastP(o);
+        var nm = [o.nf, o.nm].map(function (x) { return String(x || '').trim().split(/\s+/).pop(); }).filter(Boolean).join(' · ');
+        var info = st === 'idle' ? 'bereit' : st === 'done' ? 'Ende ' + o.e + ' ✓' : st === 'red' ? (s.rzHit.length ? 'RÜCKZUG!' : 'Zeit erreicht') : st === 'yel' ? s.due.replace('-Rückmeldung fällig', ' fällig') : (s.next || '').replace('-Rückmeldung um', ' um');
+        tabs.append(h('button', { type: 'button', role: 'tab', class: 'atk ' + st, 'aria-selected': d.atTab === tp[0] ? 'true' : 'false',
+          'aria-label': tp[1] + (o.a ? ', ' + s.m + ' Minuten' : ', noch nicht angeschlossen') + (lp != null ? ', ' + lp + ' bar' : '') + ', ' + info,
+          onclick: function () { d.atTab = tp[0]; menu.hidden = true; save(); showPane(); } },
+          h('span', { class: 'atkh' }, h('b', { text: tp[0] }), h('small', { text: nm || tp[1] })),
+          h('span', { class: 'atkm', text: o.a ? s.m + (s.run ? ' / ' + s.ez : '') + ' min' : '–' }),
+          h('span', { class: 'atks', text: info }),
+          h('span', { class: 'atkp', text: lp != null ? lp + ' bar' : '' })));
       });
       var rest = TRUPPS.filter(function (tp) { return !sh.some(function (x) { return x[0] === tp[0]; }); });
-      if (rest.length) tabs.append(h('button', { type: 'button', class: 'attab add', 'aria-expanded': menu.hidden ? 'false' : 'true', onclick: function () { menu.hidden = !menu.hidden; drawTabs(); } }, '+ Trupp'));
+      if (rest.length) tabs.append(h('button', { type: 'button', class: 'atk add', 'aria-expanded': menu.hidden ? 'false' : 'true', onclick: function () { menu.hidden = !menu.hidden; drawTabs(); } }, h('b', { text: '+' }), h('span', { text: 'Trupp' })));
       menu.textContent = '';
       rest.forEach(function (tp) { menu.append(h('button', { type: 'button', class: 'chip', onclick: function () { d.atOn.push(tp[0]); d.atTab = tp[0]; menu.hidden = true; save(); build(tp); showPane(); } }, tp[1])); });
+      drawQuick();
+    }
+    /* EPF 2: Schnell-Eingabe für den gewählten Trupp – Druck antippen statt drehen */
+    function qDone(msg) { try { if (navigator.vibrate && S.vib !== false) navigator.vibrate(40); } catch (e) { /* kein Vibrieren */ } QMSG = { t: Date.now(), x: msg }; save(); render(); }
+    function pBtns(from, n, rzv, onPick) {
+      var g = h('div', { class: 'atpg' });
+      for (var i = 0; i < n; i++) {
+        var v = from - i * 10; if (v < 0) break;
+        (function (v) { g.append(h('button', { type: 'button', class: 'atpb' + (rzv != null && v <= rzv ? ' rz' : ''), 'aria-label': v + ' bar', onclick: function () { onPick(v); } }, String(v))); })(v);
+      }
+      return g;
+    }
+    function drawQuick() {
+      quick.textContent = '';
+      var tp = TRUPPS.filter(function (x) { return x[0] === d.atTab; })[0]; if (!tp) return;
+      var o = d.at[tp[0]] || (d.at[tp[0]] = {}); if (!Array.isArray(o.zw)) o.zw = [];
+      var s = atStatus(o), lp = lastP(o), base = lp == null ? 300 : Math.floor(lp / 10) * 10;
+      var head = h('div', { class: 'atqh' }, h('b', { text: tp[1] }));
+      quick.append(head);
+      if (QMSG && Date.now() - QMSG.t < 10000) quick.append(h('div', { class: 'atqmsg' + (/RÜCKZUG/.test(QMSG.x) ? ' bad' : ''), text: QMSG.x }));
+      var acts = h('div', { class: 'atqa' });
+      if (!o.a) {
+        quick.append(h('p', { class: 'atqt', text: 'Anschließen: niedrigeren Anfangsdruck im Trupp antippen. Die Uhr startet sofort.' }));
+        quick.append(pBtns(300, 10, null, function (v) {
+          if (!String(o.bf || '').trim()) o.bf = String(v); if (!String(o.bm || '').trim()) o.bm = String(v);
+          o.a = nowT();
+          qDone(tp[1] + ': angeschlossen um ' + o.a + ' mit ' + v + ' bar');
+        }));
+      } else if (s.run) {
+        quick.append(h('p', { class: 'atqt', text: 'Abfrage: niedrigsten Druck im Trupp antippen (Uhrzeit jetzt).' + (s.rzv != null ? ' Rot = Rückzugsdruck (' + s.rzv + ' bar).' : '') }));
+        quick.append(pBtns(base - 10, Math.max(5, Math.floor((base - 10 - 50) / 10) + 1), s.rzv, function (v) {
+          o.zw.push({ t: nowT(), p: String(v), q: 1 });
+          qDone(tp[1] + ': ' + v + ' bar um ' + nowT() + (s.rzv != null && v <= s.rzv ? ' – RÜCKZUG einleiten!' : ''));
+        }));
+        if (o.h == null || o.h === '') acts.append(h('button', { type: 'button', class: 'btn', disabled: lp == null || !o.zw.length ? true : null, onclick: function () { o.h = String(lp); d.diary.push({ t: nowT(), x: tp[1] + ': Einsatzziel erreicht (' + lp + ' bar)' }); qDone(tp[1] + ': Einsatzziel mit ' + lp + ' bar – Rückzugsdruck wird berechnet'); } }, 'Ziel erreicht' + (lp != null && o.zw.length ? ' (' + lp + ' bar)' : '')));
+        if (!String(o.r || '').trim()) acts.append(h('button', { type: 'button', class: 'btn', onclick: function () { o.r = nowT(); qDone(tp[1] + ': Rückzug um ' + o.r); } }, 'Rückzug'));
+        acts.append(h('button', { type: 'button', class: 'btn', onclick: function () { o.e = nowT(); qDone(tp[1] + ': Ende um ' + o.e + '. Jetzt Enddruck antippen.'); } }, 'Trupp raus (Ende)'));
+        var lz = o.zw[o.zw.length - 1];
+        if (lz && lz.q) acts.append(h('button', { type: 'button', class: 'btn ghost', onclick: function () { o.zw.pop(); qDone('Abfrage ' + lz.t + ' (' + lz.p + ' bar) zurückgenommen'); } }, 'Letzte Abfrage zurück'));
+      } else if (!String(o.ef || '').trim() && !String(o.em || '').trim()) {
+        quick.append(h('p', { class: 'atqt', text: 'Enddruck: niedrigsten Druck im Trupp antippen.' }));
+        quick.append(pBtns(base, Math.max(5, Math.floor((base - 30) / 10) + 1), null, function (v) { o.ef = String(v); o.em = String(v); qDone(tp[1] + ': Enddruck ' + v + ' bar'); }));
+      } else {
+        var b0 = [num(o.bf), num(o.bm)].filter(function (x) { return x != null; }), e0 = [num(o.ef), num(o.em)].filter(function (x) { return x != null; });
+        quick.append(h('p', { class: 'atqt', text: 'Fertig: ' + s.m + ' min unter Atemschutz' + (b0.length && e0.length ? ', verbraucht ' + (Math.max.apply(null, b0) - Math.min.apply(null, e0)) + ' bar' : '') + '. Einzelwerte unten ändern.' }));
+      }
+      if (acts.childNodes.length) quick.append(acts);
     }
     function showPane() { Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== d.atTab; }); drawTabs(); upd(); }
     atTabHook = function (k) { if (d.atOn.indexOf(k) < 0 && k !== 'AT') d.atOn.push(k); if (!panes[k]) { var tp = TRUPPS.filter(function (x) { return x[0] === k; })[0]; if (tp) build(tp); } d.atTab = k; showPane(); };
@@ -3685,7 +3779,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
     /* FwDV 7: Wer überwacht, gehört in die Dokumentation */
     var maN = String(((d.crew || {})[ROLES[1]] || {}).n || '').trim();
     c.append(h('div', { class: 'fields', style: 'margin-bottom:10px' }, labeled('Atemschutzüberwachung durch (Name)', textField('Atemschutzüberwachung durch', d.f, 'atue', { cap: 'words', names: true, ph: maN ? 'z. B. ' + maN + ' (Maschinist)' : 'Name' }))));
-    c.append(tabs, menu, paneBox);
+    c.append(tabs, menu, quick, h('h3', { class: 'atdet', text: 'Alle Angaben zum Trupp' }), paneBox);
     drawTabs(); Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== d.atTab; });
     return c;
   }
@@ -5493,7 +5587,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v1 · 05.12.2026';
+  var APPVER = 'EPF 2 · v3 · 05.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   function applyTheme() {
