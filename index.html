@@ -773,6 +773,18 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .atqa { display: flex; flex-wrap: wrap; gap: 8px; }
 .atqa .btn { flex: 1 1 140px; min-height: 52px; }
 .atdet { margin-top: 18px !important; }
+/* EPF 2: Rückgängig-Leiste und Spracheingabe */
+.toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); z-index: 50; width: min(560px, calc(100vw - 24px)); display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 12px; background: #1b1d21; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.35); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast span { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.toast button { flex: none; min-height: 48px; padding: 0 16px; border: 0; border-radius: 10px; background: #ffd400; color: #000; font-weight: 800; }
+body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+.mic { flex: none; width: 52px; min-height: 48px; border: 1px solid var(--line); background: var(--chip); color: var(--fg); border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; }
+.listening .mic, .listening .mic2 { background: #d32f2f !important; border-color: #d32f2f !important; color: #fff !important; animation: cpblink 1s ease-in-out infinite; }
+.cpdia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cpdia .btn .ic { color: inherit; }
+.cpst small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cpdia .btn { min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 </style>
 
 <div class="top"><div class="top-in">
@@ -1267,6 +1279,44 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
       clearTimeout(t); t = null; fn();
     };
   }
+  /* ---------- EPF 2: Rückgängig-Leiste (statt Doppeltippen) ---------- */
+  var TOAST_T = null;
+  function toast(msg, undo, ms) {
+    var el = document.getElementById('toast');
+    if (!el) { el = h('div', { class: 'toast', id: 'toast', role: 'status', 'aria-live': 'polite' }); document.body.append(el); }
+    var hide = function () { el.classList.remove('on'); };
+    el.textContent = '';
+    el.append(h('span', { text: msg }));
+    if (undo) el.append(h('button', { type: 'button', onclick: function () { hide(); undo(); toast('Rückgängig gemacht'); } }, 'Rückgängig'));
+    el.classList.add('on');
+    clearTimeout(TOAST_T); TOAST_T = setTimeout(hide, ms || (undo ? 8000 : 3000));
+  }
+  /* Zustand vorher merken; „Rückgängig“ stellt ihn wieder her */
+  function snapUndo() { var snap = JSON.stringify(S); return function () { S = JSON.parse(snap); EVQ = null; save(); render(); }; }
+  function undoable(msg, fn) { return function () { var u = snapUndo(); fn(); toast(msg, u); }; }
+  /* ---------- EPF 2: Spracheingabe (Web Speech API, Deutsch) ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, REC = null;
+  function listen(onFinal, onInterim) {
+    if (!SR) { toast('Spracheingabe gibt es in diesem Browser nicht. Tipp: Mikrofon der Tastatur nutzen.'); return; }
+    if (REC) { try { REC.stop(); } catch (e) { /* schon aus */ } return; }
+    var r = new SR(), fin = '';
+    r.lang = 'de-DE'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    r.onresult = function (ev) {
+      var f = '', tmp = '';
+      for (var i = 0; i < ev.results.length; i++) { if (ev.results[i].isFinal) f += ev.results[i][0].transcript; else tmp += ev.results[i][0].transcript; }
+      fin = f; if (onInterim) onInterim((f + tmp).trim());
+    };
+    r.onerror = function (ev) { fin = ''; toast(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Mikrofon ist nicht erlaubt (Browser-Einstellungen).' : ev.error === 'no-speech' ? 'Nichts gehört – nochmal tippen und sprechen.' : ev.error === 'network' ? 'Spracheingabe braucht Internet.' : 'Spracheingabe nicht möglich.'); };
+    r.onend = function () { REC = null; document.body.classList.remove('listening'); var t = fin.trim(); if (t) onFinal(t.charAt(0).toUpperCase() + t.slice(1)); };
+    try { r.start(); REC = r; document.body.classList.add('listening'); toast('Ich höre zu … jetzt sprechen', null, 6000); } catch (e) { REC = null; toast('Spracheingabe nicht möglich.'); }
+  }
+  function micBtn(label, onFinal, onInterim) {
+    return h('button', { type: 'button', class: 'mic', 'aria-label': label, title: label, onclick: function () { listen(onFinal, onInterim); } }, icon('mic', 24));
+  }
+  /* Gesprochenes direkt ins Tagebuch, mit Rückgängig */
+  function speakDiary() {
+    listen(function (t) { var u = snapUndo(); diaryAdd(S.e, t); upd(); toast('Eingetragen: „' + t + '“', u); }, function (t) { if (t) toast('… ' + t, null, 6000); });
+  }
   function labeled(label, node) { return h('label', { class: 'fld' }, h('span', { text: label }), node); }
 
   var CHIP_ONE = ['Tageszeit', 'Geräteschäden'];
@@ -1480,6 +1530,8 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
     'gear': '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     'plus': '<path d="M12 5v14M5 12h14"/>',
     'now': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    'mic': '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
+    'pen': '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
     'brand': '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 2 1 2 0-3 1-5 2-8z"/>',
     'thl': '<path d="M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-2-2z"/>'
   };
@@ -1710,7 +1762,8 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
         alarmApply(d);
       }).catch(function () { alSt.textContent = 'Kein Zugriff auf die Zwischenablage: lange auf das Feld tippen und „Einfügen“ wählen.'; });
     } }, 'Alarmtext einfügen');
-    c.append(labeled('Alarmtext der Leitstelle', txtA), h('div', { class: 'tools', style: 'margin-top:6px' }, paste, alSt), sug);
+    var alMic = micBtn('Alarmtext sprechen', function (tx) { txtA.value = (String(d.f.txt || '').trim() ? String(d.f.txt).trim() + ' ' : '') + tx; txtA.dispatchEvent(new Event('input', { bubbles: true })); }, function (tx) { alSt.textContent = tx ? '… ' + tx : ''; });
+    c.append(labeled('Alarmtext der Leitstelle', txtA), h('div', { class: 'tools', style: 'margin-top:6px' }, paste, alMic, alSt), sug);
     drawSug();
     /* 2. Lage */
     var lb = lageBox(d); lb.classList.add('inalarm'); c.append(lb);
@@ -2638,7 +2691,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
           return b;
         }));
         var del = h('button', { type: 'button', class: 'btn ghost danger' }, 'Einheit entfernen');
-        del.onclick = armed(function () { d.nu.splice(i, 1); save(); draw(); sum(); });
+        del.onclick = undoable('Einheit entfernt', function () { d.nu.splice(i, 1); save(); draw(); sum(); });
         box.append(h('div', { class: 'unit' }, u.src ? h('h4', { class: 'usrc', text: u.src }) : null,
           h('div', { class: 'fields' }, labeled('Feuerwehr', wf), labeled('Fahrzeug', fz), labeled('Besatzung', textField('Besatzung ' + (i + 1), u, 'b', { ph: 'z. B. 1/8 oder 6' })), labeled('davon AGT', (function () { var a = textField('AGT ' + (i + 1), u, 'agt', { cap: 'none', ph: 'Anzahl' }); a.setAttribute('inputmode', 'numeric'); return a; })())),
           amp, tm, h('div', { class: 'tools', style: 'margin-top:8px' }, del)));
@@ -2822,7 +2875,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
         var inf = h('button', { type: 'button', class: 'btn' }, 'Informiert');
         inf.onclick = function () { if (!(k.n || k.t)) { st.textContent = 'Erst Name oder Nummer eintragen.'; return; } diaryAdd(d, 'Informiert: ' + (k.n || k.t) + (k.n && k.t ? ' (' + k.t + ')' : '')); st.textContent = 'Im Einsatztagebuch eingetragen (' + nowT() + ').'; };
         var del = h('button', { type: 'button', class: 'btn ghost danger' }, 'Entfernen');
-        del.onclick = armed(function () { S.kt.splice(i, 1); save(); draw(); });
+        del.onclick = undoable('Kontakt entfernt', function () { S.kt.splice(i, 1); save(); draw(); });
         list.append(h('div', { class: 'kt' }, nm, tel, h('div', { class: 'ktb' }, call, cpb, inf, del)));
       });
       if (!S.kt.length) list.append(h('div', { class: 'empty', text: 'Noch keine Kontakte.' }));
@@ -2944,7 +2997,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
       list.textContent = '';
       d.bt.forEach(function (o, i) {
         list.append(h('div', { class: 'ab' },
-          h('div', { class: 'ab-h' }, h('b', { text: 'Beteiligt ' + (i + 1) }), h('button', { type: 'button', class: 'x', 'aria-label': 'Beteiligten ' + (i + 1) + ' entfernen', onclick: armed(function () { d.bt.splice(i, 1); save(); draw(); }) }, '×')),
+          h('div', { class: 'ab-h' }, h('b', { text: 'Beteiligt ' + (i + 1) }), h('button', { type: 'button', class: 'x', 'aria-label': 'Beteiligten ' + (i + 1) + ' entfernen', onclick: undoable('Beteiligter entfernt', function () { d.bt.splice(i, 1); save(); draw(); }) }, '×')),
           h('div', { class: 'fields' },
             labeled('Kennzeichen', textField('Kennzeichen ' + (i + 1), o, 'kz', { cap: 'characters', ph: 'z. B. SHK-AB 123' })),
             labeled('Fahrzeug / Objekt', textField('Fahrzeug ' + (i + 1), o, 'typ', { ph: 'z. B. VW Golf, grau, Elektro' })),
@@ -3392,6 +3445,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
     if (id === 'nf') { EVQ = null; draw(); openOnly('sec-nachf'); return; }
     /* Einmalige Ereignisse, die schon da sind, und „Trupp geht vor“: nur die Folgefragen auf- bzw. zuklappen */
     if (id === 'tr' || (e[2] && evInfo(d, id, 1).done)) { EVQ = EVQ === id ? null : id; draw(); return; }
+    var un = snapUndo();
     var en = { t: nowT(), x: EV_TXT[id] || e[1], ev: id };
     if (EV_TF[id] && !String(d.f[id] || '').trim()) { d.f[id] = en.t; en.k = id; evTimeInputs(id, en.t); }
     if (id === 'pr') { pnAdd(d, 'gerettet', 1); en.x += ' (insgesamt ' + d.pn['gerettet'] + ')'; }
@@ -3401,6 +3455,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
     d.diary.push(en);
     EVQ = id;
     evRefresh(); draw();
+    toast(en.t + ' Uhr: ' + en.x, un);
   }
   function evUndo(d, id) {
     var E = evList(d, id), en = E[E.length - 1]; if (!en) return;
@@ -3417,7 +3472,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
     p.append(h('div', { class: 'evph' }, h('b', { text: e[1] + (info.txt && id !== 'tr' ? ' · ' + info.txt : '') }), has ? h('span', { text: 'steht mit Uhrzeit im Tagebuch' }) : null));
     EV_FU[id](d, cfg).forEach(function (x) { if (x) p.append(x); });
     var foot = h('div', { class: 'tools' }, h('button', { type: 'button', class: 'btn', onclick: function () { EVQ = null; draw(); } }, 'Fertig'));
-    if (has) foot.append(h('button', { type: 'button', class: 'btn ghost danger', onclick: armed(function () { evUndo(d, id); draw(); }) }, 'Eintrag zurücknehmen'));
+    if (has) foot.append(h('button', { type: 'button', class: 'btn ghost danger', onclick: undoable('Ereignis zurückgenommen', function () { evUndo(d, id); draw(); }) }, 'Eintrag zurücknehmen'));
     p.append(foot);
     return p;
   }
@@ -3457,7 +3512,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
         list.append(h('div', { class: 'entry' },
           h('input', { type: 'time', value: e.t, 'aria-label': 'Uhrzeit', oninput: function (ev) { e.t = ev.target.value; save(); } }),
           h('input', { type: 'text', value: e.x, 'aria-label': 'Eintrag', oninput: function (ev) { e.x = ev.target.value; save(); } }),
-          h('button', { type: 'button', class: 'x', 'aria-label': 'Eintrag löschen', onclick: armed(function () { d.diary.splice(idx, 1); save(); renderList(); }) }, '×')));
+          h('button', { type: 'button', class: 'x', 'aria-label': 'Eintrag löschen', onclick: undoable('Eintrag gelöscht', function () { d.diary.splice(idx, 1); save(); renderList(); }) }, '×')));
       })(d.diary[k], k);
     }
     /* Schnelleinträge, die zugleich ein Zeitfeld setzen (falls noch leer) bzw. das Ergebnis ankreuzen */
@@ -3476,8 +3531,9 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
     c.append(h('p', { class: 'sub', style: 'margin:0 0 10px' }, 'Ereignisse wie „Eingetroffen“, „Wasser marsch“ oder „Einsatzende“ oben in der Leiste „Was passiert gerade?“ antippen. ',
       h('button', { type: 'button', class: 'mini', onclick: function () { goTo('evbar'); } }, 'Zur Leiste'), ' Hier frei schreiben:'));
     var free = h('input', { type: 'text', placeholder: 'Eigene Meldung oder Maßnahme', 'aria-label': 'Eigene Meldung', onkeydown: function (e) { if (e.key === 'Enter') go.click(); } });
-    var go = h('button', { type: 'button', class: 'go', onclick: function () { addEntry(free.value.trim()); free.value = ''; } }, 'Eintragen');
-    c.append(h('div', { class: 'addrow' }, free, go), list);
+    var go = h('button', { type: 'button', class: 'go', onclick: function () { var tx = free.value.trim(); if (!tx) return; var un = snapUndo(); addEntry(tx); free.value = ''; toast('Eingetragen: ' + tx, un); } }, 'Eintragen');
+    var mic = micBtn('Eintrag sprechen', function (tx) { var un = snapUndo(); addEntry(tx); free.value = ''; toast('Eingetragen: ' + tx, un); }, function (tx) { free.value = tx; });
+    c.append(h('div', { class: 'addrow' }, mic, free, go), list);
     renderList();
     c.append(h('h3', { text: 'Gesamtverlauf des Einsatzes' }), h('p', { class: 'sub', text: 'Alles, was im Protokoll mit Uhrzeit eingetragen ist, von Alarm bis Einsatzende, nach Uhrzeit geordnet (von oben nach unten, älteste zuerst).' }));
     var vl = h('div', { class: 'verlauf' });
@@ -3711,7 +3767,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
           if (a != null && t != null) { var dm = diff(a, t); mk = dm >= ez * 2 / 3 - 2 ? ' · 2/3' : dm >= ez / 3 - 2 ? ' · 1/3' : ''; }
           var ti = h('input', { type: 'time', value: z.t || '', 'aria-label': 'Uhrzeit Zwischenabfrage ' + (i + 1) + ' ' + tp[1], oninput: function () { z.t = ti.value; save(); upd(); } });
           zlist.append(h('div', { class: 'zwr' }, h('span', { class: 'zwn', text: (i + 1) + mk }), ti, h('b', { text: (zwP(z) != null ? zwP(z) : '–') + ' bar' }),
-            h('button', { type: 'button', class: 'x', 'aria-label': 'Zwischenabfrage ' + (i + 1) + ' löschen ' + tp[1], onclick: armed(function () { o.zw.splice(i, 1); save(); renderZ(); upd(); }) }, '×')));
+            h('button', { type: 'button', class: 'x', 'aria-label': 'Zwischenabfrage ' + (i + 1) + ' löschen ' + tp[1], onclick: undoable('Zwischenabfrage gelöscht', function () { o.zw.splice(i, 1); save(); renderZ(); upd(); }) }, '×')));
         });
       }
       renderZ();
@@ -3748,7 +3804,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
         });
       }
       tick.push(drawAgt); drawAgt();
-      var close = (d.atOn.indexOf(tp[0]) >= 0) ? h('button', { type: 'button', class: 'btn ghost', onclick: armed(function () {
+      var close = (d.atOn.indexOf(tp[0]) >= 0) ? h('button', { type: 'button', class: 'btn ghost', onclick: undoable('Reiter geschlossen', function () {
         if (atUsed(o)) return;
         d.atOn = d.atOn.filter(function (k) { return k !== tp[0]; }); panes[tp[0]].remove(); delete panes[tp[0]]; d.atTab = 'AT'; save(); showPane();
       }) }, 'Reiter schließen (nur ohne Eintragungen)') : null;
@@ -3831,7 +3887,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
           cfg.aufg.concat(['Sonstiges']).map(function (a) { return h('option', { value: a, text: a }); }));
         sel.value = o.a || '';
         list.append(h('div', { class: 'ab' },
-          h('div', { class: 'ab-h' }, h('b', { text: 'Abschnitt ' + (i + 1) }), h('button', { type: 'button', class: 'x', 'aria-label': 'Abschnitt entfernen', onclick: armed(function () { d.ab.splice(i, 1); save(); renderAb(); }) }, '×')),
+          h('div', { class: 'ab-h' }, h('b', { text: 'Abschnitt ' + (i + 1) }), h('button', { type: 'button', class: 'x', 'aria-label': 'Abschnitt entfernen', onclick: undoable('Abschnitt entfernt', function () { d.ab.splice(i, 1); save(); renderAb(); }) }, '×')),
           h('div', { class: 'fields' },
             labeled('Aufgabe', sel),
             labeled('Auftrag des Abschnittsleiters', textField('Auftrag des Abschnittsleiters', o, 'at', { ph: 'Was soll der Abschnittsleiter tun?' })),
@@ -4391,7 +4447,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
         var x = h('textarea', { 'aria-label': 'Lagemeldung', value: e.x, oninput: function () { e.x = x.value; save(); } });
         list.append(h('div', { class: 'lentry' },
           h('input', { type: 'time', value: e.t, 'aria-label': 'Uhrzeit', oninput: function (ev) { e.t = ev.target.value; save(); } }), (e.m && e.m.length) ? h('div', { class: 'lcol' }, x, lageThumbs(e)) : x,
-          h('button', { type: 'button', class: 'x', 'aria-label': 'Lagemeldung löschen', onclick: armed(function () { d.lage.splice(idx, 1); save(); renderList(); }) }, '×')));
+          h('button', { type: 'button', class: 'x', 'aria-label': 'Lagemeldung löschen', onclick: undoable('Lagemeldung gelöscht', function () { d.lage.splice(idx, 1); save(); renderList(); }) }, '×')));
       })(d.lage[k], k);
     }
     listHooks.push(renderList);
@@ -5304,7 +5360,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
       var dur = m == null ? '–' : m < 60 ? m + ' min' : Math.floor(m / 60) + ':' + pad(m % 60) + ' h';
       var tc = totalCrew(d), L = lageById(d.lg), ort = [String(d.f.str || '').trim(), String(d.f.ort || '').trim()].filter(Boolean).join(', ');
       box.append(h('div', { class: 'cpst' },
-        h('button', { type: 'button', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: e != null ? 'Dauer' : 'Seit Alarm' }), h('b', { text: dur })),
+        h('button', { type: 'button', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: 'Dauer' }), h('b', { text: dur })),
         h('button', { type: 'button', onclick: function () { openOnly('sec-besatzung'); } }, h('small', { text: 'Stärke' }), h('b', { text: tc.any ? stk(tc.f, tc.m, 0) : '–' })),
         h('button', { type: 'button', class: 'cpo', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: 'Einsatzort' }), h('b', { text: ort || '–' }))));
       box.append(h('div', { class: 'cplage' },
@@ -5313,6 +5369,11 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
         h('button', { type: 'button', class: 'btn ghost', onclick: function () { openOnly('sec-daten'); } }, L ? 'Ändern' : 'Wählen')));
       var n = nextStep(d);
       box.append(h('button', { type: 'button', class: 'cpnext' + (n.warn ? ' warn' : ''), onclick: n.go }, h('small', { text: 'Nächster Schritt' }), h('b', { text: n.t }), h('span', { text: n.s })));
+      /* Schnell ins Tagebuch: sprechen oder tippen */
+      box.append(h('div', { class: 'cpdia' },
+        h('button', { type: 'button', class: 'btn mic2', 'aria-label': 'Ins Tagebuch sprechen', onclick: speakDiary }, icon('mic', 22), h('span', { text: 'Sprechen' })),
+        h('button', { type: 'button', class: 'btn ghost', onclick: function () { setTab('tb'); setTimeout(function () { var f = document.querySelector('#sec-tagebuch .addrow input'); if (f) f.focus(); }, 50); } }, icon('pen', 22), h('span', { text: 'Tippen' }))));
+      box.lastChild.firstChild.title = 'Ins Tagebuch sprechen';
       var run = CFG[S.mode].atem ? TRUPPS.filter(function (tp) { var o = d.at && d.at[tp[0]]; return o && atStatus(o).run; }) : [];
       if (run.length) {
         var at = h('div', { class: 'cpat' });
@@ -5587,7 +5648,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v3 · 05.12.2026';
+  var APPVER = 'EPF 2 · v4 · 05.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   function applyTheme() {
