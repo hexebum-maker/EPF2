@@ -1,11 +1,11 @@
 /* EPF 2 – Service Worker: App offline verfügbar machen.
    Bei jeder Änderung an der App VERSION hochzählen, damit Handys die neue Fassung übernehmen. */
-var VERSION = 'epf2-v12';
+var VERSION = 'epf2-v13';
 /* drohne.js mit Versionsnummer – muss zur Angabe im <script>-Tag in index.html passen */
 var CORE = [
   './',
   './index.html',
-  './drohne.js?v=12',
+  './drohne.js?v=13',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

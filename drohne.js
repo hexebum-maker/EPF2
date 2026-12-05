@@ -778,7 +778,7 @@ window.EPF2_DROHNE = function (A) {
 
   /* ---------- Bereich Ende ---------- */
   var OK_END = [['nach', 'Nachflugkontrolle: Drohne auf Schäden/Überwärmung, Rotoren, Motoren, Kamera geprüft'], ['lb', 'Lagebild und Daten an den Einsatzleiter übergeben'], ['akku', 'Akkus geprüft (beschädigt/verformt/Geruch → aussondern) und geladen – nicht in Fluchtwegen, auf nicht brennbarer Unterlage'],
-    ['abm', 'Flug abgemeldet (Einsatzleitung, Leitstelle, ggf. Flugleitung/Flugsicherung)'], ['sd', 'Speicherkarte verarbeitet: Aufnahmen gesichert und übergeben'], ['ds', 'Datenschutz: personenbezogene Aufnahmen nach Zweckerreichung gelöscht bzw. Löschung geplant'], ['eb', 'Gerät gereinigt, Gimbal-Sicherung montiert, einsatzbereit verlastet']];
+    ['abm', 'Flug abgemeldet (Einsatzleitung, Leitstelle, ggf. Flugleitung/Flugsicherung)'], ['sd', 'Speicherkarte verarbeitet: Aufnahmen gesichert und übergeben'], ['eb', 'Gerät gereinigt, Gimbal-Sicherung montiert, einsatzbereit verlastet']];
   function secEnde(d, ev) {
     var wrap = h('div', { class: 'dr two' });
     wrap.append(h('div', { class: 'full' }, topBar(d, ev)));
@@ -798,12 +798,14 @@ window.EPF2_DROHNE = function (A) {
     });
     ok.append(h('p', { class: 'drnote', text: 'Unfall oder schwere Störung (schwere Verletzung, Strukturschaden, Totalverlust): unverzüglich an die BFU melden – 0531 3548-0, www.bfu-web.de. Nach Absturz: Gerät erst nach Prüfung durch befähigte Person wieder einsetzen (DGUV 208-058).' }));
     wrap.append(ok);
+    wrap.append(dsBox(d));
     var rep = report(d), ta = h('textarea', { rows: 12, 'aria-label': 'Bericht', readonly: true, style: 'width:100%;font-family:inherit;font-size:14px' }); ta.value = rep;
     var mail = String(St().mail || '').trim();
     wrap.append(h('div', { class: 'drsec full' }, h('h3', null, ic('doc'), 'Bericht'), ta,
       h('div', { class: 'tools' },
-        h('button', { type: 'button', class: 'btn', onclick: function () { copy(rep); } }, 'Kopieren'),
-        navigator.share ? h('button', { type: 'button', class: 'btn ghost', onclick: function () { navigator.share({ title: subj(d), text: rep }).catch(function () { /* abgebrochen */ }); } }, 'Teilen') : null,
+        h('button', { type: 'button', class: 'btn', onclick: function () { saveWord(d); } }, ic('doc'), ' Word-Datei'),
+        navigator.share ? h('button', { type: 'button', class: 'btn ghost', onclick: function () { shareWord(d); } }, 'Teilen') : null,
+        h('button', { type: 'button', class: 'btn ghost', onclick: function () { copy(rep); } }, 'Kopieren'),
         h('a', { class: 'btn ghost', href: 'mailto:' + encodeURIComponent(mail) + '?subject=' + encodeURIComponent(subj(d)) + '&body=' + encodeURIComponent(rep) }, 'Per E-Mail'))));
     var endB = h('button', { type: 'button', class: 'btn', style: 'background:#d32f2f;border-color:#d32f2f;color:#fff', onclick: twice('Nochmal tippen zum Beenden', function () { finish(); }) }, 'Drohneneinsatz beenden');
     wrap.append(h('div', { class: 'drsec full' }, h('h3', null, ic('flag'), 'Abschließen'),
@@ -811,6 +813,44 @@ window.EPF2_DROHNE = function (A) {
       curFlight() ? h('p', { class: 'drnote', style: 'color:#d32f2f;font-weight:700', text: 'Achtung: Ein Flug läuft noch – erst die Landung erfassen.' }) : null,
       h('div', { class: 'tools' }, endB)));
     return wrap;
+  }
+  /* ---------- Word-Bericht und Datenschutz (Löschfristen für Aufnahmen) ---------- */
+  var DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  function docName(d) { return 'Drohneneinsatz_' + String(d.f.nr || d.f.datum || 'Bericht').replace(/[^A-Za-z0-9ÄÖÜäöüß.-]+/g, '-') + '.docx'; }
+  function wordBlob(d) { return A.makeDocx ? A.makeDocx(report(d).split('\n')) : null; }
+  function saveWord(d) {
+    var b = null; try { b = wordBlob(d); } catch (e) { b = null; }
+    if (!b) { A.toast('Word-Datei konnte nicht erstellt werden.'); return; }
+    var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = docName(d); document.body.append(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 3000);
+    if (D() === d) { log('Bericht als Word-Datei gespeichert'); save(); }
+    A.toast('Word-Datei gespeichert: ' + docName(d));
+  }
+  function shareWord(d) {
+    var f = null; try { f = new File([wordBlob(d)], docName(d), { type: DOCX }); } catch (e) { f = null; }
+    var data = f && navigator.canShare && navigator.canShare({ files: [f] }) ? { files: [f], title: subj(d), text: subj(d) } : { title: subj(d), text: report(d) };
+    navigator.share(data).then(function () { if (D() === d) { log('Bericht geteilt (' + (data.files ? 'Word-Datei' : 'Text') + ')'); save(); } }, function () { /* abgebrochen */ });
+  }
+  function isoIn(n) { var t = new Date(); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
+  function delList() { var s = St(); if (!Array.isArray(s.drDel)) s.drDel = []; return s.drDel; }
+  var DS_ZWECK = ['Einsatzdokumentation / Bericht', 'Übergabe an die Polizei', 'Ausbildung (Personen unkenntlich)', 'Nachbesprechung'];
+  function dsBox(d) {
+    if (!d.ds) d.ds = {};
+    var ds = d.ds, box = h('div', { class: 'drsec' }, h('h3', null, ic('eye'), 'Aufnahmen und Datenschutz'),
+      h('p', { class: 'sub', text: 'Personenbezogene Aufnahmen nur für den Einsatzzweck nutzen und nach Zweckerreichung unverzüglich löschen – auch Kopien (EGRED 3.4, TLfDI-Orientierungshilfe).' }));
+    box.append(h('div', { class: 'chips' }, [['none', 'Keine Personen erkennbar'], ['del', 'Schon gelöscht'], ['keep', 'Aufbewahren bis …']].map(function (x) {
+      return h('button', { type: 'button', class: 'chip', 'aria-pressed': ds.st === x[0] ? 'true' : 'false', onclick: function () {
+        ds.st = x[0]; ds.t = nowT(); if (x[0] === 'keep' && !ds.bis) ds.bis = isoIn(30);
+        log('Datenschutz: ' + x[1].replace(' …', '')); save(); A.render();
+      } }, x[1]);
+    })));
+    if (ds.st === 'keep') {
+      box.append(h('div', { class: 'drgrid' }, dfld('Löschen spätestens am', ds, 'bis'), fld('Speicherort', ds, 'wo', 'z. B. SD-Karte, Tablet, Laufwerk der Wehr'), fld('Verantwortlich', ds, 'wer', 'Name')),
+        h('div', { class: 'fld' }, h('span', { text: 'Zweck' }), h('div', { class: 'chips' }, DS_ZWECK.map(function (z) { return h('button', { type: 'button', class: 'chip', 'aria-pressed': ds.zweck === z ? 'true' : 'false', onclick: function () { ds.zweck = z; save(); A.render(); } }, z); }))),
+        h('p', { class: 'drnote', text: 'Nach dem Beenden erinnert die App auf dem Startbildschirm und unter „Flugbuch und Fristen“, bis die Löschung bestätigt ist.' }));
+    }
+    if (!ds.st) box.append(h('p', { class: 'drnote', style: 'color:var(--warn);font-weight:700', text: 'Noch offen. Ohne Angabe erinnert die App nach 7 Tagen daran, die Aufnahmen zu prüfen und zu löschen.' }));
+    return box;
   }
   function subj(d) { return 'Drohneneinsatz Feuerwehr ' + A.wehr() + ' – ' + [d.f.nr, d.f.ort, d.f.datum].filter(Boolean).join(', '); }
   function copy(t) {
@@ -828,7 +868,7 @@ window.EPF2_DROHNE = function (A) {
     L.push('Zeiten: Alarm ' + (d.f.alarm || '–') + ', ausgerückt ' + (d.f.aus || '–') + ', eingetroffen ' + (d.f.an || '–') + ', Ende ' + (d.f.ende || '–') + ', zurück ' + (d.f.zur || '–'));
     L.push('Team: EF ' + (d.team.ef || '–') + ', Pilot ' + (d.team.pil || '–') + ', Kamera ' + (d.team.kam || '–') + ', LRB ' + (d.team.lrb || '–'));
     L.push('');
-    L.push('FREIGABE-CHECK (' + (d.chk ? d.chk.t + ' Uhr' : 'nicht durchgeführt') + '): ' + LVL[ev.lvl][0]);
+    L.push('FREIGABEPRÜFUNG (' + (d.chk ? d.chk.t + ' Uhr' : 'nicht durchgeführt') + '): ' + LVL[ev.lvl][0]);
     ev.items.forEach(function (i) { L.push('  [' + LVL[i.st][0] + '] ' + i.name + ': ' + i.val); });
     var zr = zoneEval(d);
     if (zr.list.length) { L.push('Geozonen (dipul):'); zr.list.forEach(function (z) { L.push('  - ' + ZN[z.L] + (z.name ? ' ' + z.name : '')); }); }
@@ -861,7 +901,10 @@ window.EPF2_DROHNE = function (A) {
     var lk = stam().dev.lock; if (lk) L.push('GERÄT GESPERRT seit ' + lk.t + ' (' + lk.why + ') – Prüfung durch befähigte Person nötig');
     L.push('');
     L.push('CHECKLISTEN');
-    [['Auftrag und Lage', CL.lage, d.cl], ['Startplatz und Team', CL.platz, d.cl2]].forEach(function (x) { L.push('  ' + x[0] + ': ' + clDone(x[2], x[1]) + '/' + x[1].length); x[1].forEach(function (y, k) { if (!x[2][k]) L.push('    offen: ' + y); }); });
+    [['Auftrag und Lage', CL.lage, d.cl || {}], ['Startplatz und Team', CL.platz, d.cl2 || {}]].forEach(function (x) { L.push('  ' + x[0] + ': ' + clDone(x[2], x[1]) + '/' + x[1].length); x[1].forEach(function (y, k) { if (!x[2][k]) L.push('    offen: ' + y); }); });
+    var ds = d.ds || {};
+    L.push(''); L.push('DATENSCHUTZ');
+    L.push('  Aufnahmen: ' + (ds.st === 'none' ? 'keine Personen erkennbar' : ds.st === 'del' ? 'gelöscht (' + (ds.t || '') + ' Uhr)' : ds.st === 'keep' ? 'aufbewahrt bis ' + dTxt(pDate(ds.bis)) + (ds.zweck ? ', Zweck: ' + ds.zweck : '') + (ds.wo ? ', Speicherort: ' + ds.wo : '') + (ds.wer ? ', verantwortlich: ' + ds.wer : '') : 'noch nicht angegeben'));
     var vf = d.fl.filter(function (f) { return f.vor; }); if (vf.length) L.push('  Vorflugkontrolle: ' + vf.map(function (f) { return 'Flug ' + f.n + ' ' + f.vor; }).join('; '));
     L.push('');
     L.push('NACH DEM EINSATZ');
@@ -877,6 +920,9 @@ window.EPF2_DROHNE = function (A) {
     if (!String(d.f.ende || '').trim()) d.f.ende = nowT();
     d.log.push({ t: nowT(), x: 'Drohneneinsatz beendet' });
     fbSync(d);
+    var ds = d.ds || {};
+    if (ds.st !== 'none' && ds.st !== 'del') delList().push({ id: d.id, datum: d.f.datum || A.todayS(), ort: d.f.ort || '', bis: ds.st === 'keep' ? (ds.bis || isoIn(30)) : isoIn(7),
+      zweck: ds.st === 'keep' ? (ds.zweck || '') : 'Aufnahmen prüfen – beim Einsatzende nichts angegeben', wo: ds.wo || '', wer: ds.wer || '' });
     if (!Array.isArray(s.drArch)) s.drArch = [];
     s.drArch.unshift(d); if (s.drArch.length > 50) s.drArch.length = 50;
     s.dr = null; s.view = null; s.drTab = 'check'; OPEN = {};
@@ -1106,6 +1152,11 @@ window.EPF2_DROHNE = function (A) {
     else out.push({ who: g, what: 'Haftpflichtversicherung (§ 43 LuftVG)', st: 'warn', kind: 'vers', txt: 'Ablaufdatum noch nicht eingetragen' });
     if (pr) add(g, 'Wiederkehrende Prüfung (befähigte Person)', addM(pr, +c.dev.pruefM || 12), 30, 'pruef');
     else out.push({ who: g, what: 'Wiederkehrende Prüfung (befähigte Person)', st: 'warn', kind: 'pruef', txt: 'letzte Prüfung noch nicht eingetragen' });
+    delList().forEach(function (x) {
+      if (x.done) return; var b = pDate(x.bis); if (!b) return; var n = days(b);
+      out.push({ who: 'Aufnahmen vom ' + (x.datum || '') + (x.ort ? ' (' + x.ort + ')' : ''), what: 'Löschen (Datenschutz)', st: n < 0 ? 'bad' : n <= 3 ? 'warn' : 'ok', kind: 'del', ref: x,
+        txt: (n < 0 ? 'überfällig seit ' : 'spätestens am ') + dTxt(b) + (x.wo ? ' · ' + x.wo : '') + (x.zweck ? ' · ' + x.zweck : '') });
+    });
     c.akkus.forEach(function (a) {
       var o = c.akk[a] || {}, z = akkuZyk(a), mx = +o.max || 200;
       if (z >= mx) out.push({ who: 'Akku ' + a, what: 'Ladezyklen', st: 'bad', kind: 'akku', a: a, txt: z + ' von ' + mx + ' – prüfen bzw. aussondern' });
@@ -1159,6 +1210,21 @@ window.EPF2_DROHNE = function (A) {
     }
     fs.append(h('p', { class: 'drnote', text: 'Erinnert rechtzeitig: Nachweise 60 Tage, Unterweisung, Versicherung und Prüfung 30 Tage vorher. Gelb auch, wenn ein Pilot über 90 Tage nicht geflogen ist.' }));
     out.push(fs);
+    /* Aufnahmen löschen (Datenschutz) */
+    var dl = delList().filter(function (x) { return !x.done; });
+    if (dl.length) {
+      var ds = h('div', { class: 'drsec' }, h('h3', null, ic('eye'), 'Aufnahmen löschen'));
+      dl.forEach(function (x) {
+        var b = pDate(x.bis), n = b ? days(b) : 0;
+        ds.append(h('div', { class: 'drzone ' + (n < 0 ? 'bad' : n <= 3 ? 'warn' : 'ok') }, h('b', { text: 'Einsatz vom ' + x.datum + (x.ort ? ' · ' + x.ort : '') }),
+          h('span', { text: (n < 0 ? 'Überfällig seit ' : 'Löschen spätestens am ') + dTxt(b) + [x.zweck, x.wo, x.wer].filter(Boolean).map(function (y) { return ' · ' + y; }).join('') }),
+          h('div', { class: 'tools', style: 'margin-top:6px' },
+            h('button', { type: 'button', class: 'btn', style: 'min-height:44px', onclick: twice('Wirklich alle Kopien gelöscht?', function () { x.done = A.todayS() + ' ' + nowT(); if (D()) log('Aufnahmen vom ' + x.datum + ' gelöscht'); save(); A.render(); A.toast('Löschung vermerkt'); }) }, 'Gelöscht'),
+            h('button', { type: 'button', class: 'btn ghost', style: 'min-height:44px', onclick: function () { var base = b && days(b) > 0 ? b : new Date(); base = new Date(base.getTime()); base.setDate(base.getDate() + 30); x.bis = base.getFullYear() + '-' + pad(base.getMonth() + 1) + '-' + pad(base.getDate()); save(); A.render(); } }, '+30 Tage'))));
+      });
+      ds.append(h('p', { class: 'drnote', text: 'Löschen gilt für alle Kopien: SD-Karte, Tablet, Handys, Laufwerke, E-Mail-Anhänge. Längere Aufbewahrung nur mit Grund (z. B. Anforderung der Polizei).' }));
+      out.push(ds);
+    }
     /* Einsatzbereitschaft im Gerätehaus */
     if (!c.ber || typeof c.ber !== 'object') c.ber = { it: {}, last: '' };
     if (!c.ber.it) c.ber.it = {};
@@ -1189,6 +1255,19 @@ window.EPF2_DROHNE = function (A) {
       h('button', { type: 'button', class: 'btn ghost', onclick: function () { if (!rows.length) { A.toast('Keine Flüge für diese Auswahl.'); return; } csvFB(rows); } }, 'CSV für Excel')));
     sec.append(h('p', { class: 'drnote', text: 'Nach EGRED 2, Anlage VII: jeder Flug, Fehleinträge werden gestrichen statt entfernt, mindestens 2 Jahre aufbewahren. Die Daten liegen nur auf diesem Gerät – regelmäßig als PDF sichern und unterschreiben.' }));
     out.push(sec);
+    /* Frühere Drohneneinsätze mit Bericht */
+    var ar = St().drArch || [];
+    if (ar.length) {
+      var as = h('div', { class: 'drsec full' }, h('h3', null, ic('flag'), 'Frühere Drohneneinsätze'));
+      ar.slice(0, 20).forEach(function (a) {
+        var nf = (a.fl || []).filter(function (f) { return !f.x; }).length;
+        as.append(h('div', { class: 'drinf' }, h('span', { class: 'nm', text: (a.f.datum || '') + ' · ' + (grundTxt(a.grund) || 'Einsatzgrund offen') }, h('small', { text: [a.f.nr ? 'Nr. ' + a.f.nr : '', a.f.ort, nf + ' Flüge', (a.nf || []).length ? (a.nf.length + ' Notfall') : ''].filter(Boolean).join(' · ') })),
+          h('button', { type: 'button', class: 'btn ghost', onclick: function () { saveWord(a); } }, 'Word'),
+          navigator.share ? h('button', { type: 'button', class: 'btn ghost', onclick: function () { shareWord(a); } }, 'Teilen') : h('span')));
+      });
+      if (ar.length > 20) as.append(h('p', { class: 'drnote', text: 'Angezeigt: die letzten 20 von ' + ar.length + '.' }));
+      out.push(as);
+    }
     /* Stammdaten */
     var sd = h('details', { class: 'drsec full', open: !!OPEN.stam }, h('summary', null, h('b', { text: 'Stammdaten: Personen, Gerät, Akkus' })));
     sd.addEventListener('toggle', function () { OPEN.stam = sd.open; });
