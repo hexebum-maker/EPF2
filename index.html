@@ -3395,6 +3395,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       var au = o.auf && o.auf !== 'Sonstiges' ? ' (' + o.auf + ')' : '';
       add(o.a, 'Atemschutz', tp[1] + au + ': angeschlossen' + (o.nf || o.nm ? ' – ' + [o.nf, o.nm].filter(Boolean).join(', ') : ''));
       (o.zw || []).forEach(function (z, n) { add(z.t, 'Atemschutz', tp[1] + ': Zwischenabfrage ' + (n + 1)); });
+      add(o.ht, 'Atemschutz', tp[1] + ': Einsatzziel erreicht' + (atZiel(o) != null ? ' (' + atZiel(o) + ' bar)' : ''));
       add(o.r, 'Atemschutz', tp[1] + ': Rückzug');
       add(o.e, 'Atemschutz', tp[1] + ': Ende des Einsatzes');
     });
@@ -3702,7 +3703,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   /* Niedrigster Druck einer Zwischenabfrage (ältere Einträge hatten je einen Wert für Truppführer und Truppmann) */
   function zwP(z) { var p = nNum(z && z.p); if (p != null) return p; var a = [nNum(z && z.f), nNum(z && z.m)].filter(function (x) { return x != null; }); return a.length ? Math.min.apply(null, a) : null; }
   function atZiel(o) { var p = nNum(o.h); if (p != null) return p; var a = [nNum(o.hf), nNum(o.hm)].filter(function (x) { return x != null; }); return a.length ? Math.min.apply(null, a) : null; }
-  function atUsed(o) { return !!o && (['a', 'r', 'e', 'ax', 'nf', 'nm', 'bf', 'bm', 'ef', 'em', 'hf', 'hm', 'h', 'auf'].some(function (k) { return o[k]; }) || (o.zw || []).some(function (z) { return z.t || zwP(z) != null; })); }
+  function atUsed(o) { return !!o && (['a', 'r', 'e', 'ax', 'nf', 'nm', 'bf', 'bm', 'ef', 'em', 'hf', 'hm', 'h', 'ht', 'auf'].some(function (k) { return o[k]; }) || (o.zw || []).some(function (z) { return z.t || zwP(z) != null; })); }
   var atTabHook = null, QMSG = null;
   function secAtem(d) {
     var c = card('sec-atem', 'Atemschutzüberwachung', 'Je Trupp ein Reiter, weitere Trupps über „+ Trupp“. Druck mit dem Rad einstellen (0–320 bar). Zeit läuft ab dem Anschließen des Lungenautomaten. Danach zählt nur noch der niedrigste Druck im Trupp. Erinnert an die Rückmeldung nach 1/3 und 2/3 der erwarteten Einsatzzeit (FwDV 7) und berechnet den Rückzugsdruck. Werte und Ortsvorgaben bitte selbst prüfen.', true);
@@ -3778,7 +3779,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
           o.zw.push({ t: nowT(), p: String(v), q: 1 });
           qDone(tp[1] + ': ' + v + ' bar um ' + nowT() + (s.rzv != null && v <= s.rzv ? ' – RÜCKZUG einleiten!' : ''));
         }));
-        if (o.h == null || o.h === '') acts.append(h('button', { type: 'button', class: 'btn', disabled: lp == null || !o.zw.length ? true : null, onclick: function () { o.h = String(lp); d.diary.push({ t: nowT(), x: tp[1] + ': Einsatzziel erreicht (' + lp + ' bar)' }); qDone(tp[1] + ': Einsatzziel mit ' + lp + ' bar – Rückzugsdruck wird berechnet'); } }, 'Ziel erreicht' + (lp != null && o.zw.length ? ' (' + lp + ' bar)' : '')));
+        if (o.h == null || o.h === '') acts.append(h('button', { type: 'button', class: 'btn', disabled: lp == null || !o.zw.length ? true : null, onclick: function () { o.h = String(lp); if (!String(o.ht || '').trim()) o.ht = nowT(); qDone(tp[1] + ': Einsatzziel um ' + o.ht + ' mit ' + lp + ' bar – Rückzugsdruck wird berechnet'); } }, 'Ziel erreicht' + (lp != null && o.zw.length ? ' (' + lp + ' bar)' : '')));
         if (!String(o.r || '').trim()) acts.append(h('button', { type: 'button', class: 'btn', onclick: function () { o.r = nowT(); qDone(tp[1] + ': Rückzug um ' + o.r); } }, 'Rückzug'));
         acts.append(h('button', { type: 'button', class: 'btn', onclick: function () { o.e = nowT(); qDone(tp[1] + ': Ende um ' + o.e + '. Jetzt Enddruck antippen.'); } }, 'Trupp raus (Ende)'));
         var lz = o.zw[o.zw.length - 1];
@@ -3811,7 +3812,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         h('option', { value: '', text: 'Auftrag wählen' }), AT_AUFG.map(function (t) { return h('option', { value: t, text: t }); }));
       aufSel.value = o.auf || (tp[0] === 'SI' ? 'Sicherheitstrupp' : '');
       var aufFree = h('div', null, labeled('Eigener Auftrag oder Ergänzung (selbst schreiben)', textField('Eigener Auftrag ' + tp[1], o, 'ax', { ph: 'z. B. Person im 1. OG suchen' })));
-      var atf = timeField('Anschließen Uhrzeit ' + tp[1], o, 'a'), etf = timeField('Ende Uhrzeit ' + tp[1], o, 'e'), rtf = timeField('Rückzug Uhrzeit ' + tp[1], o, 'r');
+      var atf = timeField('Anschließen Uhrzeit ' + tp[1], o, 'a'), etf = timeField('Ende Uhrzeit ' + tp[1], o, 'e'), rtf = timeField('Rückzug Uhrzeit ' + tp[1], o, 'r'), htf = timeField('Einsatzziel Uhrzeit ' + tp[1], o, 'ht');
       function setTime(key, tfBox) { if (String(o[key] || '').trim()) return; o[key] = nowT(); var ti = tfBox.querySelector('input'); if (ti) ti.value = o[key]; save(); }
       function lowest() { var v = null; o.zw.forEach(function (z) { var p = zwP(z); if (p != null) v = p; }); if (v == null) v = atZiel(o); if (v == null) { var b = [num(o.bf), num(o.bm)].filter(function (x) { return x != null; }); if (b.length) v = Math.min.apply(null, b); } return v == null ? 300 : Math.round(v / 10) * 10; }
       function calc() {
@@ -3912,7 +3913,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
           h('div', { class: 'whrow' }, PERS.map(function (pp) { return pCol(pp[1], o, 'b' + pp[0], function () { setTime('a', atf); }); })),
           h('div', { class: 'fields', style: 'margin-top:8px' }, labeled('Uhrzeit Anschließen (wird mit dem ersten Druck gesetzt)', atf))]),
         step(3, 'Einsatzziel erreicht (für den Rückzugsdruck)', [
-          h('div', { class: 'whrow' }, pCol('Niedrigster Druck am Ziel', o, 'h')), rzBox]),
+          h('div', { class: 'whrow' }, pCol('Niedrigster Druck am Ziel', o, 'h', function () { setTime('ht', htf); })),
+          h('div', { class: 'fields', style: 'margin-top:8px' }, labeled('Uhrzeit Einsatzziel erreicht (wird mit dem Druck gesetzt)', htf)), rzBox]),
         step(4, 'Zwischenabfragen: niedrigster Druck im Trupp', [
           zlist,
           h('div', { class: 'whrow' }, h('div', { class: 'whcol' }, h('b', { text: 'Niedrigster Druck' }), zwWheel)),
@@ -4761,7 +4763,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
           var au = [o.auf && o.auf !== 'Sonstiges' ? o.auf : (!o.auf && t[0] === 'SI' ? 'Sicherheitstrupp' : ''), o.ax || (o.auf === 'Sonstiges' ? 'Sonstiges' : '')].filter(Boolean).join(' – ');
           L.push(t[1] + (au ? ' (Aufgabe: ' + au + ')' : '') + ': Anschließen ' + (o.a || '–') + ' | Rückzug ' + (o.r || '–') + ' | Ende ' + (o.e || '–') + ' | erwartete Einsatzzeit ' + (o.ez || 30) + ' min');
           var sx = atStatus(o), hz = atZiel(o);
-          if (hz != null) L.push('  Einsatzziel: niedrigster Druck ' + hz + ' bar' + (sx.rzv != null ? ', Rückzugsdruck ' + sx.rzv + ' bar' : ''));
+          if (hz != null) L.push('  Einsatzziel' + (String(o.ht || '').trim() ? ' erreicht ' + o.ht + ' Uhr' : '') + ': niedrigster Druck ' + hz + ' bar' + (sx.rzv != null ? ', Rückzugsdruck ' + sx.rzv + ' bar' : ''));
           [['f', 'Truppführer'], ['m', 'Truppmann']].forEach(function (pp) {
             L.push('  ' + pp[1] + ': ' + (o['n' + pp[0]] || '') + ' | Anfangsdruck ' + (o['b' + pp[0]] || '–') + ' bar | Ende ' + (o['e' + pp[0]] || '–') + ' bar');
           });
@@ -5850,7 +5852,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v7 · 05.12.2026';
+  var APPVER = 'EPF 2 · v8 · 05.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* EPF 2: Sonnenauf- und -untergang (NOAA-Näherung), Minuten nach Mitternacht Ortszeit */
