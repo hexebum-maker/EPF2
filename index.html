@@ -871,10 +871,12 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 <main class="wrap"><div class="grid" id="app"></div>
 <p class="foot">Alle Eingaben, Fotos und Videos liegen nur in diesem Browser auf diesem Gerät. Nach dem Einsatz Bericht kopieren und Medien über Sichern ablegen. Befehlsschema und Abläufe gegen die aktuelle FwDV 3 und die Thüringer Vorgaben prüfen.</p></main>
 
+<script src="drohne.js"></script>
 <script>
 (function () {
   try { if (!document.documentElement.lang) document.documentElement.lang = 'de'; } catch (e) { /* Sprache */ }
   var KEY = 'epf2-daten-v1';
+  var DR = null; /* Drohneneinsatz (drohne.js) */
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
   var nowT = function () { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
   var todayS = function () { var d = new Date(); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); };
@@ -4274,6 +4276,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var wrap = h('div', { class: 'start' });
     wrap.append(
       h('button', { type: 'button', class: 'bigbtn go', onclick: startEinsatz }, h('b', null, icon('plus', 28), h('span', { text: 'Einsatz anlegen' })), h('span', { class: 'bs', text: 'Alarmzeit wird gesetzt, danach Alarmtext einfügen: Lage und Ort schlägt die App vor' })),
+      DR ? h('button', { type: 'button', class: 'bigbtn drone', onclick: function () { DR.open(); } }, h('b', null, DR.icon('drone', 28), h('span', { text: S.dr ? 'Drohneneinsatz fortsetzen' : 'Drohneneinsatz' })), h('span', { class: 'bs', text: S.dr ? (DR.running() ? 'Flug läuft – öffnen' : 'Angelegt um ' + ((S.dr.f || {}).alarm || '') + ' Uhr – öffnen') : 'Standort, Wetter, Wind in Flughöhe, Kp und Luftraum (dipul) werden automatisch geprüft' })) : null,
       /* Schnellstart: Einsatz anlegen und die Lage gleich mit */
       h('div', { class: 'qstart' }, h('span', { class: 'sub', text: 'Oder gleich mit Lage:' }), h('div', { class: 'chips' }, lageTop(4).map(function (id) {
         var L = lageById(id);
@@ -5476,7 +5479,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     if (!app) return;
     app.addEventListener('touchstart', function (e) {
       x0 = null;
-      if (S.idle || S.view === 'arch' || e.touches.length !== 1) return;
+      if ((S.idle && S.view !== 'drohne') || S.view === 'arch' || e.touches.length !== 1) return;
       var tg = e.target;
       if (tg.closest && tg.closest('input, textarea, select, .wheel, .whrow, .lth, .mstrip, .atpg, .seg, .evg, [data-noswipe]')) return;
       x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
@@ -5485,6 +5488,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       if (x0 == null) return;
       var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
       if (Date.now() - t0 > 700 || Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) * 0.5) return;
+      if (S.view === 'drohne') { if (DR) DR.swipe(dx < 0 ? 1 : -1); return; }
       var on = tabsOn().map(function (t) { return t[0]; }), i = on.indexOf(curTab()) + (dx < 0 ? 1 : -1);
       if (i < 0 || i >= on.length) return;
       setTab(on[i]);
@@ -5567,6 +5571,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         h('button', { type: 'button', class: 'btn ghost', onclick: function () { openOnly('sec-daten'); } }, L ? 'Ändern' : 'Wählen')));
       var n = nextStep(d);
       box.append(h('button', { type: 'button', class: 'cpnext' + (n.warn ? ' warn' : ''), onclick: n.go }, h('small', { text: 'Nächster Schritt' }), h('b', { text: n.t }), h('span', { text: n.s })));
+      if (DR && S.dr) box.append(h('button', { type: 'button', class: 'cpnext', onclick: function () { DR.open(); } }, h('small', { text: 'Drohneneinsatz' }), h('b', { text: DR.running() ? 'Flug läuft – öffnen' : 'Drohneneinsatz läuft – öffnen' }), h('span', { text: 'Freigabe-Check, Luftraum, Flüge, Flugbuch' })));
       /* Schnell ins Tagebuch: sprechen oder tippen */
       box.append(h('div', { class: 'cpdia' },
         h('button', { type: 'button', class: 'btn mic2', 'aria-label': 'Ins Tagebuch sprechen', onclick: speakDiary }, icon('mic', 22), h('span', { text: 'Sprechen' })),
@@ -5599,6 +5604,15 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     NUM = {}; PHASE = {}; verlaufRedraw = null; unitChipRedraw = []; lageTplHook = null;
     [S.e].forEach(function (ee) { var cr = (ee && ee.crew) || {}; Object.keys(cr).forEach(function (r) { var nm = String(cr[r].n || '').trim(); if (nm.length > 1 && S.names.map(function (x) { return x.toLowerCase(); }).indexOf(nm.toLowerCase()) < 0) S.names.push(nm); }); });
     app.append(h('datalist', { id: 'nameList' })); nameOpts();
+    /* Drohneneinsatz: eigene Seite mit eigener Leiste (drohne.js) */
+    if (S.view === 'drohne' && DR && S.dr) {
+      document.body.classList.remove('idle');
+      document.getElementById('nav').textContent = '';
+      DR.view(app);
+      headWx(); try { upd(); } catch (e) { /* später */ }
+      return;
+    }
+    if (S.view === 'drohne') S.view = null;
     /* Kein laufender Einsatz: Startbildschirm */
     document.body.classList.toggle('idle', !!S.idle || S.view === 'arch');
     /* Archiv als eigene Seite (vom Startbildschirm, aus dem Abschluss oder den Einstellungen) */
@@ -5714,7 +5728,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       if (S.snd !== false) beep();
     }
     /* EPF 2: Bildschirm bleibt an, solange ein Einsatz läuft (bis Einsatzende), ein Trupp läuft oder vorgelesen wird */
-    var live = !S.idle && S.view !== 'arch' && !String((d.f || {}).ende || '').trim();
+    var live = (!S.idle && S.view !== 'arch' && !String((d.f || {}).ende || '').trim()) || (S.view === 'drohne' && !!S.dr);
     var run = S.wl !== false && (READ_OPEN || live || TRUPPS.some(function (tp) { var o = d.at && d.at[tp[0]]; return o && atStatus(o).run; }));
     if (run && !WLOCK && navigator.wakeLock && document.visibilityState === 'visible') {
       WLOCK = 'wait';
@@ -5731,7 +5745,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   window.addEventListener('resize', topH);
   window.addEventListener('load', topH);
 
-  document.getElementById('hwx').addEventListener('click', function () { openSub('sec-wetter'); });
+  document.getElementById('hwx').addEventListener('click', function () { if (S.view === 'drohne' && DR) { DR.tab('check'); return; } openSub('sec-wetter'); });
   document.getElementById('hstr').addEventListener('click', function () { openOnly('sec-nachf'); });
   (function () { var cb = document.querySelector('.clockbox'); if (cb) { cb.setAttribute('role', 'button'); cb.setAttribute('tabindex', '0'); cb.setAttribute('aria-label', 'Nach oben'); cb.style.cursor = 'pointer'; var up = function () { try { window.scrollTo(0, 0); } catch (e) { /* kein Scrollen */ } }; cb.addEventListener('click', up); cb.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); up(); } }); } })();
   document.getElementById('halarm').addEventListener('click', function () {
@@ -5852,7 +5866,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v8 · 05.12.2026';
+  var APPVER = 'EPF 2 · v9 · 05.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* EPF 2: Sonnenauf- und -untergang (NOAA-Näherung), Minuten nach Mitternacht Ortszeit */
@@ -5881,6 +5895,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', THEME_BAR[t] || (dk ? '#1e2126' : '#ffffff'));
   }
   load(); if (S.idle == null) S.idle = !hasData(S.e);
+  DR = window.EPF2_DROHNE ? window.EPF2_DROHNE({ h: h, nowT: nowT, pad: pad, todayS: todayS, S: function () { return S; }, save: save, render: render, toast: toast, readMode: readMode, listen: listen, locate: locate, upd: upd, armed: armed, wehr: wehr }) : null;
   applyTheme(); applyWehr(); applyView(); render(); clock(); topH();
   capGet('downloads').then(function (x) { DL = x; });
   capGet('sample').then(function (x) {
