@@ -871,7 +871,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 <main class="wrap"><div class="grid" id="app"></div>
 <p class="foot">Alle Eingaben, Fotos und Videos liegen nur in diesem Browser auf diesem Gerät. Nach dem Einsatz Bericht kopieren und Medien über Sichern ablegen. Befehlsschema und Abläufe gegen die aktuelle FwDV 3 und die Thüringer Vorgaben prüfen.</p></main>
 
-<script src="drohne.js"></script>
+<script src="drohne.js?v=11"></script>
 <script>
 (function () {
   try { if (!document.documentElement.lang) document.documentElement.lang = 'de'; } catch (e) { /* Sprache */ }
@@ -4276,7 +4276,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var wrap = h('div', { class: 'start' });
     wrap.append(
       h('button', { type: 'button', class: 'bigbtn go', onclick: startEinsatz }, h('b', null, icon('plus', 28), h('span', { text: 'Einsatz anlegen' })), h('span', { class: 'bs', text: 'Alarmzeit wird gesetzt, danach Alarmtext einfügen: Lage und Ort schlägt die App vor' })),
-      DR ? DR.startBtns() : null,
+      DR && DR.startBtns ? DR.startBtns() : null,
       /* Schnellstart: Einsatz anlegen und die Lage gleich mit */
       h('div', { class: 'qstart' }, h('span', { class: 'sub', text: 'Oder gleich mit Lage:' }), h('div', { class: 'chips' }, lageTop(4).map(function (id) {
         var L = lageById(id);
@@ -5866,7 +5866,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v10 · 05.12.2026';
+  var APPVER = 'EPF 2 · v11 · 05.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* EPF 2: Sonnenauf- und -untergang (NOAA-Näherung), Minuten nach Mitternacht Ortszeit */

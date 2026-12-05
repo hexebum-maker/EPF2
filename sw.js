@@ -1,10 +1,11 @@
 /* EPF 2 – Service Worker: App offline verfügbar machen.
    Bei jeder Änderung an der App VERSION hochzählen, damit Handys die neue Fassung übernehmen. */
-var VERSION = 'epf2-v10';
+var VERSION = 'epf2-v11';
+/* drohne.js mit Versionsnummer – muss zur Angabe im <script>-Tag in index.html passen */
 var CORE = [
   './',
   './index.html',
-  './drohne.js',
+  './drohne.js?v=11',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -21,7 +22,8 @@ var CACHE_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.ne
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) {
-    return c.addAll(CORE).then(function () {
+    /* cache: 'reload' – immer frisch vom Server, nicht aus dem Browser-Zwischenspeicher (sonst passen Dateien nicht zusammen) */
+    return c.addAll(CORE.map(function (u) { return new Request(u, { cache: 'reload' }); })).then(function () {
       /* Zusatzdateien: Fehler hier dürfen die Installation nicht verhindern */
       return Promise.all(EXTRA.map(function (u) { return c.add(u).catch(function () {}); }));
     });
