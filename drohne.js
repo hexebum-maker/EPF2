@@ -103,6 +103,20 @@ window.EPF2_DROHNE = function (A) {
       '.drhov .btn.ghost{background:transparent;color:#fff;border-color:#fff}',
       '.drabw{display:grid;gap:8px;padding:10px;border:2px solid #d32f2f;border-radius:12px}',
       '.drnote{font-size:14px;color:var(--muted);margin:0}',
+      '.drnfb{flex:none;display:grid;justify-items:center;align-content:center;min-width:84px;border:2px solid #d32f2f;border-radius:12px;background:var(--surface);color:#d32f2f;font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:4px 8px}',
+      '.drnfb .ic{color:#d32f2f}.drnfb.on{background:#d32f2f;color:#fff}.drnfb.on .ic{color:#fff}',
+      '.drnov{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--fg);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
+      '.drnh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:10px 12px;background:#b71c1c;color:#fff}',
+      '.drnh b{flex:1;font-family:var(--font-d);font-size:24px;text-transform:uppercase;letter-spacing:.03em;line-height:1.1}',
+      '.drnh .ic{color:#fff}.drnx{background:transparent;border:0;color:#fff;font-size:36px;line-height:1;min-width:52px;min-height:52px}',
+      '.drnb{display:grid;gap:12px;padding:14px;max-width:860px;margin:0 auto}',
+      '.drnch{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}',
+      '.drnch button{display:grid;justify-items:center;align-content:center;gap:6px;min-height:104px;border-radius:12px;border:2px solid #d32f2f;background:var(--surface);color:var(--fg);font-weight:800;font-size:17px;padding:10px;text-align:center}',
+      '.drnch button .ic{color:#d32f2f}',
+      '.drmsg{width:100%;min-height:200px;font:14px/1.45 var(--font-b);white-space:pre-wrap}',
+      '.drcnt{margin-left:auto;font-family:var(--font-b);font-size:15px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--chip);color:var(--muted);text-transform:none;letter-spacing:0}.drcnt.ok{background:var(--ok-bg);color:var(--ok)}',
+      '.drtips{margin:0;padding:0 0 0 18px;text-align:left;font-size:14px;line-height:1.4;display:grid;gap:2px;justify-self:stretch}',
+      '.drbar .drpill b{font-size:18px}',
       '.drpers{display:grid;gap:6px;padding-top:8px;border-top:1px solid var(--line)}.drpers:first-child{border-top:0;padding-top:0}',
       '.drsec select{min-height:44px;max-width:100%}',
       '.drsec summary{cursor:pointer;min-height:40px;display:flex;align-items:center}',
@@ -194,7 +208,7 @@ window.EPF2_DROHNE = function (A) {
       f: { datum: A.todayS(), alarm: nowT(), ort: '', slp: '', funk: '', auftrag: '', anf: '', el: '', nr: '' },
       grund: '', team: { ef: '', pil: '', kam: '', lrb: '' },
       fp: { h: 120, r: 500, art: 'VLOS', akku: c.akkus[0] || '' },
-      chk: null, ack: {}, info: {}, brief: '', fl: [], log: [{ t: nowT(), x: 'Drohneneinsatz angelegt' }], heli: [], ok: {}
+      chk: null, ack: {}, info: {}, brief: '', fl: [], cl: {}, cl2: {}, clv: {}, nf: [], log: [{ t: nowT(), x: 'Drohneneinsatz angelegt' }], heli: [], ok: {}
     };
   }
   function open() {
@@ -421,10 +435,10 @@ window.EPF2_DROHNE = function (A) {
     add({ id: 'info', icon: 'phone', name: 'Informiert', val: open.length ? open.length + ' offen' : 'alle', st: open.some(function (x) { return x.must === 2; }) ? 'bad' : open.length ? 'warn' : 'ok', tab: 'luft',
       det: open.length ? 'Noch offen: ' + open.map(function (x) { return x.n; }).join(', ') : 'Alle nötigen Stellen sind informiert.' });
     var pil = String(t.pil || '').trim().toLowerCase(), pers = stam().pers, strict = !!d.grund && d.grund !== 'einsatz';
-    var mine = fristen().filter(function (x) { return x.st !== 'ok' && (x.kind === 'vers' || x.kind === 'pruef' || (x.kind === 'akku' && x.a === (d.fp || {}).akku) || (pil && String(x.who).toLowerCase() === pil)); });
+    var mine = fristen().filter(function (x) { return x.st !== 'ok' && (x.kind === 'vers' || x.kind === 'lock' || x.kind === 'pruef' || (x.kind === 'akku' && x.a === (d.fp || {}).akku) || (pil && String(x.who).toLowerCase() === pil)); });
     var known = !pil || pers.some(function (q) { return String(q.n || '').trim().toLowerCase() === pil; });
     add({ id: 'frist', icon: 'book', name: 'Nachweise und Fristen', val: mine.length ? mine.length + ' offen' : !known ? 'Pilot fehlt' : 'in Ordnung',
-      st: mine.some(function (x) { return x.st === 'bad' && (x.kind === 'vers' || (strict && (x.kind === 'lic' || x.kind === 'unt'))); }) ? 'bad' : (mine.length || !known) ? 'warn' : 'ok', tab: 'buch',
+      st: mine.some(function (x) { return x.st === 'bad' && (x.kind === 'vers' || x.kind === 'lock' || (strict && (x.kind === 'lic' || x.kind === 'unt'))); }) ? 'bad' : (mine.length || !known) ? 'warn' : 'ok', tab: 'buch',
       det: (mine.length ? mine.map(function (x) { return x.who + ': ' + x.what + ' – ' + x.txt; }).join('\n') : 'Versicherung, Prüfung, Akku und Nachweise des Piloten sind in Ordnung.') +
         (!known ? '\nPilot „' + t.pil + '“ steht noch nicht in den Stammdaten (Bereich Flugbuch).' : '') +
         (strict ? '\nBei Übung und Vorführung gelten die EU-Regeln: gültiger Kompetenznachweis nötig.' : '\nIm Einsatz gilt die BOS-Ausnahme von den EU-Regeln; Nachweise trotzdem aktuell halten. Ohne gültige Haftpflichtversicherung nicht fliegen.') });
@@ -463,6 +477,8 @@ window.EPF2_DROHNE = function (A) {
       h('span', { class: 'dramp ' + l, style: 'padding:0;border:0;background:transparent;display:block' }, h('span', { class: 'lamp', style: 'display:block;width:30px;height:30px' })),
       h('span', null, h('small', { text: f ? 'Flug ' + f.n + ' läuft seit ' + f.start : 'Freigabe' + (d.chk ? ' · ' + d.chk.t : '') }), h('b', { text: f ? 'Flug läuft' : LVL[l][1] }))));
     bar.append(h('button', { type: 'button', class: 'drheli', onclick: heli, 'aria-label': 'Hubschrauber nähert sich – sofort landen' }, ic('heli', 30), h('span', { text: 'Hubschrauber' })));
+    var oi = nfOpenIdx();
+    bar.append(h('button', { type: 'button', class: 'drnfb' + (oi >= 0 ? ' on' : ''), onclick: function () { nfShow(oi >= 0 ? oi : null); }, 'aria-label': 'Notfall-Assistent' }, ic('warn', 28), h('span', { text: oi >= 0 ? 'Notfall läuft' : 'Notfall' })));
     return bar;
   }
   function heli() {
@@ -491,6 +507,7 @@ window.EPF2_DROHNE = function (A) {
     if (!d.ack.notam) return { t: 'NOTAM prüfen', s: 'DFS-AIS öffnen, danach „geprüft“ tippen', go: function () { OPEN.notam = true; A.render(); } };
     if (!d.ack.traffic) return { t: 'Luftverkehr prüfen', s: 'Hubschrauber in der Nähe? Karte und Leitstelle', go: function () { OPEN.traffic = true; A.render(); } };
     if (!String(d.team.pil || '').trim() || !String(d.team.lrb || '').trim()) return { t: 'Team eintragen', s: 'Pilot und Luftraumbeobachter', go: function () { setTab('flug'); } };
+    if (clDone(d.cl, CL.lage) < CL.lage.length) return { t: 'Auftrag und Lage klären', s: 'Checkliste: Auftrag, Gefahren, Schaulustige, Datenschutz', go: function () { var e = document.getElementById('drlage'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); } };
     var inf = infoList(d).filter(function (x) { return x.must && !d.info[x.k]; });
     if (inf.length) return { t: 'Informieren: ' + inf[0].n, s: inf[0].s, go: function () { setTab('luft'); } };
     if (!d.brief) return { t: 'Sicherheitseinweisung', s: 'Alle Kräfte an der Einsatzstelle informieren (Text zum Vorlesen)', go: briefing };
@@ -537,6 +554,8 @@ window.EPF2_DROHNE = function (A) {
     var n = nextStep(d, ev);
     wrap.append(h('button', { type: 'button', class: 'cpnext' + (n.warn ? ' warn' : ''), onclick: n.go }, h('small', { text: 'Nächster Schritt' }), h('b', { text: n.t }), h('span', { text: n.s })));
     wrap.append(rowList(d, ev));
+    var lg = clBox('lage', 'Auftrag und Lage', CL.lage, d.cl, 'Wetter, Kp, Tageslicht und Luftraum prüft die App oben automatisch.', function () { log('Checkliste Auftrag und Lage vollständig'); });
+    lg.id = 'drlage'; wrap.append(lg);
     wrap.append(h('div', { class: 'tools' },
       h('button', { type: 'button', class: 'btn', onclick: function () { runCheck(true); } }, ic('refresh'), d.chkBusy ? ' Prüft …' : ' Neu prüfen'),
       h('button', { type: 'button', class: 'btn ghost', onclick: function () { St().view = null; save(); A.render(); try { window.scrollTo(0, 0); } catch (e) { /* kein Scrollen */ } } }, St().idle ? 'Zum Startbildschirm' : 'Zum Einsatz')));
@@ -632,7 +651,8 @@ window.EPF2_DROHNE = function (A) {
       var addN = function () { var v = String(note.value || '').trim(); if (!v) return; log('Flug ' + f.n + ': ' + v); note.value = ''; save(); A.render(); };
       note.addEventListener('keydown', function (e) { if (e.key === 'Enter') addN(); });
       wrap.append(h('div', { class: 'drfly full' }, h('small', { text: 'Flug ' + f.n + ' · Akku ' + (f.akku || '–') + ' · Start ' + f.start + ' · ' + (f.pil || 'Pilot?') }), tm,
-        h('button', { type: 'button', class: 'btn', onclick: function () { land(f); } }, 'Landung erfassen')));
+        h('button', { type: 'button', class: 'btn', onclick: function () { land(f); } }, 'Landung erfassen'),
+        h('ul', { class: 'drtips' }, FLUG_TIPS.map(function (x) { return h('li', { text: x }); }))));
       wrap.append(h('div', { class: 'drsec full' }, h('h3', null, ic('doc'), 'Erkenntnis ins Tagebuch'),
         h('div', { class: 'tools' }, note, h('button', { type: 'button', class: 'btn', onclick: addN }, 'Eintragen'),
           h('button', { type: 'button', class: 'btn ghost', 'aria-label': 'Sprechen', onclick: function () { A.listen(function (t) { log('Flug ' + f.n + ': ' + t); save(); A.render(); }, function (t) { note.value = t; }); } }, ic('mic')))));
@@ -644,6 +664,14 @@ window.EPF2_DROHNE = function (A) {
       pilMin >= cfg().lim.abl ? h('p', { class: 'drnote', style: 'color:var(--warn);font-weight:700', text: 'Pilot ' + d.team.pil + ' fliegt seit ' + Math.round(pilMin) + ' min – Ablösung einplanen (FE-88).' }) : null,
       h('p', { class: 'drnote', text: 'Der Pilot hat das letzte Wort über das Fluggerät (EGRED 3.1.2.2). Kein Alkohol, ausgeruht, geeignet.' }));
     wrap.append(tf);
+    if (!f) {
+      wrap.append(clBox('platz', 'Startplatz und Team', CL.platz, d.cl2, 'Notlandeplatz auf der windabgewandten Seite wählen.', function () { log('Checkliste Startplatz und Team vollständig'); }));
+      wrap.append(clBox('vor', 'Vorflugkontrolle Flug ' + (d.fl.filter(function (x) { return !x.x; }).length + 1), CL.vor, d.clv, 'Vor jedem Start, auch nach Akkutausch. Akkuwarnung 30 %, RTH bei 20 %.', null));
+    }
+    var lk = stam().dev.lock;
+    if (lk) wrap.append(h('div', { class: 'drabw full' }, h('b', { text: 'Gerät gesperrt seit ' + lk.t + ' (' + lk.why + ')' }),
+      h('p', { class: 'drnote', text: 'Nach Absturz oder Unfall erst nach Prüfung durch eine befähigte Person wieder einsetzen (DGUV 208-058). Freigabe im Bereich Flugbuch.' }),
+      h('div', { class: 'tools' }, h('button', { type: 'button', class: 'btn ghost', onclick: function () { setTab('buch'); } }, 'Zur Freigabe'))));
     var fp = h('div', { class: 'drsec' }, h('h3', null, ic('drone'), f ? 'Nächster Flug' : 'Flug vorbereiten'),
       fld('Auftrag', d.f, 'auftrag', 'z. B. Lageerkundung, Wärmebild Dach, Personensuche'),
       h('div', { class: 'fld' }, h('span', { text: 'Max. Flughöhe (m über Grund)' }), h('div', { class: 'chips' }, [30, 50, 80, 100, 120].map(function (v) { return h('button', { type: 'button', class: 'chip', 'aria-pressed': d.fp.h === v ? 'true' : 'false', onclick: function () { d.fp.h = v; save(); A.render(); } }, String(v)); }))),
@@ -660,13 +688,17 @@ window.EPF2_DROHNE = function (A) {
           h('p', { class: 'drnote', text: 'Abweichen nur nach Risikobewertung und Güterabwägung (EGRED 4.2.3). Begründung wird im Flugbuch dokumentiert.' }), why,
           h('div', { class: 'tools' }, h('button', { type: 'button', class: 'btn', onclick: function () { var v = String(why.value || '').trim(); if (v.length < 4) { A.toast('Bitte eine Begründung eintragen.'); return; } ABW = false; start(d, v); } }, 'Trotzdem starten'),
             h('button', { type: 'button', class: 'btn ghost', onclick: function () { ABW = false; A.render(); } }, 'Abbrechen'))));
-      } else fp.append(h('button', { type: 'button', class: 'btn drstart', onclick: function () {
-        if (!d.grund) { A.toast('Erst den Einsatzgrund wählen (Bereich Check).'); setTab('check'); return; }
-        if (!String(d.team.pil || '').trim()) { A.toast('Bitte den Piloten eintragen.'); return; }
-        if (ev.lvl === 'bad') { ABW = true; A.render(); return; }
-        start(d, '');
-      } }, ic('drone', 30), ' Flug ' + (d.fl.filter(function (x) { return !x.x; }).length + 1) + ' starten'));
-      fp.append(h('p', { class: 'drnote', text: 'Vor jedem Start (auch nach Akkutausch): Sichtkontrolle, RTH-Höhe und max. Höhe gesetzt, Akku > 90 %, GPS > 9 Satelliten, Akkuwarnung 30 % / RTH 20 %, keine Warnmeldung.' }));
+      } else {
+        var vOpen = CL.vor.length - clDone(d.clv, CL.vor), sure = false;
+        fp.append(h('button', { type: 'button', class: 'btn drstart', onclick: function (e) {
+          if (stam().dev.lock) { A.toast('Gerät gesperrt bis zur Prüfung – kein Start.'); return; }
+          if (!d.grund) { A.toast('Erst den Einsatzgrund wählen (Bereich Check).'); setTab('check'); return; }
+          if (!String(d.team.pil || '').trim()) { A.toast('Bitte den Piloten eintragen.'); return; }
+          if (vOpen && !sure) { sure = true; e.currentTarget.textContent = 'Vorflugkontrolle: ' + vOpen + ' offen – nochmal tippen'; return; }
+          if (ev.lvl === 'bad') { ABW = true; A.render(); return; }
+          start(d, '');
+        } }, ic('drone', 30), ' Flug ' + (d.fl.filter(function (x) { return !x.x; }).length + 1) + ' starten'));
+      }
     }
     wrap.append(fp);
     if (d.fl.length) wrap.append(h('div', { class: 'drsec full' }, h('h3', null, ic('book'), 'Flüge dieses Einsatzes'), flTable(d, false)));
@@ -679,12 +711,15 @@ window.EPF2_DROHNE = function (A) {
     return h('label', { class: 'fld' }, h('span', { text: label }), i);
   }
   function start(d, abw) {
+    if (stam().dev.lock) { A.toast('Gerät gesperrt bis zur Prüfung – kein Start.'); return; }
     var ev = evaluate(d), n = d.fl.filter(function (x) { return !x.x; }).length + 1, w = d.chk && d.chk.wx;
-    var f = { n: n, start: nowT(), ms: Date.now(), datum: A.todayS(), akku: d.fp.akku, geraet: cfg().geraet, payload: stam().payload, vor: d.team.pil || '', h: d.fp.h, r: d.fp.r, art: d.fp.art, auftrag: d.f.auftrag || '', pil: d.team.pil || '', lrb: d.team.lrb || '', kam: d.team.kam || '',
+    var vd = clDone(d.clv, CL.vor), vT = Object.keys(d.clv || {}).map(function (k) { return d.clv[k]; }).sort().pop();
+    var vor = (d.team.pil || '') + (vd === CL.vor.length ? ' (' + vT + ')' : ' – unvollständig ' + vd + '/' + CL.vor.length);
+    var f = { n: n, start: nowT(), ms: Date.now(), datum: A.todayS(), akku: d.fp.akku, geraet: cfg().geraet, payload: stam().payload, vor: vor, h: d.fp.h, r: d.fp.r, art: d.fp.art, auftrag: d.f.auftrag || '', pil: d.team.pil || '', lrb: d.team.lrb || '', kam: d.team.kam || '',
       ampel: ev.lvl, abw: abw || '', ort: d.f.ort || '', lat: d.pos ? d.pos.lat : null, lon: d.pos ? d.pos.lon : null, acc: d.pos ? d.pos.acc : null,
       wx: w ? 'Wind ' + r1(w.ws) + ' m/s (120 m ' + r1(w.w120) + '), Böen ' + r1(w.wg) + ', ' + r0(w.temp) + ' °C, Kp ' + (d.chk.kp ? r1(d.chk.kp.now) : '–') : '' };
     d.fl.push(f); names([f.pil, f.lrb, f.kam]);
-    log('Flug ' + n + ' Start (Akku ' + (f.akku || '–') + ', Pilot ' + (f.pil || '–') + ', ' + f.art + ', max. ' + f.h + ' m) – Ampel ' + LVL[ev.lvl][0] + (abw ? ' – Abweichung: ' + abw : ''));
+    log('Flug ' + n + ' Start (Akku ' + (f.akku || '–') + ', Pilot ' + (f.pil || '–') + ', ' + f.art + ', max. ' + f.h + ' m) – Ampel ' + LVL[ev.lvl][0] + ', Vorflugkontrolle ' + (vd === CL.vor.length ? 'vollständig' : vd + '/' + CL.vor.length) + (abw ? ' – Abweichung: ' + abw : ''));
     save(); vib(60); A.render();
     /* Startposition frisch per GPS */
     A.locate().then(function (L) { var d2 = D(); if (!d2) return; f.lat = L.lat; f.lon = L.lon; f.acc = L.acc; d2.pos = { lat: L.lat, lon: L.lon, acc: L.acc, t: L.t || nowT() }; save(); }, function () { /* alte Position bleibt */ });
@@ -694,7 +729,8 @@ window.EPF2_DROHNE = function (A) {
     f.land = nowT(); f.dur = Math.max(1, Math.round((Date.now() - f.ms) / 60000));
     if (why) f.note = (f.note ? f.note + '; ' : '') + why;
     log('Flug ' + f.n + ' Landung (' + f.dur + ' min)' + (why ? ' – ' + why : ''));
-    fbSync(D()); clearInterval(TIMER); save(); vib(60); A.render();
+    var dd = D(); if (dd) dd.clv = {};
+    fbSync(dd); clearInterval(TIMER); save(); vib(60); A.render();
   }
   function flTable(d, all) {
     var rows = d.fl;
@@ -741,7 +777,7 @@ window.EPF2_DROHNE = function (A) {
   }
 
   /* ---------- Bereich Ende ---------- */
-  var OK_END = [['nach', 'Nachflugkontrolle: Drohne auf Schäden/Überwärmung, Rotoren, Motoren, Kamera geprüft'], ['akku', 'Akkus geprüft (beschädigt/verformt/Geruch → aussondern) und geladen – nicht in Fluchtwegen, auf nicht brennbarer Unterlage'],
+  var OK_END = [['nach', 'Nachflugkontrolle: Drohne auf Schäden/Überwärmung, Rotoren, Motoren, Kamera geprüft'], ['lb', 'Lagebild und Daten an den Einsatzleiter übergeben'], ['akku', 'Akkus geprüft (beschädigt/verformt/Geruch → aussondern) und geladen – nicht in Fluchtwegen, auf nicht brennbarer Unterlage'],
     ['abm', 'Flug abgemeldet (Einsatzleitung, Leitstelle, ggf. Flugleitung/Flugsicherung)'], ['sd', 'Speicherkarte verarbeitet: Aufnahmen gesichert und übergeben'], ['ds', 'Datenschutz: personenbezogene Aufnahmen nach Zweckerreichung gelöscht bzw. Löschung geplant'], ['eb', 'Gerät gereinigt, Gimbal-Sicherung montiert, einsatzbereit verlastet']];
   function secEnde(d, ev) {
     var wrap = h('div', { class: 'dr two' });
@@ -778,7 +814,7 @@ window.EPF2_DROHNE = function (A) {
   }
   function subj(d) { return 'Drohneneinsatz Feuerwehr ' + A.wehr() + ' – ' + [d.f.nr, d.f.ort, d.f.datum].filter(Boolean).join(', '); }
   function copy(t) {
-    var done = function () { A.toast('Bericht kopiert'); };
+    var done = function () { A.toast('Kopiert'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fb); else fb();
     function fb() { var ta = h('textarea'); ta.value = t; document.body.append(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { A.toast('Kopieren nicht möglich'); } ta.remove(); }
   }
@@ -808,6 +844,25 @@ window.EPF2_DROHNE = function (A) {
         (f.wx ? ', Wetter: ' + f.wx : '') + (f.vk ? ', VORKOMMNIS: ' + (f.vk.x || 'ja') : ', keine Vorkommnisse') + (f.note ? ', ' + f.note : '') + (f.x ? ' [GESTRICHEN ' + f.x + ']' : ''));
     });
     if (d.heli.length) L.push('Hubschrauber gemeldet: ' + d.heli.map(function (x) { return x.t; }).join(', '));
+    if ((d.nf || []).length) {
+      L.push(''); L.push('NOTFÄLLE');
+      d.nf.forEach(function (n) {
+        var def = NFD[n.typ] || { n: n.typ, steps: [] }, dt = n.data || {};
+        L.push('  ' + n.t + ' ' + def.n + (n.fl ? ' (Flug ' + n.fl + ')' : '') + (n.end ? ', abgeschlossen ' + n.end : ', OFFEN'));
+        def.steps.forEach(function (x, k) { L.push('    [' + (n.st[k] ? n.st[k] : '  –  ') + '] ' + x); });
+        if (dt.pos) L.push('    Position: ' + dt.pos.lat.toFixed(5) + ', ' + dt.pos.lon.toFixed(5));
+        if (dt.dir || dt.rest) L.push('    Fly-away: Richtung ' + (dt.dir || '–') + ', Restflugzeit ' + (dt.rest || '–') + ' min, max. ' + (dt.hmax || '–') + ' m');
+        if (dt.herg) L.push('    Hergang: ' + dt.herg);
+        if (dt.sch) L.push('    Schäden: ' + dt.sch);
+        if (dt.pers) L.push('    Personen: ' + dt.pers);
+        if (dt.sent) L.push('    Meldung abgesetzt: ' + dt.sent);
+      });
+    }
+    var lk = stam().dev.lock; if (lk) L.push('GERÄT GESPERRT seit ' + lk.t + ' (' + lk.why + ') – Prüfung durch befähigte Person nötig');
+    L.push('');
+    L.push('CHECKLISTEN');
+    [['Auftrag und Lage', CL.lage, d.cl], ['Startplatz und Team', CL.platz, d.cl2]].forEach(function (x) { L.push('  ' + x[0] + ': ' + clDone(x[2], x[1]) + '/' + x[1].length); x[1].forEach(function (y, k) { if (!x[2][k]) L.push('    offen: ' + y); }); });
+    var vf = d.fl.filter(function (f) { return f.vor; }); if (vf.length) L.push('  Vorflugkontrolle: ' + vf.map(function (f) { return 'Flug ' + f.n + ' ' + f.vor; }).join('; '));
     L.push('');
     L.push('NACH DEM EINSATZ');
     OK_END.forEach(function (x) { L.push('  [' + (d.ok[x[0]] ? 'x' : ' ') + '] ' + x[1]); });
@@ -827,6 +882,155 @@ window.EPF2_DROHNE = function (A) {
     s.dr = null; s.view = null; s.drTab = 'check'; OPEN = {};
     save(); A.render(); A.toast('Drohneneinsatz beendet und archiviert');
     try { window.scrollTo(0, 0); } catch (e) { /* kein Scrollen */ }
+  }
+
+  /* ---------- Checklisten (aus der Drohnen-Checkliste FF Tautenhain; Wetter und Luftraum prüft die App selbst) ---------- */
+  var CL = {
+    lage: ['Auftrag vom Einsatzleiter: Was soll die Drohne leisten? (Lagebild, Personensuche, Wärmebild …)', 'Beim Einsatzleiter angemeldet, Funkrufname / Kanal abgesprochen',
+      'Gefahren an der Einsatzstelle: Rauch, Thermik, Funkenflug, Stromleitungen, Kräne, Bäume', 'Menschenansammlungen und Schaulustige erkannt – nicht darüber fliegen',
+      'Andere Drohnen im Umkreis? Einsatzleiter informieren (Zustimmung nötig)', 'Datenschutz: nur aufnehmen, was der Auftrag braucht'],
+    platz: ['Startplatz eben, frei von Hindernissen, 5 m Freiraum, nicht im Rauch', 'Startplatz abgesperrt, Landematte ausgelegt', 'Luftraumbeobachter eingeteilt und eingewiesen',
+      'Kommunikation Pilot – LRB – Einsatzleiter steht (Funk / Zuruf)', 'Notlandeplatz festgelegt', 'Abstand zu Stromleitungen, Funkmasten, Metallflächen (Kompass)'],
+    vor: ['Rumpf, Arme, Gimbal und Kameras ohne Schäden, Linsen sauber', 'Propeller unbeschädigt und fest', 'Flugakku voll, eingerastet, Akkutemperatur ok; Akku Fernsteuerung ausreichend',
+      'microSD-Karte eingelegt, Speicher frei', 'DJI Pilot 2: keine Warnungen, GNSS-Fix, Kompass ok', 'RTH-Höhe über dem höchsten Hindernis, Home-Punkt aktualisiert',
+      'Max. Flughöhe und Distanz eingestellt, bei Signalverlust: RTH', 'Hinderniserkennung aktiv; bei Dämmerung/Nacht Positionslichter an'],
+    ber: ['Flugakkus geladen bzw. auf Lagerspannung geprüft (im Winter warm lagern)', 'Akku der Fernsteuerung (RC Plus 2) geladen', 'Firmware Drohne, Akkus, RC und DJI Pilot 2 aktuell',
+      'Ersatzpropeller, leere microSD-Karte, Tablet/Handy geladen', 'Offline-Karten für das Einsatzgebiet geladen', 'DJI-FlySafe-Freischaltungen gültig (bei Bedarf QEP für BOS)',
+      'Versicherungsnachweis, Dienstanweisung und Checkliste im Koffer', 'Warnwesten Drohnentrupp, Absperrband, Landematte']
+  };
+  var FLUG_TIPS = ['Sichtkontakt halten (selbst oder durch den Luftraumbeobachter)', 'Hubschrauber in Sicht oder gemeldet: sofort tiefer gehen oder landen', 'Akkustand und Windwarnungen im Blick, rechtzeitig zurück', 'Nicht über Menschenansammlungen; Abstand zu Löschwasser-Wurf und Thermik'];
+  function clDone(store, list) { return list.filter(function (x, i) { return store && store[i]; }).length; }
+  function clBox(key, title, list, store, note, onAll) {
+    var n = clDone(store, list), all = n === list.length, open = !all || OPEN['cl_' + key];
+    var box = h('div', { class: 'drsec' }, h('h3', null, ic('chk'), title, h('span', { class: 'drcnt' + (all ? ' ok' : ''), text: n + '/' + list.length })));
+    if (all) box.append(h('button', { type: 'button', class: 'drrow ok', onclick: function () { OPEN['cl_' + key] = !OPEN['cl_' + key]; A.render(); } },
+      h('span', { class: 'ic', text: '✓' }), h('span', { class: 'nm', text: 'Vollständig' }), h('span', { class: 'vl', text: open ? 'ausblenden' : 'anzeigen' })));
+    if (open) list.forEach(function (x, i) {
+      box.append(h('button', { type: 'button', class: 'drrow ' + (store[i] ? 'ok' : 'na'), onclick: function () {
+        if (store[i]) delete store[i]; else store[i] = nowT();
+        if (onAll && clDone(store, list) === list.length) onAll();
+        save(); A.render();
+      } }, h('span', { class: 'ic', text: store[i] ? '✓' : '○' }), h('span', { class: 'nm', text: x }), h('span', { class: 'vl', text: store[i] || '' })));
+    });
+    if (note) box.append(h('p', { class: 'drnote', text: note }));
+    return box;
+  }
+
+  /* ---------- Notfall-Assistent (EGRED Notfallverfahren, DGUV 208-058, BFU) ---------- */
+  var NFL = [
+    ['signal', 'Signalverlust', 'sat', ['Ruhe bewahren – die Drohne fliegt automatisch zurück (RTH)', 'Antennen der Fernsteuerung zur Drohne ausrichten, ggf. näher herangehen', 'Luftraumbeobachter verfolgt die Drohne mit den Augen', 'Einsatzleiter informieren'], { next: 'flyaway' }],
+    ['akku', 'Akku kritisch', 'warn', ['Sofort landen – am nächsten sicheren Punkt, nicht auf RTH warten', 'Landeplatz freimachen, Personen fernhalten', 'Akku nach der Landung prüfen (Wärme, Verformung, Geruch) – ggf. aussondern'], {}],
+    ['gnss', 'Kompass- / GPS-Fehler', 'sat', ['Ruhe bewahren: Drohne hält die Position nicht und treibt mit dem Wind (ATTI)', 'Höhe halten, Hindernissen ausweichen', 'Manuell auf Sicht zurückholen, Luftraumbeobachter gibt die Richtung an', 'Nach der Landung: Startplatz wechseln, Kompass kalibrieren'], {}],
+    ['steuer', 'Drohne reagiert nicht', 'drone', ['Fernsteuerung neu verbinden, DJI Pilot 2 neu starten', 'Drohne hält Position oder fliegt RTH – Rückkehr abwarten', 'Bereich unter der Flugbahn und den Landeplatz freihalten'], { next: 'flyaway' }],
+    ['flyaway', 'Drohne fliegt weg', 'plane', ['Letzte Position, Flugrichtung und Höhe merken (Bildschirm von Pilot 2 fotografieren)', 'Fly-away-Meldung absetzen: Flugsicherung / Tower, Leitstelle und Polizei 110', 'Einsatzleiter informieren', 'Luftraumbeobachter verfolgt, solange sichtbar', 'Nach Ende der möglichen Flugzeit: Drohne bzw. Absturzstelle suchen'], { msg: 'fly', lock: 1 }],
+    ['crash', 'Absturz / Schaden', 'warn', ['Absturzstelle absichern – Lithium-Akku: Brandgefahr, Abstand halten', 'Verletzte? Zuerst Erste Hilfe und Rettungsdienst', 'Heißen oder aufgeblähten Akku nicht anfassen; Akkubrand mit viel Wasser löschen', 'Einsatzleiter informieren', 'Position der Absturzstelle festhalten', 'Fotos von Lage und Schäden – nichts verändern, bis es dokumentiert ist', 'Flugdaten in DJI Pilot 2 nicht löschen (Flug-Log sichern)', 'Beteiligte schreiben ihre Erinnerungen getrennt auf'], { msg: 'bfu', lock: 1, pos: 1 }],
+    ['person', 'Personenschaden', 'people', ['Erste Hilfe, Rettungsdienst über die Leitstelle', 'Einsatzleiter informieren', 'Unfallstelle sichern, Drohne nicht bewegen', 'Position festhalten', 'Schwere Verletzung = Unfall: unverzüglich der BFU melden', 'Schaden der Haftpflichtversicherung melden; verletzte Einsatzkräfte: Unfallanzeige an die Unfallkasse'], { msg: 'bfu', lock: 1, pos: 1 }],
+    ['licht', 'Lichtausfall bei Nacht', 'sun', ['Notverfahren: Drohne auf direktem Weg zurückholen und landen', 'Höhe halten bzw. sicher verringern, Luftraumbeobachter beobachtet', 'Landeplatz ausleuchten', 'Ohne funktionierende Beleuchtung nicht wieder starten'], {}]
+  ];
+  var NFD = {}; NFL.forEach(function (x) { NFD[x[0]] = { id: x[0], n: x[1], ic: x[2], steps: x[3], o: x[4] }; });
+  var NFOV = null;
+  function nfOpenIdx() { var d = D(); if (!d || !d.nf) return -1; for (var i = d.nf.length - 1; i >= 0; i--) if (!d.nf[i].end) return i; return -1; }
+  function lastFl() { var d = D(); if (!d) return null; var f = curFlight(); if (f) return f; var L = d.fl.filter(function (x) { return !x.x && x.land; }).pop(); return L && Date.now() - (L.ms + (L.dur || 0) * 60000) < 20 * 60000 ? L : null; }
+  function lockDev(why) {
+    var dv = stam().dev; if (dv.lock) return;
+    dv.lock = { t: A.todayS() + ' ' + nowT(), why: why };
+    log('Gerät ' + cfg().geraet + ' gesperrt bis zur Prüfung durch eine befähigte Person (' + why + ')');
+  }
+  function nfClose() { if (NFOV) { NFOV.remove(); NFOV = null; document.body.classList.remove('setopen'); } A.render(); }
+  function nfStart(typ) {
+    var d = D(), def = NFD[typ], f = lastFl(); if (!d || !def) return;
+    if (!Array.isArray(d.nf)) d.nf = [];
+    var n = { typ: typ, t: nowT(), ms: Date.now(), st: {}, fl: f ? f.n : null, data: {} };
+    d.nf.push(n);
+    log('NOTFALL: ' + def.n + (f ? ' (Flug ' + f.n + ')' : ''));
+    if (f) { if (!f.vk) f.vk = { t: nowT(), x: '' }; f.vk.x = (String(f.vk.x || '').trim() ? f.vk.x + '; ' : '') + 'Notfall ' + nowT() + ': ' + def.n; fbSync(d); }
+    if (def.o.lock) lockDev(def.n);
+    save(); vib([400, 150, 400]);
+    nfShow(d.nf.length - 1);
+  }
+  function nfShow(i) {
+    var d = D(); if (!d) return;
+    if (!NFOV) { NFOV = h('div', { class: 'drnov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Notfall' }); document.body.append(NFOV); document.body.classList.add('setopen'); }
+    NFOV.textContent = ''; NFOV.scrollTop = 0;
+    var n = i == null || i < 0 ? null : d.nf[i], def = n ? NFD[n.typ] : null;
+    NFOV.append(h('div', { class: 'drnh' }, ic(def ? def.ic : 'warn', 30), h('b', { text: def ? def.n : 'Notfall – was ist passiert?' }), h('span', { text: nowT() }),
+      h('button', { type: 'button', class: 'drnx', 'aria-label': 'Schließen', onclick: nfClose }, '×')));
+    var b = h('div', { class: 'drnb' }); NFOV.append(b);
+    if (!n) {
+      b.append(h('p', { class: 'drnote', text: 'Grundsatz: Im Zweifel nicht starten oder kontrolliert landen. Antippen öffnet die Schritte – alles wird mit Uhrzeit protokolliert.' }));
+      var g = h('div', { class: 'drnch' });
+      g.append(h('button', { type: 'button', onclick: function () { nfClose(); heli(); } }, ic('heli', 34), 'Hubschrauber nähert sich'));
+      NFL.forEach(function (x) { g.append(h('button', { type: 'button', onclick: function () { nfStart(x[0]); } }, ic(x[2], 34), x[1])); });
+      b.append(g);
+      return;
+    }
+    var f = n.fl ? d.fl.filter(function (x) { return x.n === n.fl; })[0] : null;
+    if (f && !f.land) b.append(h('button', { type: 'button', class: 'btn drstart', onclick: function () { land(f, 'Notfall: ' + def.n); nfShow(i); } }, 'Drohne ist unten – Flug ' + f.n + ' beenden'));
+    var st = h('div', { class: 'drlist' });
+    def.steps.forEach(function (x, k) {
+      st.append(h('button', { type: 'button', class: 'drrow ' + (n.st[k] ? 'ok' : 'bad'), onclick: function () { if (n.st[k]) delete n.st[k]; else n.st[k] = nowT(); save(); nfShow(i); } },
+        h('span', { class: 'ic', text: n.st[k] ? '✓' : String(k + 1) }), h('span', { class: 'nm', text: x }), h('span', { class: 'vl', text: n.st[k] || '' })));
+    });
+    b.append(st);
+    if (def.o.pos) {
+      var p = n.data.pos;
+      b.append(h('div', { class: 'drsec' }, h('h3', null, ic('pin'), 'Position'),
+        h('p', { class: 'sub', text: p ? p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + ' (±' + r0(p.acc) + ' m, ' + p.t + ' Uhr)' : 'Noch nicht festgehalten – an der Absturz- bzw. Unfallstelle antippen.' }),
+        h('div', { class: 'tools' }, h('button', { type: 'button', class: 'btn', onclick: function () {
+          A.locate().then(function (L) { n.data.pos = { lat: L.lat, lon: L.lon, acc: L.acc, t: nowT() }; log('Notfall ' + def.n + ': Position ' + L.lat.toFixed(5) + ', ' + L.lon.toFixed(5)); save(); nfShow(i); }, function (e) { A.toast((e && e.message) || 'Standort nicht ermittelt'); });
+        } }, ic('pin'), ' Position hier festhalten'),
+          p ? h('a', { class: 'btn ghost', href: 'https://www.openstreetmap.org/?mlat=' + p.lat.toFixed(5) + '&mlon=' + p.lon.toFixed(5) + '#map=18/' + p.lat.toFixed(5) + '/' + p.lon.toFixed(5), target: '_blank', rel: 'noopener' }, 'Karte ↗') : null)));
+    }
+    if (def.o.msg) b.append(nfMsg(d, n, def, f));
+    if (stam().dev.lock) b.append(h('div', { class: 'drzone bad' }, h('b', { text: 'Gerät gesperrt bis zur Prüfung' }), h('span', { text: 'Erst nach Prüfung durch eine befähigte Person wieder einsetzen (DGUV 208-058). Freigabe im Bereich Flugbuch unter „Nachweise und Fristen“.' })));
+    var tools = h('div', { class: 'tools' });
+    if (def.o.next && !d.nf.some(function (x) { return x.typ === def.o.next && !x.end; })) tools.append(h('button', { type: 'button', class: 'btn', style: 'background:#d32f2f;border-color:#d32f2f;color:#fff', onclick: function () { nfStart(def.o.next); } }, 'Kommt nicht zurück: ' + NFD[def.o.next].n));
+    tools.append(h('button', { type: 'button', class: 'btn ghost', onclick: function () { nfShow(null); } }, 'Anderer Notfall'));
+    tools.append(h('button', { type: 'button', class: 'btn', onclick: function () { n.end = nowT(); log('Notfall abgeschlossen: ' + def.n + ' (' + Object.keys(n.st).length + ' von ' + def.steps.length + ' Schritten)'); save(); nfClose(); A.toast('Notfall abgeschlossen und protokolliert'); } }, 'Notfall abschließen'));
+    b.append(tools);
+  }
+  /* Vorbereitete Meldungen: Fly-away (EGRED) und BFU-Unfallmeldung */
+  function nfMsg(d, n, def, f) {
+    var c = stam(), dt = n.data, box = h('div', { class: 'drsec' }), ta = h('textarea', { class: 'drmsg', readonly: true, 'aria-label': 'Meldung' });
+    var tx = function () {
+      var p = dt.pos || (f && f.lat != null ? { lat: f.lat, lon: f.lon } : d.pos), pos = p ? p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) : 'unbekannt';
+      if (def.o.msg === 'fly') return ['FLY-AWAY-MELDUNG – unbemanntes Luftfahrzeug außer Kontrolle', 'Wer: Feuerwehr ' + A.wehr() + ', Drohnentrupp, Pilot ' + (d.team.pil || '–') + (dt.tel ? ', Rückruf ' + dt.tel : ''),
+        'Wo: ' + (d.f.ort || '–') + ' (' + pos + '), Kontrollverlust ' + n.t + ' Uhr', 'Was: Drohne ' + c.geraet + (c.dev.sn ? ' (SN ' + c.dev.sn + ')' : '') + ' reagiert nicht mehr auf Steuerbefehle',
+        'Größe/Konfiguration: ' + (c.dev.size || 'ca. 1,2–1,4 kg, ca. 31 × 39 × 15 cm, Positionslichter') , 'Letzte Flugrichtung: ' + (dt.dir || '–'), 'Max. Restflugzeit: ca. ' + (dt.rest || '–') + ' min', 'Max. erreichbare Höhe: ca. ' + (dt.hmax || '–') + ' m über Grund'].join('\n');
+      return ['MELDUNG UNFALL / SCHWERE STÖRUNG – unbemanntes Luftfahrzeug (UAS)', 'Datum/Uhrzeit: ' + (d.f.datum || A.todayS()) + ', ' + n.t + ' Uhr', 'Ort: ' + (d.f.ort || '–') + ' (' + pos + ')',
+        'Luftfahrzeug: ' + c.geraet + (c.dev.sn ? ', SN ' + c.dev.sn : ''), 'Betrieb: ' + (grundTxt(d.grund) || '–') + (d.grund === 'einsatz' ? ' (BOS, § 21k LuftVO)' : ''), 'Betreiber: Freiwillige Feuerwehr ' + A.wehr(),
+        'Fernpilot: ' + (d.team.pil || '–') + ', Luftraumbeobachter: ' + (d.team.lrb || '–'), f ? 'Flug: Nr. ' + f.n + ', Start ' + f.start + ' Uhr, ' + f.art + ', max. ' + f.h + ' m' : 'Flug: –',
+        'Art: ' + def.n, 'Hergang: ' + (dt.herg || '–'), 'Schäden am Gerät: ' + (dt.sch || '–'), 'Personen-/Drittschäden: ' + (dt.pers || '–'), 'Wetter: ' + ((f && f.wx) || '–'), 'Rückruf: ' + (dt.tel || '–')].join('\n');
+    };
+    var upd = function () { ta.value = tx(); save(); };
+    var inp = function (label, key, type, ph) {
+      var i = h(type === 'area' ? 'textarea' : 'input', type === 'area' ? { rows: 2, 'aria-label': label, placeholder: ph || '' } : { type: type || 'text', 'aria-label': label, placeholder: ph || '', inputmode: type === 'number' ? 'numeric' : null });
+      i.value = dt[key] == null ? '' : dt[key];
+      i.addEventListener('input', function () { dt[key] = i.value; upd(); });
+      return h('label', { class: 'fld' }, h('span', { text: label }), i);
+    };
+    var kts = [];
+    if (def.o.msg === 'fly') {
+      if (dt.hmax == null) dt.hmax = f ? f.h : (d.fp.h || 120);
+      if (dt.rest == null) dt.rest = Math.max(5, 45 - (f ? Math.round((Date.now() - f.ms) / 60000) : 0));
+      box.append(h('h3', null, ic('phone'), 'Fly-away-Meldung'),
+        h('div', { class: 'fld' }, h('span', { text: 'Letzte Flugrichtung' }), h('div', { class: 'chips' }, ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'].map(function (r) { return h('button', { type: 'button', class: 'chip', 'aria-pressed': dt.dir === r ? 'true' : 'false', onclick: function (e) { dt.dir = r; Array.prototype.forEach.call(e.currentTarget.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === e.currentTarget ? 'true' : 'false'); }); upd(); } }, r); }))),
+        h('div', { class: 'drgrid' }, inp('Restflugzeit (min)', 'rest', 'number'), inp('Max. Höhe (m)', 'hmax', 'number'), inp('Rückruf-Nummer', 'tel', 'tel')));
+      kts = [ktFind(/Flugsicherung|Tower/i), { n: 'Polizei', t: '110' }, ktFind(/Leitstelle/i)];
+    } else {
+      box.append(h('h3', null, ic('doc'), 'Meldung an die BFU'),
+        h('p', { class: 'drnote', text: 'Pflicht bei Unfall oder schwerer Störung (z. B. schwere Verletzung, Beinahe-Zusammenstoß mit bemanntem Luftfahrzeug, Totalverlust mit Gefährdung). Im Zweifel anrufen – die BFU ist rund um die Uhr erreichbar (EGRED 5.4).' }),
+        inp('Hergang', 'herg', 'area', 'Was ist passiert? Flugphase, Ursache soweit bekannt'), h('div', { class: 'drgrid' }, inp('Schäden am Gerät', 'sch'), inp('Personen-/Drittschäden', 'pers'), inp('Rückruf (Name, Telefon)', 'tel')));
+      kts = [{ n: 'BFU (24 h)', t: '0531 3548-0' }, ktFind(/Einsatzleitung/i), ktFind(/Leitstelle/i)];
+    }
+    upd();
+    box.append(ta, h('div', { class: 'tools' },
+      h('button', { type: 'button', class: 'btn', onclick: function () { A.readMode(ta.value, function () { log('Meldung abgesetzt: ' + (def.o.msg === 'fly' ? 'Fly-away' : 'BFU') + ' – ' + nowT()); dt.sent = nowT(); save(); nfShow(d.nf.indexOf(n)); }); } }, 'Vorlesen (große Schrift)'),
+      h('button', { type: 'button', class: 'btn ghost', onclick: function () { copy(ta.value); } }, 'Kopieren'),
+      def.o.msg === 'bfu' ? h('a', { class: 'btn ghost', href: 'https://www.bfu-web.de', target: '_blank', rel: 'noopener' }, 'BFU online ↗') : null),
+      h('div', { class: 'tools' }, kts.filter(function (k) { return k && String(k.t || '').trim(); }).map(function (k) { return h('a', { class: 'btn ghost', href: 'tel:' + String(k.t).replace(/[^\d+]/g, '') }, ic('phone'), ' ' + k.n); })),
+      dt.sent ? h('p', { class: 'drnote', style: 'color:var(--ok);font-weight:700', text: 'Gemeldet um ' + dt.sent + ' Uhr' }) : null);
+    return box;
   }
 
   /* ---------- Flugbuch gesamt (EGRED Anlage VII), Stammdaten, Fristen ---------- */
@@ -895,6 +1099,9 @@ window.EPF2_DROHNE = function (A) {
       if (last && days(last) < -90) out.push({ who: n, what: 'Flugpraxis', st: 'warn', kind: 'praxis', txt: 'letzter Flug vor ' + (-days(last)) + ' Tagen – Übungsflug einplanen' });
     });
     var g = c.geraet, v = pDate(c.dev.vers), pr = pDate(c.dev.pruef);
+    if (c.dev.lock) out.push({ who: g, what: 'Gesperrt bis zur Prüfung', st: 'bad', kind: 'lock', txt: 'seit ' + c.dev.lock.t + ' – ' + c.dev.lock.why });
+    var bl = pDate(c.ber && c.ber.last);
+    if (bl && days(bl) < -30) out.push({ who: g, what: 'Einsatzbereitschaft (Gerätehaus)', st: 'warn', kind: 'ber', txt: 'zuletzt geprüft am ' + dTxt(bl) + ' – monatlich prüfen' });
     if (v) add(g, 'Haftpflichtversicherung (§ 43 LuftVG)', v, 30, 'vers');
     else out.push({ who: g, what: 'Haftpflichtversicherung (§ 43 LuftVG)', st: 'warn', kind: 'vers', txt: 'Ablaufdatum noch nicht eingetragen' });
     if (pr) add(g, 'Wiederkehrende Prüfung (befähigte Person)', addM(pr, +c.dev.pruefM || 12), 30, 'pruef');
@@ -936,8 +1143,30 @@ window.EPF2_DROHNE = function (A) {
     var fs = h('div', { class: 'drsec' }, h('h3', null, ic('warn'), 'Nachweise und Fristen'));
     if (!op.length) fs.append(h('div', { class: 'drzone ok' }, h('b', { text: 'Alles in Ordnung' }), h('span', { text: fr.length ? fr.length + ' Fristen geprüft' : 'Noch keine Stammdaten eingetragen' })));
     op.forEach(function (x) { fs.append(h('div', { class: 'drzone ' + x.st }, h('b', { text: x.who + ': ' + x.what }), h('span', { text: x.txt }))); });
+    if (c.dev.lock) {
+      var by = h('input', { type: 'text', list: 'nameList', autocomplete: 'off', placeholder: 'Name der befähigten Person', 'aria-label': 'Geprüft durch' });
+      fs.append(h('div', { class: 'drabw' }, h('b', { text: 'Gerät nach der Prüfung freigeben' }),
+        h('p', { class: 'drnote', text: 'Sicht- und Funktionsprüfung nach Absturz bzw. Unfall durch eine befähigte Person (DGUV 208-058). Das Prüfdatum wird als „letzte Prüfung“ übernommen.' }), by,
+        h('div', { class: 'tools' }, h('button', { type: 'button', class: 'btn', onclick: function () {
+          var v = String(by.value || '').trim(); if (v.length < 3) { A.toast('Bitte eintragen, wer geprüft hat.'); return; }
+          var dt = new Date(), iso = dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
+          if (!Array.isArray(c.dev.locks)) c.dev.locks = [];
+          c.dev.locks.push({ t: c.dev.lock.t, why: c.dev.lock.why, frei: A.todayS() + ' ' + nowT(), by: v });
+          c.dev.lock = null; c.dev.pruef = iso; names([v]);
+          if (D()) log('Gerät nach Prüfung freigegeben (geprüft durch ' + v + ')');
+          save(); A.render(); A.toast('Gerät freigegeben');
+        } }, 'Prüfung erfolgt – freigeben'))));
+    }
     fs.append(h('p', { class: 'drnote', text: 'Erinnert rechtzeitig: Nachweise 60 Tage, Unterweisung, Versicherung und Prüfung 30 Tage vorher. Gelb auch, wenn ein Pilot über 90 Tage nicht geflogen ist.' }));
     out.push(fs);
+    /* Einsatzbereitschaft im Gerätehaus */
+    if (!c.ber || typeof c.ber !== 'object') c.ber = { it: {}, last: '' };
+    if (!c.ber.it) c.ber.it = {};
+    var bb = clBox('ber', 'Einsatzbereitschaft (Gerätehaus)', CL.ber, c.ber.it, c.ber.last ? 'Zuletzt vollständig: ' + dTxt(pDate(c.ber.last)) + '. Monatlich und nach jedem Einsatz prüfen.' : 'Monatlich und nach jedem Einsatz prüfen.', function () {
+      var dt = new Date(); c.ber.last = dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
+    });
+    if (clDone(c.ber.it, CL.ber)) bb.append(h('div', { class: 'tools' }, h('button', { type: 'button', class: 'btn ghost', onclick: twice('Alle Haken löschen?', function () { c.ber.it = {}; OPEN.cl_ber = true; save(); A.render(); }) }, 'Neue Kontrolle beginnen')));
+    out.push(bb);
     /* Flugbuch gesamt */
     var rows = fbRows(), mins = rows.filter(function (e) { return !e.x; }).reduce(function (s, e) { return s + (e.dur || 0); }, 0);
     var B = fb(), sec = h('div', { class: 'drsec full' }, h('h3', null, ic('book'), 'Flugbuch gesamt'));
@@ -979,7 +1208,7 @@ window.EPF2_DROHNE = function (A) {
       miss.length ? h('button', { type: 'button', class: 'btn ghost', onclick: function () { miss.forEach(function (n) { c.pers.push({ n: n, a13: '', a2: '', unt: '' }); }); save(); A.render(); } }, 'Team übernehmen (' + miss.length + ')') : null));
     var dv = c.dev;
     sd.append(h('b', { text: 'Fluggerät: ' + c.geraet }), h('div', { class: 'drgrid' },
-      fld('Seriennummer', dv, 'sn', ''), fld('Nutzlast (Payload)', c, 'payload', ''), dfld('Versicherung gültig bis', dv, 'vers'), dfld('Letzte Prüfung am', dv, 'pruef'),
+      fld('Seriennummer', dv, 'sn', ''), fld('Nutzlast (Payload)', c, 'payload', ''), fld('Größe / Gewicht (für Fly-away-Meldung)', dv, 'size', 'ca. 1,2–1,4 kg, ca. 31 × 39 × 15 cm'), dfld('Versicherung gültig bis', dv, 'vers'), dfld('Letzte Prüfung am', dv, 'pruef'),
       (function () { var i = h('input', { type: 'number', min: '1', step: '1', value: String(dv.pruefM || 12), 'aria-label': 'Prüfintervall in Monaten', inputmode: 'numeric' }); i.addEventListener('change', function () { var v = parseInt(i.value, 10); if (v > 0) { dv.pruefM = v; save(); soft(); } }); return h('label', { class: 'fld' }, h('span', { text: 'Prüfintervall (Monate)' }), i); })()));
     var ag = h('div', { class: 'drgrid' });
     c.akkus.forEach(function (a) {
@@ -1096,6 +1325,7 @@ window.EPF2_DROHNE = function (A) {
     if (!d) { if (St().drBook) bookPage(app); return; }
     clearInterval(TIMER);
     if (!BUSY) d.chkBusy = false;
+    if (!d.cl) d.cl = {}; if (!d.cl2) d.cl2 = {}; if (!d.clv) d.clv = {}; if (!Array.isArray(d.nf)) d.nf = [];
     if (!d.ack) d.ack = {}; if (!d.info) d.info = {}; if (!d.ok) d.ok = {}; if (!d.heli) d.heli = []; if (!d.fl) d.fl = []; if (!d.log) d.log = []; if (!d.fp) d.fp = { h: 120, r: 500, art: 'VLOS', akku: '' }; if (!d.team) d.team = {};
     var ev = evaluate(d), t = curTab();
     document.body.setAttribute('data-tab', 'drohne');
