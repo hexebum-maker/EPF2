@@ -784,6 +784,37 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
 .cpdia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cpdia .btn .ic { color: inherit; }
 .cpst small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* EPF 2: Tablet quer – zwei Spalten */
+@media (min-width: 900px) {
+  .wrap, .top-in { max-width: 1400px; }
+  body[data-tab="jetzt"] #app { grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); }
+  body[data-tab="jetzt"] #app > * { grid-column: 2; }
+  body[data-tab="jetzt"] #app > #cockpit { grid-column: 1; position: sticky; top: calc(var(--topH, 100px) + env(safe-area-inset-top, 0px) + 8px); align-self: start; max-height: calc(100vh - var(--topH, 100px) - 100px); overflow-y: auto; }
+  body[data-tab="lage"] #app, body[data-tab="ende"] #app, body[data-tab="tb"] #app { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body[data-tab="lage"] #app > .card, body[data-tab="ende"] #app > .card, body[data-tab="tb"] #app > .card { grid-column: auto; }
+  body[data-tab="lage"] #app > .card.open, body[data-tab="tb"] #app > #sec-tagebuch { grid-column: 1 / -1; }
+  #sec-atem .accb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
+  #sec-atem .accb > * { grid-column: 1 / -1; }
+  #sec-atem .accb > .atkach { grid-column: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #sec-atem .accb > .atq { grid-column: 2; grid-row: span 2; }
+  #sec-atem .accb > .atmenu { grid-column: 1; }
+}
+/* EPF 2: Handschuh-Modus – alles größer */
+body.glove { font-size: 19px; }
+body.glove .btn, body.glove .chip, body.glove .mini, body.glove .seg button, body.glove .check, body.glove .acc, body.glove .tf button { min-height: 60px; font-size: 19px; }
+body.glove .chip { padding: 0 18px; }
+body.glove input, body.glove select, body.glove textarea { min-height: 58px; font-size: 20px; }
+body.glove .x { min-width: 56px; min-height: 56px; font-size: 26px; }
+body.glove .evb { min-height: 84px; }
+body.glove .evb b { font-size: 19px; }
+body.glove .bnav button { min-height: 72px; font-size: 15px; }
+body.glove .atpb { min-height: 72px; font-size: 30px; }
+body.glove .atpg { gap: 8px; }
+body.glove .cpnext { min-height: 100px; }
+body.glove .cpst button { min-height: 76px; }
+body.glove .mic { width: 64px; min-height: 58px; }
+body.glove .toast button { min-height: 60px; padding: 0 22px; }
+body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 /* EPF 2: Vorlesemodus Lagemeldung */
 .rdov { position: fixed; inset: 0; z-index: 40; background: #0b0d10; color: #f4f5f7; display: grid; grid-template-rows: auto 1fr auto; padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)); }
 .rdh { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 2px solid #c8102e; }
@@ -1860,6 +1891,7 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
     if (!force && S.wx && Date.now() - S.wx.at < 10 * 60000) return Promise.resolve(S.wx);
     if (navigator.onLine === false) { S.wxErr = 'Kein Internet. Das Wetter wird geladen, sobald wieder Netz da ist.'; upd(); return Promise.resolve(null); }
     WXBUSY = locate().then(function (L) {
+      S.pos = { lat: +L.lat.toFixed(2), lon: +L.lon.toFixed(2) };
       var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + L.lat.toFixed(3) + '&longitude=' + L.lon.toFixed(3) +
         '&current=temperature_2m,apparent_temperature,weather_code,is_day,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m' +
         '&hourly=temperature_2m,weather_code,precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day' +
@@ -5319,6 +5351,10 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
   function applyTab() {
     var t = curTab(), app = document.getElementById('app');
     Array.prototype.forEach.call(app.children, function (c) { var tb = c.getAttribute('data-tab'); if (tb) c.hidden = tb !== t; });
+    /* Tablet quer: Cockpit links über die ganze Höhe, Rest rechts */
+    document.body.setAttribute('data-tab', t);
+    var cp = document.getElementById('cockpit');
+    if (cp) { var nr = Array.prototype.filter.call(app.children, function (c) { return c !== cp && c.getAttribute('data-tab') === t; }).length; cp.style.gridRow = '1 / span ' + Math.max(1, nr); }
     Array.prototype.forEach.call(document.querySelectorAll('#bnav button'), function (b) { if (b.getAttribute('data-tab') === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   }
   function setTab(t) {
@@ -5604,7 +5640,7 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
     if (on !== scrolledOn) { scrolledOn = on; document.body.classList.toggle('scrolled', on); topH(); }
   }, { passive: true });
   /* ---------- Einstellungen: Design und Name der Feuerwehr ---------- */
-  var THEMES = [['', 'Wie Gerät (hell: Tageslicht, dunkel: Dunkel-Rot)'], ['day', 'Tageslicht (hell)'], ['dark', 'Dunkel-Rot'], ['d112', 'Design 112 (Neon-HUD)'], ['signal', 'Signal (Großtasten)'], ['night', 'Nacht (Rotlicht)']];
+  var THEMES = [['auto', 'Automatisch nach Sonnenstand (tags Tageslicht, nachts Dunkel-Rot)'], ['autonight', 'Automatisch nach Sonnenstand (tags Tageslicht, nachts Nacht-Rotlicht)'], ['', 'Wie Gerät (hell: Tageslicht, dunkel: Dunkel-Rot)'], ['day', 'Tageslicht (hell)'], ['dark', 'Dunkel-Rot'], ['d112', 'Design 112 (Neon-HUD)'], ['signal', 'Signal (Großtasten)'], ['night', 'Nacht (Rotlicht)']];
   var THEME_BAR = { day: '#ffffff', dark: '#1e2126', d112: '#0b1322', signal: '#d7141a', night: '#0b0000' };
   function wehr() { var w = String(S.wehr == null ? 'Tautenhain' : S.wehr).trim(); return w || 'Tautenhain'; }
   function fz() { var f = String(S.fz == null ? 'HLF 10' : S.fz).trim(); return f || 'HLF 10'; }
@@ -5619,6 +5655,8 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
     var z = ZOOMS.some(function (x) { return x[0] === S.zoom; }) ? S.zoom : '1';
     var m = document.querySelector('main.wrap'); if (m) m.style.zoom = z === '1' ? '' : z;
     document.body.classList.toggle('nohelp', S.hilfe === false);
+    if (S.glove == null) S.glove = false;
+    document.body.classList.toggle('glove', S.glove !== false);
   }
   /* ---------- Einstellungen (Zahnrad oben rechts) ---------- */
   function setToggle(label, desc, key, onChange) {
@@ -5647,7 +5685,8 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
     if (SET_OPEN) return;
     var x = h('button', { type: 'button', class: 'setx', 'aria-label': 'Einstellungen schließen', onclick: closeSettings }, '×');
     var sel = h('select', { 'aria-label': 'Design', onchange: function () { S.theme = sel.value; applyTheme(); save(); } }, THEMES.map(function (t) { return h('option', { value: t[0], text: t[1] }); }));
-    sel.value = THEMES.some(function (t) { return t[0] === (S.theme || ''); }) ? (S.theme || '') : '';
+    var thv = S.theme == null ? 'auto' : S.theme;
+    sel.value = THEMES.some(function (t) { return t[0] === thv; }) ? thv : '';
     var zs = h('div', { class: 'seg setseg', role: 'group', 'aria-label': 'Schriftgröße' });
     ZOOMS.forEach(function (zz) {
       zs.append(h('button', { type: 'button', 'aria-pressed': (S.zoom || '1') === zz[0] ? 'true' : 'false', onclick: function () {
@@ -5678,7 +5717,8 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
       sec('Darstellung',
         setField('Design', sel),
         h('div', { class: 'setrow col' }, h('div', { class: 'setl' }, h('b', { text: 'Schriftgröße' }), h('span', { text: 'Vergrößert alle Bereiche unterhalb der Kopfzeile' })), zs),
-        setToggle('Erklärtexte anzeigen', 'Hinweise unter den Überschriften der Bereiche', 'hilfe', applyView)),
+        setToggle('Erklärtexte anzeigen', 'Hinweise unter den Überschriften der Bereiche', 'hilfe', applyView),
+        setToggle('Handschuh-Modus', 'Alle Knöpfe und Felder deutlich größer – mit Einsatzhandschuhen bedienbar', 'glove', applyView)),
       sec('Feuerwehr & Fahrzeug',
         setField('Feuerwehr (Ort)', setText('wehr', 'Tautenhain', 'Tautenhain', 'Feuerwehr (Ort)', applyWehr)),
         setField('Fahrzeug', fzIn),
@@ -5705,12 +5745,30 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v5 · 05.12.2026';
+  var APPVER = 'EPF 2 · v6 · 05.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
+  /* EPF 2: Sonnenauf- und -untergang (NOAA-Näherung), Minuten nach Mitternacht Ortszeit */
+  function sunTimes(lat, lon, dt) {
+    var rad = Math.PI / 180, n = Math.floor((dt - new Date(dt.getFullYear(), 0, 0)) / 864e5), g = 2 * Math.PI / 365 * (n - 1);
+    var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    var dc = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    var ch = (Math.cos(90.833 * rad) - Math.sin(lat * rad) * Math.sin(dc)) / (Math.cos(lat * rad) * Math.cos(dc));
+    if (ch > 1) return { rise: 1440, set: 0 }; if (ch < -1) return { rise: 0, set: 1440 };
+    var ha = Math.acos(ch) / rad, tz = -dt.getTimezoneOffset();
+    return { rise: 720 - 4 * (lon + ha) - eq + tz, set: 720 - 4 * (lon - ha) - eq + tz };
+  }
+  /* Dunkel ab 30 min nach Sonnenuntergang bis 30 min vor Sonnenaufgang; ohne Standort: Tautenhain */
+  function isNight() {
+    var p = S.pos || { lat: 50.93, lon: 11.92 }, dt = new Date(), nm = dt.getHours() * 60 + dt.getMinutes(), s = sunTimes(p.lat, p.lon, dt);
+    return nm >= s.set + 30 || nm < s.rise - 30;
+  }
+  function themeNow() { var th = S.theme == null ? 'auto' : S.theme; if (th === 'auto') return isNight() ? 'dark' : 'day'; if (th === 'autonight') return isNight() ? 'night' : 'day'; return th; }
   function applyTheme() {
     if (S.theme === 'light') S.theme = 'day';
-    var t = THEME_BAR[S.theme] ? S.theme : '';
+    var tn = themeNow(), t = THEME_BAR[tn] ? tn : '';
+    if ((document.documentElement.getAttribute('data-theme') || '') === t && applyTheme.done) return;
+    applyTheme.done = true;
     if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
     var dk = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', THEME_BAR[t] || (dk ? '#1e2126' : '#ffffff'));
@@ -5723,7 +5781,7 @@ body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-
     SMP = x;
     Promise.resolve(x.limits ? x.limits() : null).then(function (l) { SMPIMG = !!(l && l.images); smpRefresh(); }, function () { SMPIMG = false; smpRefresh(); });
   });
-  setInterval(function () { clock(); upd(); topH(); }, 15000);
+  setInterval(function () { clock(); upd(); topH(); applyTheme(); }, 15000);
   /* Wetter und Standort automatisch: beim Start, alle 10 Minuten und sobald wieder Netz da ist */
   wxLoad();
   setInterval(function () { wxLoad(); }, 10 * 60000);
