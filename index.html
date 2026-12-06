@@ -799,7 +799,9 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 .mic { flex: none; width: 52px; min-height: 48px; border: 1px solid var(--line); background: var(--chip); color: var(--fg); border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; }
 .listening .mic, .listening .mic2 { background: #d32f2f !important; border-color: #d32f2f !important; color: #fff !important; animation: cpblink 1s ease-in-out infinite; }
-.cpdia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cpdia { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.cpdia .btn.on { border-color: var(--accent); color: var(--accent); }
+.htool[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .cpdia .btn .ic { color: inherit; }
 .cpst small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* EPF 2: Gesichert-Anzeige, Wischen, Zeitleiste, EPF-Übernahme */
@@ -829,12 +831,9 @@ body.offline .brand::after { content: 'OFFLINE'; display: inline-block; margin-l
 /* EPF 2: Tablet quer – zwei Spalten */
 @media (min-width: 900px) {
   .wrap, .top-in { max-width: 1400px; }
-  body[data-tab="jetzt"] #app { grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); }
-  body[data-tab="jetzt"] #app > * { grid-column: 2; }
-  body[data-tab="jetzt"] #app > #cockpit { grid-column: 1; position: sticky; top: calc(var(--topH, 100px) + env(safe-area-inset-top, 0px) + 8px); align-self: start; max-height: calc(100vh - var(--topH, 100px) - 100px); overflow-y: auto; }
-  body[data-tab="lage"] #app, body[data-tab="ende"] #app, body[data-tab="tb"] #app { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body[data-tab="lage"] #app > .card, body[data-tab="ende"] #app > .card, body[data-tab="tb"] #app > .card { grid-column: auto; }
-  body[data-tab="lage"] #app > .card.open, body[data-tab="tb"] #app > #sec-tagebuch { grid-column: 1 / -1; }
+  body[data-tab]:not(.idle):not([data-tab="drohne"]) #app { grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); }
+  body[data-tab]:not(.idle):not([data-tab="drohne"]) #app > * { grid-column: 2; }
+  body[data-tab]:not(.idle):not([data-tab="drohne"]) #app > #cockpit { grid-column: 1; position: sticky; top: calc(var(--topH, 100px) + env(safe-area-inset-top, 0px) + 8px); align-self: start; max-height: calc(100vh - var(--topH, 100px) - 100px); overflow-y: auto; }
   #sec-atem .accb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
   #sec-atem .accb > * { grid-column: 1 / -1; }
   #sec-atem .accb > .atkach { grid-column: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -883,7 +882,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   <div class="top-row">
     <div class="brand">Einsatzprotokoll Feuerwehr Tautenhain<small>Gruppenführer · HLF 10</small></div>
     <button type="button" class="gear" id="hgear" aria-label="Einstellungen" title="Einstellungen"></button>
-    <div class="clocks"><button type="button" class="hwx hstr" id="hstr" hidden></button><button type="button" class="hwx" id="hwx" aria-label="Wetter"></button><div class="clockbox"><div class="cdate" id="cdate"></div><div class="clock" id="clock" aria-label="Uhrzeit">--:--</div><div class="hsave" id="hsave"></div></div></div>
+    <div class="clocks"><button type="button" class="hwx htool" id="htool" aria-label="Toolbox" title="Toolbox: Befehl, Karte, Gefahrgut, Atemschutzüberwachung …" hidden></button><button type="button" class="hwx hstr" id="hstr" hidden></button><button type="button" class="hwx" id="hwx" aria-label="Wetter"></button><div class="clockbox"><div class="cdate" id="cdate"></div><div class="clock" id="clock" aria-label="Uhrzeit">--:--</div><div class="hsave" id="hsave"></div></div></div>
   </div>
   <button type="button" class="halarm" id="halarm" hidden></button>
   <nav class="nav" id="nav" aria-label="Abschnitte"></nav>
@@ -1733,7 +1732,12 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   function openOnly(id) {
     /* EPF 2: erst in den passenden Bereich der Leiste unten wechseln */
     var tg = document.getElementById(id), tb = tg && tg.getAttribute('data-tab');
-    if (tb && tb !== curTab()) { S.tab = tb; applyTab(); }
+    /* v24: Bereich steckt in einer anderen Karte (z. B. Gefahrenmatrix in der Erkundung, Wetter in der Toolbox): erst die äußere Karte öffnen */
+    if (tg && tg.parentNode && tg.parentNode.id !== 'app') {
+      var outer = tg.parentNode; while (outer && !(outer.parentNode && outer.parentNode.id === 'app')) outer = outer.parentNode;
+      if (outer && outer.classList && outer.classList.contains('card')) { openOnly(outer.id); if (tg.classList.contains('card')) setOpen(tg, true); save(); upd(); goTo(id); return; }
+    }
+    if (tb && tb !== '*' && tb.indexOf(' ') < 0 && tb !== curTab()) { S.tab = tb; applyTab(); }
     Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) { setOpen(c, c.id === id); });
     save(); upd();
     goTo(id);
@@ -2881,7 +2885,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   function openSub(id) {
     if (S.idle && !S.idleTool) { S.idleTool = true; S.open = S.open || {}; S.open['sec-toolbox'] = true; save(); render(); }
     var top = document.getElementById(id);
-    if (top && top.parentNode && top.parentNode.id === 'app') { openOnly(id); return; }
+    if (top) { openOnly(id); return; }
     openOnly('sec-toolbox');
     var el = document.getElementById(id);
     if (el) { setOpen(el, true); save(); upd(); goTo(id); }
@@ -3184,7 +3188,10 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       list, h('div', { class: 'tools' }, h('button', { type: 'button', class: 'btn ghost', onclick: function () { d.bt.push({}); save(); draw(); } }, '+ Beteiligten hinzufügen')));
   }
   function secGefahr(cfg, d) {
-    var c = card('sec-gefahr', 'Erkundung', 'Was ist los? Erkundung, Personen und Ausbreitung antippen. Bei Gefahrgut oder Fahrzeugen Gefahrguttafel und Rettungskarte nutzen, danach die Gefahren in der Gefahrenmatrix markieren.', true);
+    var c = card('sec-gefahr', 'Erkundung', 'Was ist los? Erkundung, Personen und Ausbreitung antippen. Bei Gefahrgut oder Fahrzeugen Gefahrguttafel und Rettungskarte nutzen, danach die Gefahren in der Gefahrenmatrix (unten) markieren.', true);
+    /* v24: Typische Gefahren der Lage stehen hier (früher in der Karte Taktik) */
+    var GLg = curLage(d);
+    if (GLg && GLg.gef && GLg.gef.length) c.append(h('details', { class: 'more' }, h('summary', { text: 'Typische Gefahren: ' + GLg.name }), h('ul', { class: 'tk-list' }, GLg.gef.map(function (t) { return h('li', { text: t }); }))));
     c.append(chipGroup(d, ['Erkundung', cfg.erk]),
       h('div', { class: 'row' }, h('div', { class: 'lab', text: 'Nachschlagen' }),
         h('div', { class: 'chips' },
@@ -3204,6 +3211,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     }
     var en = h('textarea', { 'aria-label': 'Notizen zu Eintreffen und Erkundung', placeholder: 'Mitschreiben: Beobachtungen, Aussagen, Uhrzeiten, Auffälligkeiten', value: d.f.enot || '', oninput: function () { d.f.enot = en.value; save(); } });
     c.append(labeled('Notizen zu Eintreffen und Erkundung', en));
+    /* v24: Gefahrenmatrix als aufklappbarer Teil der Erkundung */
+    c.append(secMatrix(cfg, d));
     return c;
   }
   function secMatrix(cfg, d) {
@@ -3342,11 +3351,16 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   }
   function secAblauf(cfg, d) {
     var L = curLage(d);
-    var c = card('sec-ablauf', 'Abarbeitung', 'Eine Liste für die gewählte Lage. Punkte antippen: mit Uhrzeit abgehakt, nochmal tippen nimmt zurück. Punkte mit „auto“ hakt die App selbst ab, sobald es im Protokoll steht (z. B. Lagemeldung gespeichert, Trupp angelegt). Der Pfeil führt zum passenden Bereich.');
+    var c = card('sec-ablauf', 'Abarbeitung' + (L ? ': ' + L.name : ''), 'Eine Liste für die gewählte Lage: Befehle, Vorgehen zum Abhaken und Hinweise. Punkte antippen: mit Uhrzeit abgehakt, nochmal tippen nimmt zurück. Punkte mit „auto“ hakt die App selbst ab. Taktik-Hinweise sind ein Entwurf aus allgemeinem Feuerwehrwissen – vom Kreisausbilder prüfen lassen.');
+    var tk = taktikBits(cfg, d);
+    if (tk.chg) c.append(tk.chg);
     c.append(h('div', { class: 'tools' }, h('button', { type: 'button', class: 'btn ghost', onclick: function () { openSub('sec-befehl'); } }, 'Befehl zusammenstellen (Einheit, Auftrag, Mittel, Ziel, Weg)')));
+    if (tk.bef) c.append(tk.bef);
     if (L) {
       c.append(h('h3', { text: 'Vorgehen: ' + L.name }));
       L.vor.forEach(function (t, i) { c.append(checkRow(d, 'tk:' + L.id + ':' + i, t)); });
+      if (tk.road) c.append(tk.road);
+      if (tk.hints) c.append(h('details', { class: 'more' }, h('summary', { text: 'Hinweise: Wasserversorgung, Atemschutz, typische Nachforderung' }), tk.hints));
     } else {
       cfg.list.forEach(function (g, gi) {
         c.append(h('h3', { text: g[0] }));
@@ -3362,6 +3376,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var tog = h('button', { type: 'button', class: 'chip', style: 'margin-top:14px', 'aria-pressed': !!d.zf }, 'Zugführer-Block anzeigen');
     tog.onclick = function () { d.zf = !d.zf; tog.setAttribute('aria-pressed', d.zf); zfBox.hidden = !d.zf; save(); };
     c.append(tog, zfBox);
+    if (tk.folge) c.append(tk.folge);
     /* „Zu beachten“: nur noch Hinweise zum Lesen, nichts mehr abzuhaken */
     var bz = h('details', { class: 'more bzd' }, h('summary', { text: 'Zu beachten (Hinweise zum Lesen, ohne Abhaken)' }));
     BZ[S.mode].forEach(function (g) { bz.append(h('h4', { class: 'bzg', text: g[0] }), h('ul', { class: 'tk-list' }, g[1].map(function (t) { return h('li', { text: t }); }))); });
@@ -3636,6 +3651,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     try { if (S.vib !== false && navigator.vibrate) navigator.vibrate(35); } catch (e2) { /* kein Vibrieren */ }
     evRefresh(); draw();
     toast(en.t + ' Uhr: ' + en.x, un);
+    /* v24: Eingetroffen → Reiter „Vor Ort“ (die Ereignis-Leiste mit den Folgefragen steht dort auch) */
+    if (id === 'an') autoTab('vo', true);
   }
   function evUndo(d, id) {
     var E = evList(d, id), en = E[E.length - 1]; if (!en) return;
@@ -4485,7 +4502,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     if (!String(d.f.alarm || '').trim()) { d.f.alarm = nowT(); d.f.alarmAuto = true; d.f.datum = todayS(); }
     else if (d.f.datum !== todayS()) toast('Hinweis: Einsatzdatum ist ' + (d.f.datum || '–') + ' – bei Bedarf unter Alarm ändern.', null, 6000);
     d.diary = d.diary || []; d.diary.push({ t: nowT(), x: 'Einsatz angelegt' });
-    S.idle = false; S.idleTool = false; S.view = null; S.lagOpen = false; S.showAll = false; S.open = { 'sec-daten': true }; S.tab = 'jetzt';
+    S.idle = false; S.idleTool = false; S.view = null; S.lagOpen = false; S.showAll = false; S.open = { 'sec-daten': true }; S.tab = 'an';
     save(); render(); openOnly('sec-daten');
   }
   function startScreen(cfg, d) {
@@ -4855,6 +4872,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       if (!x && !ms.length) return;
       var en = { t: nowT(), x: x }; if (ms.length) en.m = ms;
       d.lage.push(en); d.draft = ''; d.draftm = []; ta.value = ''; save(); renderList(); mediaRefresh();
+      /* v24: erste Lagemeldung gespeichert → Reiter „Arbeit“ */
+      if (d.lage.length === 1) setTimeout(function () { autoTab('ar'); }, 600);
     } }, 'Als Lagemeldung speichern');
     lageTplHook = function (i) { if (!tpl[i]) return; if (ta.value.trim()) { toast('Entwurf der Lagemeldung ist noch offen.'); ta.focus(); return; } tpl[i].click(); };
     var rd = h('button', { type: 'button', class: 'btn ghost', onclick: function () { readMode(ta.value, function () { go.click(); toast('Lagemeldung um ' + nowT() + ' Uhr gespeichert'); }); } }, 'Vorlesen (große Schrift)');
@@ -5036,12 +5055,14 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 
   /* ---------- Einsatzlagen: steuern Reiter, Vorbelegung und Taktik-Hinweise ---------- */
   var MAIN_ALL = ['sec-daten', 'sec-besatzung', 'sec-gefahr', 'sec-matrix', 'sec-toolbox', 'sec-lage', 'sec-nachf', 'sec-ablauf', 'sec-tagebuch', 'sec-medien', 'sec-funk', 'sec-verbrauch', 'sec-abschluss'];
+  /* v24: Reihenfolge je Reiter (Nummern zählen je Reiter neu). Taktik steckt jetzt in der Abarbeitung, die Gefahrenmatrix in der Erkundung. */
   var PHASES = [
-    ['Alarm und Anfahrt', ['sec-daten', 'sec-besatzung']],
-    ['Eintreffen und Erkundung', ['sec-gefahr', 'sec-taktik', 'sec-matrix', 'sec-standort', 'sec-wetter', 'sec-rettung', 'sec-gefahrgut', 'sec-toolbox']],
-    ['Lagemeldung', ['sec-lage', 'sec-nachf']],
-    ['Abarbeiten und dokumentieren', ['sec-atem', 'sec-ablauf', 'sec-tagebuch', 'sec-medien', 'sec-funk', 'sec-verbrauch']],
-    ['Einsatzende', ['sec-abschluss']]
+    ['Anfahrt', ['sec-daten', 'sec-besatzung']],
+    ['Vor Ort', ['sec-gefahr', 'sec-standort', 'sec-wetter', 'sec-rettung', 'sec-gefahrgut', 'sec-lage']],
+    ['Arbeit', ['sec-ablauf', 'sec-nachf', 'sec-atem', 'sec-medien', 'sec-funk']],
+    ['Ende', ['sec-verbrauch', 'sec-abschluss']],
+    ['Tagebuch', ['sec-tagebuch']],
+    ['Toolbox', ['sec-toolbox']]
   ];
   var NAVT = { 'sec-daten': 'Alarm', 'sec-besatzung': 'Besatzung', 'sec-gefahr': 'Erkundung', 'sec-taktik': 'Taktik', 'sec-matrix': 'Gefahrenmatrix', 'sec-rettung': 'Rettungskarte', 'sec-gefahrgut': 'Gefahrgut', 'sec-standort': 'Karte', 'sec-wetter': 'Wetter', 'sec-toolbox': 'Toolbox', 'sec-lage': 'Lagemeldung', 'sec-nachf': 'Nachforderung', 'sec-atem': 'Atemschutz', 'sec-ablauf': 'Abarbeitung', 'sec-tagebuch': 'Einsatztagebuch', 'sec-medien': 'Fotos', 'sec-funk': 'Funk', 'sec-verbrauch': 'Verbrauchsmaterial', 'sec-abschluss': 'Abschluss' };
   /* Gefahrenmatrix (AAAA-C-EEEE) gehört zu jeder Lage */
@@ -5544,7 +5565,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     save(); render();
     /* Erste Lage: im Bereich „Alarm“ bleiben, damit der Einsatzort gleich eingetragen werden kann. Lagewechsel: zur Taktik. */
     if (!oldL || L.gen) openOnly('sec-daten');
-    else openOnly('sec-taktik');
+    else openOnly('sec-ablauf');
   }
   /* Häufigste Lagen aus dem Archiv, aufgefüllt mit typischen Lagen */
   var LAGE_STD = ['geb', 'pkw', 'vu', 'vuo', 'oel', 'baum', 'bma', 'tuer'];
@@ -5598,36 +5619,34 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     return box;
   }
   var lageTplHook = null;
-  function secTaktik(cfg, d) {
-    var L = curLage(d);
-    var c = card('sec-taktik', 'Taktik: ' + (L ? L.name : ''), 'Entwurf aus allgemeinem Feuerwehrwissen, nicht aus euren Unterlagen. Vor dem Einsatz vom Kreisausbilder prüfen lassen und an FwDV 3, FwDV 7 und die Kreisvorgaben anpassen. Das Vorgehen wird in der Abarbeitung abgehakt.', true);
-    if (!L) return c;
+  /* v24: Die frühere Karte „Taktik“ ist in die Abarbeitung eingezogen. taktikBits liefert die Teile:
+     chg (Lage geändert), bef (typische Befehle), road (Autobahn/Bahn), hints (Wasser, Atemschutz, Nachforderung), folge (Lage entwickelt sich). */
+  function taktikBits(cfg, d) {
+    var L = curLage(d), out = {};
+    if (!L) return out;
     if (d.lchg) {
       var ch = d.lchg;
-      c.append(h('div', { class: 'lchg', role: 'status' },
+      out.chg = h('div', { class: 'lchg', role: 'status' },
         h('b', { text: 'Lage geändert um ' + ch.t + ': ' + ch.from + ' → ' + ch.to }),
         ch.neu && ch.neu.length ? h('div', { text: 'Neu eingeblendet: ' + ch.neu.join(', ') }) : null,
-        h('div', { text: 'Jetzt: Folgemeldung an die Leitstelle, Nachforderung prüfen, Befehle anpassen' + (L.promote.indexOf('sec-atem') >= 0 ? ', Atemschutz einteilen.' : '.') }),
+        h('div', { text: 'Jetzt: Folgemeldung an die Leitstelle, Nachforderung prüfen, Befehle anpassen.' }),
         h('div', { class: 'tools' },
           h('button', { type: 'button', class: 'btn', onclick: function () { openOnly('sec-lage'); if (lageTplHook) lageTplHook(1); } }, 'Folgemeldung absetzen'),
           h('button', { type: 'button', class: 'btn ghost', onclick: function () { openOnly('sec-nachf'); } }, 'Nachforderung prüfen'),
-          h('button', { type: 'button', class: 'btn ghost', onclick: function () { d.lchg = null; save(); render(); openOnly('sec-taktik'); } }, 'Erledigt'))));
+          h('button', { type: 'button', class: 'btn ghost', onclick: function () { d.lchg = null; save(); render(); openOnly('sec-ablauf'); } }, 'Erledigt')));
     }
-    c.append(h('h3', { text: 'Gefahren' }), h('ul', { class: 'tk-list' }, L.gef.map(function (t) { return h('li', { text: t }); })));
-    /* Vorgehen hier nur zum Lesen; abgehakt wird an einer Stelle: in der Abarbeitung */
-    var tkn = h('span'), tkCnt = function () { var k = L.vor.filter(function (x, i) { return d.chk['tk:' + L.id + ':' + i]; }).length; tkn.textContent = 'In der Abarbeitung abhaken' + (k ? ' (' + k + ' von ' + L.vor.length + ' erledigt)' : ''); };
-    tkCnt(); tick.push(tkCnt);
-    c.append(h('h3', { text: 'Vorgehen' }), h('ol', { class: 'tk-list' }, L.vor.map(function (t) { return h('li', { text: t }); })),
-      h('div', { class: 'tools', style: 'margin-top:8px' }, h('button', { type: 'button', class: 'btn ghost', onclick: function () { openOnly('sec-ablauf'); } }, tkn)));
-    c.append(h('h3', { text: 'Wasserversorgung' }), h('p', { class: 'tk-p', text: L.wasser }));
-    c.append(h('h3', { text: 'Atemschutz' }), h('p', { class: 'tk-p', text: L.atem }));
+    var c = h('div', { class: 'tkhints' });
+    c.append(h('h4', { text: 'Wasserversorgung' }), h('p', { class: 'tk-p', text: L.wasser }));
+    c.append(h('h4', { text: 'Atemschutz' }), h('p', { class: 'tk-p', text: L.atem }));
     var NF = function () { return d.c['Nachforderung'] || (d.c['Nachforderung'] = []); };
-    c.append(h('h3', { text: 'Typische Nachforderung' }), h('p', { class: 'sub', text: 'Antippen trägt die Nachforderung ein und legt die Einheit im Reiter Nachforderung an.' }),
+    c.append(h('h4', { text: 'Typische Nachforderung' }), h('p', { class: 'sub', text: 'Antippen trägt die Nachforderung ein und legt die Einheit unter Nachforderung an.' }),
       h('div', { class: 'chips' }, L.nachf.map(function (v) {
         var b = h('button', { type: 'button', class: 'chip', 'aria-pressed': NF().indexOf(v) >= 0 }, v);
         b.onclick = function () { var nf = NF(), i = nf.indexOf(v); if (i < 0) { nf.push(v); var k = nf.indexOf('keine'); if (k >= 0) nf.splice(k, 1); } else nf.splice(i, 1); b.setAttribute('aria-pressed', nf.indexOf(v) >= 0); nachfSync(d); save(); var pc = document.querySelectorAll('#sec-nachf .chips .chip'); Array.prototype.forEach.call(pc, function (x) { x.setAttribute('aria-pressed', nf.indexOf(x.textContent) >= 0); }); };
         return b;
       })));
+    out.hints = c;
+    var rd = h('div'); out.road = rd;
     if (L.strasse) {
       var babBox = h('div');
       var babBtn = h('button', { type: 'button', class: 'chip tk-f', 'aria-pressed': !!d.bab }, 'Einsatzstelle liegt auf der Autobahn');
@@ -5646,7 +5665,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         save(); drawBab(); listHooks.forEach(function (f) { f(); });
       };
       drawBab();
-      c.append(h('h3', { text: 'Autobahn' }), h('p', { class: 'sub', text: 'Antippen, wenn die Einsatzstelle auf der Autobahn liegt: Dann erscheinen die Punkte zur Absicherung, und die Autobahnmeisterei wird als Nachforderung angelegt.' }), h('div', { class: 'chips' }, babBtn), babBox);
+      rd.append(h('h3', { text: 'Autobahn' }), h('p', { class: 'sub', text: 'Antippen, wenn die Einsatzstelle auf der Autobahn liegt: Dann erscheinen die Punkte zur Absicherung, und die Autobahnmeisterei wird als Nachforderung angelegt.' }), h('div', { class: 'chips' }, babBtn), babBox);
     }
     if (L.bahn || L.bahnnah) {
       var bhBox = h('div');
@@ -5655,21 +5674,22 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         BAHN.forEach(function (t, i) { bhBox.append(checkRow(d, 'tk:bahn:' + i, t)); });
         bhBox.append(h('div', { class: 'fields', style: 'margin-top:8px' }, labeled('Strecke / Streckenkilometer / Gleis', textField('Strecke Bahn Taktik', d.f, 'strecke', { sync: true, upd: true, ph: 'z. B. Strecke, km, Gleis' }))), h('h4', { text: 'Freigabe festhalten' }), bahnConfirm(d));
       }
-      bhBtn.onclick = function () { if (d.bahn) bahnOff(d); else bahnOn(d); save(); render(); openOnly('sec-taktik'); window.requestAnimationFrame(function () { goTo('tk-bahn'); }); };
-      c.append(h('h3', { id: 'tk-bahn', text: 'Bahnstrecke' }), h('p', { class: 'sub', text: 'Antippen, wenn die Einsatzstelle an der Bahnstrecke oder im Gleisbereich liegt: Dann erscheinen die Punkte zur Sicherheit, die Oberleitung und der Zugverkehr werden als Gefahr markiert, und der Notfallmanager Bahn wird als Nachforderung angelegt.' }), h('div', { class: 'chips' }, bhBtn), bhBox);
+      bhBtn.onclick = function () { if (d.bahn) bahnOff(d); else bahnOn(d); save(); render(); openOnly('sec-ablauf'); window.requestAnimationFrame(function () { goTo('tk-bahn'); }); };
+      rd.append(h('h3', { id: 'tk-bahn', text: 'Bahnstrecke' }), h('p', { class: 'sub', text: 'Antippen, wenn die Einsatzstelle an der Bahnstrecke oder im Gleisbereich liegt: Dann erscheinen die Punkte zur Sicherheit, die Oberleitung und der Zugverkehr werden als Gefahr markiert, und der Notfallmanager Bahn wird als Nachforderung angelegt.' }), h('div', { class: 'chips' }, bhBtn), bhBox);
     }
-    c.append(h('h3', { text: 'Typische Befehle' }), h('p', { class: 'sub', text: 'Antippen übernimmt den Befehl in den Befehls-Baukasten. Dort anpassen, vorlesen, ins Tagebuch.' }),
+    out.bef = h('div', null, h('h3', { text: 'Typische Befehle' }), h('p', { class: 'sub', text: 'Antippen übernimmt den Befehl in den Befehls-Baukasten. Dort anpassen, vorlesen, ins Tagebuch.' }),
       h('div', { class: 'tk-bef' }, L.bef.map(function (b) {
         return h('button', { type: 'button', class: 'tk-b', onclick: function () { d.bf = { e: b.e, a: b.a, m: b.m.slice(), z: b.z, w: b.w }; save(); render(); openSub('sec-befehl'); } }, befehlText(b));
       })));
     var fl = (L.folge || []).map(lageById).filter(Boolean);
-    c.append(h('h3', { text: 'Lage entwickelt sich' }), h('p', { class: 'sub', text: 'Ändert sich die Lage, hier antippen. Reiter, Taktik und Einsatzart passen sich an, alle Eingaben bleiben erhalten, der Wechsel steht mit Uhrzeit im Tagebuch.' }),
+    var fo = out.folge = h('div');
+    fo.append(h('h3', { text: 'Lage entwickelt sich' }), h('p', { class: 'sub', text: 'Ändert sich die Lage, hier antippen. Reiter, Taktik und Einsatzart passen sich an, alle Eingaben bleiben erhalten, der Wechsel steht mit Uhrzeit im Tagebuch.' }),
       h('div', { class: 'chips' },
         fl.map(function (l) { return h('button', { type: 'button', class: 'chip tk-f', onclick: function () { setLage(l.id); } }, '→ ' + l.name); }),
         L.fehl ? h('button', { type: 'button', class: 'chip tk-f', onclick: function () { var r = d.c['Ergebnis'] || (d.c['Ergebnis'] = []); if (r.indexOf('Fehlalarm') < 0) r.push('Fehlalarm'); d.diary.push({ t: nowT(), x: 'Ergebnis: Fehlalarm / Täuschungsalarm' }); save(); render(); openOnly('sec-abschluss'); } }, '→ Fehlalarm, Einsatz beenden') : null,
-        L.gross ? h('button', { type: 'button', class: 'chip tk-f', 'aria-pressed': !!d.zf, onclick: function () { d.zf = !d.zf; d.diary.push({ t: nowT(), x: d.zf ? 'Lage größer: Führung im Zug, Abschnitte bilden' : 'Zugführer-Block wieder aus' }); save(); render(); openOnly(d.zf ? 'sec-funk' : 'sec-taktik'); } }, 'Lage größer: Zugführer-Block und Abschnitte') : null,
+        L.gross ? h('button', { type: 'button', class: 'chip tk-f', 'aria-pressed': !!d.zf, onclick: function () { d.zf = !d.zf; d.diary.push({ t: nowT(), x: d.zf ? 'Lage größer: Führung im Zug, Abschnitte bilden' : 'Zugführer-Block wieder aus' }); save(); render(); openOnly(d.zf ? 'sec-funk' : 'sec-ablauf'); } }, 'Lage größer: Zugführer-Block und Abschnitte') : null,
         h('button', { type: 'button', class: 'chip tk-f', onclick: function () { S.lagOpen = true; save(); render(); openOnly('sec-daten'); } }, 'Andere Lage wählen')));
-    return c;
+    return out;
   }
   function taktikItems(d) {
     var seen = {}, out = [];
@@ -5681,14 +5701,33 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 
   /* ---------- Aufbau ---------- */
   /* ---------- EPF 2: Leiste unten (Jetzt · Lage · Atem · Tagebuch · Ende) ---------- */
-  var TABS = [['jetzt', 'Jetzt', 'now'], ['lage', 'Lage', 'sec-lage'], ['tb', 'Tagebuch', 'sec-tagebuch'], ['ende', 'Ende', 'sec-abschluss']];
-  var TAB_OF = { 'sec-daten': 'jetzt', 'sec-besatzung': 'jetzt', 'sec-ablauf': 'jetzt', 'sec-tagebuch': 'tb', 'sec-medien': 'tb', 'sec-verbrauch': 'ende', 'sec-abschluss': 'ende' };
-  function tabOf(id) { return TAB_OF[id] || 'lage'; }
-  function tabsOn() { return TABS.filter(function (t) { return t[0] !== 'atem' || CFG[S.mode].atem; }); }
-  function curTab() { var t = S.tab; return tabsOn().some(function (x) { return x[0] === t; }) ? t : 'jetzt'; }
+  /* v24: Reiter = Phasen des Einsatzes (Anfahrt → Vor Ort → Arbeit → Ende). Toolbox und Tagebuch sind eigene Bereiche ohne Reiter unten
+     (Toolbox über die Kopfzeile, Tagebuch über das Cockpit). */
+  var TABS = [['an', 'Anfahrt', 'sec-daten'], ['vo', 'Vor Ort', 'sec-gefahr'], ['ar', 'Arbeit', 'sec-ablauf'], ['ende', 'Ende', 'sec-abschluss']];
+  var TAB_X = ['tools', 'tb'];
+  var TAB_OF = { 'sec-daten': 'an', 'sec-besatzung': 'an', 'sec-gefahr': 'vo', 'sec-matrix': 'vo', 'sec-lage': 'vo', 'sec-standort': 'vo', 'sec-wetter': 'vo', 'sec-rettung': 'vo', 'sec-gefahrgut': 'vo', 'sec-ablauf': 'ar', 'sec-nachf': 'ar', 'sec-medien': 'ar', 'sec-funk': 'ar', 'sec-atem': 'ar', 'sec-tagebuch': 'tb', 'sec-toolbox': 'tools', 'sec-verbrauch': 'ende', 'sec-abschluss': 'ende' };
+  var TAB_NAME = { an: 'Anfahrt', vo: 'Vor Ort', ar: 'Arbeit', ende: 'Ende', tools: 'Toolbox', tb: 'Tagebuch' };
+  function tabOf(id) { return TAB_OF[id] || 'vo'; }
+  function tabsOn() { return TABS; }
+  /* Phase aus dem Stand des Einsatzes: noch nicht eingetroffen → Anfahrt, ohne Lagemeldung → Vor Ort, ohne Ende → Arbeit */
+  function phaseTab(d) {
+    if (!d) return 'an';
+    if (String((d.f || {}).ende || '').trim()) return 'ende';
+    if (!arrived(d)) return 'an';
+    if (!(d.lage || []).length) return 'vo';
+    return 'ar';
+  }
+  function curTab() { var t = S.tab; return TABS.some(function (x) { return x[0] === t; }) || TAB_X.indexOf(t) >= 0 ? t : phaseTab(S.e); }
+  /* Automatisch weiter in die nächste Phase (nur vorwärts, nur wenn man gerade in der vorherigen ist) */
+  function autoTab(to, quiet) {
+    var order = TABS.map(function (x) { return x[0]; }), cur = curTab();
+    if (order.indexOf(cur) < 0 || order.indexOf(to) <= order.indexOf(cur)) return;
+    setTab(to); if (!quiet) toast('Weiter: ' + TAB_NAME[to]);
+  }
   function applyTab() {
     var t = curTab(), app = document.getElementById('app');
-    Array.prototype.forEach.call(app.children, function (c) { var tb = c.getAttribute('data-tab'); if (tb) c.hidden = tb !== t; });
+    Array.prototype.forEach.call(app.children, function (c) { var tb = c.getAttribute('data-tab'); if (tb) c.hidden = !(tb === '*' || (' ' + tb + ' ').indexOf(' ' + t + ' ') >= 0); });
+    var ht = document.getElementById('htool'); if (ht) ht.setAttribute('aria-pressed', t === 'tools' ? 'true' : 'false');
     /* Tablet quer: Cockpit links über die ganze Höhe, Rest rechts */
     document.body.setAttribute('data-tab', t);
     var cp = document.getElementById('cockpit');
@@ -5699,7 +5738,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     S.tab = t; applyTab();
     /* Bereich mit nur einer Karte (Atem, Tagebuch, Ende): gleich aufklappen */
     var cards = Array.prototype.filter.call(document.querySelectorAll('#app > .card'), function (c) { return c.getAttribute('data-tab') === t; });
-    var main = document.getElementById({ atem: 'sec-atem', tb: 'sec-tagebuch', ende: 'sec-abschluss' }[t]);
+    var main = document.getElementById({ tools: 'sec-toolbox', tb: 'sec-tagebuch', ende: 'sec-abschluss' }[t]);
     if (main && !cards.some(function (c) { return c.classList.contains('open'); })) setOpen(main, true);
     save(); upd();
     try { window.scrollTo(0, 0); } catch (e) { /* kein Scrollen */ }
@@ -5707,7 +5746,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   function bnavPaint() {
     var d = S.e, nav = document.getElementById('bnav'); if (!nav || !d) return;
     var al = CFG[S.mode].atem ? atAlerts(d) : [], run = TRUPPS.filter(function (tp) { var o = d.at && d.at[tp[0]]; return o && atStatus(o).run; }).length;
-    var B = { atem: [al.length ? '!' : run ? String(run) : '', al.length > 0], tb: [d.diary.length ? String(d.diary.length) : '', false], lage: [(d.lage || []).length ? String(d.lage.length) : '', false] };
+    var ac = ablCount(d);
+    var B = { ar: [al.length ? '!' : ac.t && ac.n ? ac.n + '/' + ac.t : '', al.length > 0], vo: [(d.lage || []).length ? '✓' : '', false] };
     Array.prototype.forEach.call(nav.querySelectorAll('button'), function (b) {
       var x = B[b.getAttribute('data-tab')], bb = b.querySelector('.bb'); if (!bb) return;
       bb.textContent = x ? x[0] : ''; bb.classList.toggle('al', !!(x && x[1]));
@@ -5757,13 +5797,18 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   function nextStep(d) {
     var al = CFG[S.mode].atem ? atAlerts(d) : [];
     if (al.length) return { warn: true, t: 'Atemschutz prüfen', s: al[0], go: function () { openSub('sec-atem'); } };
+    /* v24: Reihenfolge wie im Einsatz – Besatzung sitzt, Ausrücken, während der Anfahrt Lage und Ort, Eintreffen, Erkundung, erste Lagemeldung */
+    var an = arrived(d);
+    if (!crewCount(d).total) return { t: 'Besatzung eintragen', s: 'Wer sitzt auf dem Fahrzeug? AGT markieren', go: function () { openOnly('sec-besatzung'); } };
+    if (!an && !evList(d, 'aus').length && !String(d.f.aus || '').trim()) return { t: 'Ausgerückt', s: 'Beim Losfahren antippen – Uhrzeit kommt ins Tagebuch', go: function () { evGo('aus'); } };
     if (!d.lg) return { t: 'Einsatzlage wählen', s: 'Alarmtext einfügen oder Lage antippen', go: function () { openOnly('sec-daten'); } };
     if (!String(d.f.str || '').trim() && !String(d.f.ort || '').trim()) return { t: 'Einsatzort eintragen', s: 'Ort und Straße – oder „Hier“ an der Einsatzstelle', go: function () { openOnly('sec-daten'); } };
-    var an = arrived(d);
-    if (!an && !evList(d, 'aus').length && !String(d.f.aus || '').trim()) return { t: 'Ausgerückt', s: 'Beim Losfahren antippen – Uhrzeit kommt ins Tagebuch', go: function () { evGo('aus'); } };
-    if (!crewCount(d).total) return { t: 'Besatzung eintragen', s: 'Wer sitzt auf dem Fahrzeug?', go: function () { openOnly('sec-besatzung'); } };
     if (!an) return { t: 'Eingetroffen', s: 'An der Einsatzstelle antippen', go: function () { evGo('an'); } };
-    if (!(d.lage || []).length) return { t: 'Erste Lagemeldung', s: 'Vorlage öffnen und an die Leitstelle geben', go: function () { evGo('lm'); } };
+    if (!(d.lage || []).length) {
+      var erk = ((d.c || {})['Erkundung'] || []).length;
+      if (!erk) return { t: 'Erkundung', s: 'Was ist los? Erkundung, Personen, Ausbreitung, Gefahren antippen', go: function () { openOnly('sec-gefahr'); } };
+      return { t: 'Erste Lagemeldung', s: 'Vorlage öffnen und an die Leitstelle geben', go: function () { evGo('lm'); } };
+    }
     if (!String(d.f.ende || '').trim()) {
       var ac = ablCount(d);
       if (ac.t && ac.n < ac.t) return { t: 'Abarbeitung', s: ac.n + ' von ' + ac.t + ' Punkten erledigt – weiter abhaken', go: function () { openOnly('sec-ablauf'); } };
@@ -5819,21 +5864,19 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       var m = a == null ? null : tDiff(a, e != null ? e : nm);
       var dur = m == null ? '–' : m < 60 ? m + ' min' : Math.floor(m / 60) + ':' + pad(m % 60) + ' h';
       var tc = totalCrew(d), L = lageById(d.lg), ort = [String(d.f.str || '').trim(), String(d.f.ort || '').trim()].filter(Boolean).join(', ');
+      /* v24: Lage nur noch als Anzeige (gewählt wird im Bereich Alarm); Stärke steht oben in der Kopfzeile */
       box.append(h('div', { class: 'cpst' },
         h('button', { type: 'button', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: 'Dauer' }), h('b', { text: dur })),
-        h('button', { type: 'button', onclick: function () { openOnly('sec-besatzung'); } }, h('small', { text: 'Stärke' }), h('b', { text: tc.any ? stk(tc.f, tc.m, 0) : '–' })),
+        h('button', { type: 'button', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: 'Lage' }), h('b', { text: L ? L.name : '–' })),
         h('button', { type: 'button', class: 'cpo', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: 'Einsatzort' }), h('b', { text: ort || '–' }))));
-      box.append(h('div', { class: 'cplage' },
-        icon(S.mode === 'thl' ? 'thl' : 'brand', 30),
-        h('div', { class: 'lt' }, h('small', { text: 'Einsatzlage' }), h('b', { text: L ? L.name : 'Noch keine Lage' })),
-        h('button', { type: 'button', class: 'btn ghost', onclick: function () { openOnly('sec-daten'); } }, L ? 'Ändern' : 'Wählen')));
       var n = nextStep(d);
       box.append(h('button', { type: 'button', class: 'cpnext' + (n.warn ? ' warn' : ''), onclick: n.go }, h('small', { text: 'Nächster Schritt' }), h('b', { text: n.t }), h('span', { text: n.s })));
       if (DR && S.dr) box.append(h('button', { type: 'button', class: 'cpnext', onclick: function () { DR.open(); } }, h('small', { text: 'Drohneneinsatz' }), h('b', { text: DR.running() ? 'Flug läuft – öffnen' : 'Drohneneinsatz läuft – öffnen' }), h('span', { text: 'Freigabe-Check, Luftraum, Flüge, Flugbuch' })));
       /* Schnell ins Tagebuch: sprechen oder tippen */
       box.append(h('div', { class: 'cpdia' },
         h('button', { type: 'button', class: 'btn mic2', 'aria-label': 'Ins Tagebuch sprechen', onclick: speakDiary }, icon('mic', 22), h('span', { text: 'Sprechen' })),
-        h('button', { type: 'button', class: 'btn ghost', onclick: function () { setTab('tb'); setTimeout(function () { var f = document.querySelector('#sec-tagebuch .addrow input'); if (f) f.focus(); }, 50); } }, icon('pen', 22), h('span', { text: 'Tippen' }))));
+        h('button', { type: 'button', class: 'btn ghost', onclick: function () { setTab('tb'); setTimeout(function () { var f = document.querySelector('#sec-tagebuch .addrow input'); if (f) f.focus(); }, 50); } }, icon('pen', 22), h('span', { text: 'Tippen' })),
+        h('button', { type: 'button', class: 'btn ghost' + (curTab() === 'tb' ? ' on' : ''), 'aria-label': 'Tagebuch öffnen, ' + d.diary.length + ' Einträge', onclick: function () { setTab(curTab() === 'tb' ? phaseTab(d) : 'tb'); } }, icon('sec-tagebuch', 22), h('span', { text: 'Tagebuch' + (d.diary.length ? ' ' + d.diary.length : '') }))));
       box.lastChild.firstChild.title = 'Ins Tagebuch sprechen';
       var run = CFG[S.mode].atem ? TRUPPS.filter(function (tp) { var o = d.at && d.at[tp[0]]; return o && atStatus(o).run; }) : [];
       if (run.length) {
@@ -5853,11 +5896,13 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   }
   function render() {
     var cfg = CFG[S.mode], d = D(), app = document.getElementById('app');
+    var ht0 = document.getElementById('htool'); if (ht0) ht0.hidden = true;
+    document.body.removeAttribute('data-tab');
     wxApply(); try { autoFill(d); } catch (e) { /* Automatik später */ }
     tick = []; REFS = []; smpHooks = []; MEDIA_VIEWS = []; listHooks = []; ABL_HOOKS = []; EV_TICK = null; app.textContent = '';
     var lay = layout(d), n0 = 0, SECS = [], flowTxt = [];
     /* EPF 2: Jeder Bereich der Leiste unten hat immer seinen Inhalt */
-    ['sec-daten', 'sec-besatzung', 'sec-ablauf', 'sec-lage', 'sec-tagebuch', 'sec-abschluss'].forEach(function (x) { if (lay.main.indexOf(x) < 0) lay.main.push(x); });
+    ['sec-daten', 'sec-besatzung', 'sec-gefahr', 'sec-ablauf', 'sec-lage', 'sec-tagebuch', 'sec-toolbox', 'sec-abschluss'].forEach(function (x) { if (lay.main.indexOf(x) < 0) lay.main.push(x); });
     var FL = PHASES.map(function (g) { return [g[0], g[1].filter(function (x) { return lay.main.indexOf(x) >= 0; }).map(function (x) { return [x, NAVT[x]]; })]; }).filter(function (g) { return g[1].length; });
     NUM = {}; PHASE = {}; verlaufRedraw = null; unitChipRedraw = []; lageTplHook = null;
     /* Namen der Besatzung in die Vorschlagsliste – aber nicht, wenn sie unter „Namen bearbeiten“ bewusst gelöscht wurden */
@@ -5891,21 +5936,22 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       return;
     }
     FL.forEach(function (g) {
-      var first = n0 + 1;
-      g[1].forEach(function (x) { n0++; NUM[x[0]] = n0; PHASE[x[0]] = g[0]; SECS.push([x[0], x[1], n0]); });
-      flowTxt.push(first + (n0 > first ? '–' + n0 : '') + ' ' + g[0]);
+      /* v24: Nummern je Reiter; ein einzelner Bereich (Tagebuch, Toolbox) bekommt keine Nummer */
+      n0 = 0;
+      g[1].forEach(function (x) { n0++; if (g[1].length > 1) NUM[x[0]] = n0; SECS.push([x[0], x[1], n0]); });
+      flowTxt.push(g[0]);
     });
     /* EPF 2: Cockpit „Jetzt“ statt der Ablaufzeile; die Ereignis-Leiste gehört dazu */
     app.append(cockpit(d));
     app.append(evBar(d));
-    var BUILD = { 'sec-taktik': secTaktik, 'sec-atem': function (c2, d2) { return secAtem(d2); }, 'sec-rettung': secRettung, 'sec-gefahrgut': secGefahrgut, 'sec-standort': secStandort, 'sec-wetter': secWetter, 'sec-daten': secDaten, 'sec-besatzung': secBesatzung, 'sec-toolbox': secToolbox, 'sec-nachf': secNachf, 'sec-gefahr': secGefahr, 'sec-matrix': secMatrix, 'sec-lage': secLage, 'sec-ablauf': secAblauf, 'sec-beachten': secBeachten, 'sec-tagebuch': secTagebuch, 'sec-medien': secMedien, 'sec-funk': secFunk, 'sec-verbrauch': secVerbrauch, 'sec-abschluss': secAbschluss };
+    var BUILD = { 'sec-atem': function (c2, d2) { return secAtem(d2); }, 'sec-rettung': secRettung, 'sec-gefahrgut': secGefahrgut, 'sec-standort': secStandort, 'sec-wetter': secWetter, 'sec-daten': secDaten, 'sec-besatzung': secBesatzung, 'sec-toolbox': secToolbox, 'sec-nachf': secNachf, 'sec-gefahr': secGefahr, 'sec-matrix': secMatrix, 'sec-lage': secLage, 'sec-ablauf': secAblauf, 'sec-beachten': secBeachten, 'sec-tagebuch': secTagebuch, 'sec-medien': secMedien, 'sec-funk': secFunk, 'sec-verbrauch': secVerbrauch, 'sec-abschluss': secAbschluss };
     /* Noch keine Lage gewählt: Bereich „Alarm“ automatisch aufklappen */
     if (!d.lg) { S.open = S.open || {}; S.open['sec-daten'] = true; }
     SECS.forEach(function (x) { app.append(BUILD[x[0]](cfg, d)); });
     /* Die Einsatzlage steckt jetzt im Bereich „Alarm“ (secDaten); nur falls der fehlt, oben anzeigen */
     if (!document.getElementById('lagebox')) { var lbx = lageBox(d), first = app.querySelector('.accbar'); if (first) first.after(lbx); else app.prepend(lbx); }
-    var JL = { 'sec-taktik': 'Weiter: Taktik und Vorgehen', 'sec-matrix': 'Weiter: Gefahrenmatrix ausfüllen', 'sec-lage': 'Weiter: erste Lagemeldung absetzen', 'sec-ablauf': 'Weiter: Abarbeitung' };
-    [['sec-gefahr', ['sec-taktik', 'sec-matrix', 'sec-lage']], ['sec-taktik', ['sec-matrix', 'sec-lage']], ['sec-matrix', ['sec-lage']], ['sec-lage', ['sec-ablauf']]].forEach(function (j) {
+    var JL = { 'sec-lage': 'Weiter: erste Lagemeldung absetzen', 'sec-ablauf': 'Weiter: Abarbeitung' };
+    [['sec-gefahr', ['sec-lage']], ['sec-lage', ['sec-ablauf']]].forEach(function (j) {
       var from = document.getElementById(j[0]); if (!from || from.parentNode !== app) return;
       var to = j[1].filter(function (x) { var e = document.getElementById(x); return e && e.parentNode === app; })[0]; if (!to) return;
       from.append(h('div', { class: 'tools', style: 'margin-top:14px' }, h('button', { type: 'button', class: 'btn ghost', onclick: function () { openOnly(to); } }, JL[to])));
@@ -5921,10 +5967,12 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     });
     /* EPF 2: jede Karte einem Bereich der Leiste unten zuordnen */
     Array.prototype.forEach.call(app.children, function (c) {
-      if (c.id === 'cockpit' || c.id === 'evbar') c.setAttribute('data-tab', 'jetzt');
+      if (c.id === 'cockpit') c.setAttribute('data-tab', '*');
+      else if (c.id === 'evbar') c.setAttribute('data-tab', 'an vo ar');
       else if (c.classList.contains('card')) c.setAttribute('data-tab', tabOf(c.id));
-      else if (c.id === 'lagebox') c.setAttribute('data-tab', 'jetzt');
+      else if (c.id === 'lagebox') c.setAttribute('data-tab', 'an');
     });
+    var ht = document.getElementById('htool'); if (ht) ht.hidden = false;
     bnavBuild(); applyTab();
     refreshBadges(); headWx();
   }
@@ -6129,9 +6177,11 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v23 · 06.12.2026';
+  var APPVER = 'EPF 2 · v24 · 06.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
+  /* v24: Toolbox als Symbol in der Kopfzeile – eigener Bereich ohne Reiter unten */
+  (function () { var t = document.getElementById('htool'); if (t) { t.append(icon('sec-toolbox', 22), h('span', { text: 'Tools' })); t.addEventListener('click', function () { if (S.view === 'drohne' || S.idle) return; setTab(curTab() === 'tools' ? phaseTab(S.e) : 'tools'); }); } })();
   /* EPF 2: Sonnenauf- und -untergang (NOAA-Näherung), Minuten nach Mitternacht Ortszeit */
   function sunTimes(lat, lon, dt) {
     var rad = Math.PI / 180, n = Math.floor((dt - new Date(dt.getFullYear(), 0, 0)) / 864e5), g = 2 * Math.PI / 365 * (n - 1);
