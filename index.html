@@ -3523,7 +3523,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     if (EV_TF[id]) { var t = String(d.f[id] || '').trim() || (last && last.t) || ''; return { done: !!t, txt: t ? t + ' Uhr' : '' }; }
     if (id === 'lm') { var n = (d.lage || []).length; return { done: n > 0, txt: n ? (n === 1 ? '1 Meldung' : n + ' Meldungen') + ' · ' + d.lage[n - 1].t : 'Vorlage öffnen' }; }
     if (id === 'nf') { var k = (d.c['Nachforderung'] || []).filter(function (v) { return v !== 'keine'; }).length; return { done: k > 0, txt: k ? k + ' angefordert' : 'prüfen' }; }
-    if (id === 'tr') { var run = TRUPPS.filter(function (tp) { var o = (d.at || {})[tp[0]]; return o && o.a && !o.e; }).length; return { done: run > 0, txt: run ? run + ' unter Atemschutz' : 'Trupp wählen' }; }
+    if (id === 'tr') { var run = TRUPPS.filter(function (tp) { var o = (d.at || {})[tp[0]]; return o && o.a && !o.e; }).length, vor = evList(d, 'trv').length; return { done: run > 0 || vor > 0, txt: run ? run + ' unter Atemschutz' : vor ? vor + ' vorgegangen' : 'Trupp wählen' }; }
     if (!E.length) return { done: false, txt: '' };
     return { done: true, txt: once ? last.t + ' Uhr' : E.length + '× · ' + last.t };
   }
@@ -3567,14 +3567,15 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       return [g ? chipGroup(d, g) : null, h('div', { class: 'tools' }, loc, locSt), evBtns([['Zur Erkundung', function () { openOnly('sec-gefahr'); }], ['Erste Lagemeldung', function () { openOnly('sec-lage'); if (lageTplHook) lageTplHook(0); }]])];
     },
     tr: function (d) {
-      return [h('p', { class: 'sub', style: 'margin:0', text: 'Welcher Trupp geht vor? Öffnet die Atemschutzüberwachung mit diesem Trupp.' }), h('div', { class: 'chips' }, TRUPPS.map(function (tp) {
-        var o = (d.at || {})[tp[0]], run = !!(o && o.a && !o.e);
-        return h('button', { type: 'button', class: 'chip', 'aria-pressed': run ? 'true' : 'false', onclick: function () {
-          if (!run) evNote(d, 'Trupp geht vor: ' + tp[1], 'trv');
-          EVQ = null; evRefresh(); if (EV_REDRAW) EV_REDRAW();
-          openSub('sec-atem'); if (atTabHook) atTabHook(tp[0]);
-        } }, tp[1] + (run ? ' (läuft)' : ''));
-      }))];
+      /* v22: nur Tagebuch + Hinweis – die Atemschutzüberwachung führt evtl. Maschinist/Melder auf einem anderen Gerät */
+      return [h('p', { class: 'sub', style: 'margin:0', text: 'Welcher Trupp geht vor? Kommt mit Uhrzeit ins Tagebuch. Hinweis: Atemschutzüberwachung starten – das kann auch jemand anders auf einem anderen Gerät machen.' }), h('div', { class: 'chips' }, TRUPPS.map(function (tp) {
+        var o = (d.at || {})[tp[0]], run = !!(o && o.a && !o.e), was = hasNote(d, 'Trupp geht vor: ' + tp[1]);
+        return h('button', { type: 'button', class: 'chip', 'aria-pressed': run || was ? 'true' : 'false', onclick: function () {
+          if (!run && !was) evNote(d, 'Trupp geht vor: ' + tp[1], 'trv');
+          EVQ = null; save(); evRefresh(); if (EV_REDRAW) EV_REDRAW();
+          toast(tp[1] + ' geht vor. Hinweis: Atemschutzüberwachung starten (Toolbox oder anderes Gerät).');
+        } }, tp[1] + (run ? ' (läuft)' : was ? ' ✓' : ''));
+      })), evBtns([['Atemschutzüberwachung öffnen', function () { EVQ = null; if (EV_REDRAW) EV_REDRAW(); openSub('sec-atem'); }]])];
     },
     wm: function (d, cfg) { var g = grpOf(cfg, 'Wasserversorgung'); return [g ? chipGroup(d, g) : null]; },
     pr: function (d) {
@@ -6112,7 +6113,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v21 · 06.12.2026';
+  var APPVER = 'EPF 2 · v22 · 06.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* EPF 2: Sonnenauf- und -untergang (NOAA-Näherung), Minuten nach Mitternacht Ortszeit */
