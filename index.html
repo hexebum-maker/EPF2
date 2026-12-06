@@ -863,7 +863,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 
 <div class="top"><div class="top-in">
   <div class="top-row">
-    <div class="brand">Einsatzprotokoll Feuerwehr Tautenhain<small>Gruppen- und Zugführer · HLF 10</small></div>
+    <div class="brand">Einsatzprotokoll Feuerwehr Tautenhain<small>Gruppenführer · HLF 10</small></div>
     <button type="button" class="gear" id="hgear" aria-label="Einstellungen" title="Einstellungen"></button>
     <div class="clocks"><button type="button" class="hwx hstr" id="hstr" hidden></button><button type="button" class="hwx" id="hwx" aria-label="Wetter"></button><div class="clockbox"><div class="cdate" id="cdate"></div><div class="clock" id="clock" aria-label="Uhrzeit">--:--</div><div class="hsave" id="hsave"></div></div></div>
   </div>
@@ -5867,7 +5867,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   function rufName() { var r = String(S.ruf || '').trim(); return r || (fz() + ' ' + wehr()); }
   function applyWehr() {
     var b = document.querySelector('.brand'); if (b && b.firstChild) b.firstChild.textContent = 'Einsatzprotokoll Feuerwehr ' + wehr();
-    var sm = b && b.querySelector('small'); if (sm) sm.textContent = 'Gruppen- und Zugführer · ' + fz();
+    var sm = b && b.querySelector('small'); if (sm) sm.textContent = 'Gruppenführer · ' + fz();
     document.title = 'EPF 2 – Einsatzprotokoll Feuerwehr ' + wehr();
   }
   var ZOOMS = [['1', 'Normal'], ['1.12', 'Groß'], ['1.25', 'Sehr groß']];
@@ -5966,7 +5966,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v15 · 06.12.2026';
+  var APPVER = 'EPF 2 · v16 · 06.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* EPF 2: Sonnenauf- und -untergang (NOAA-Näherung), Minuten nach Mitternacht Ortszeit */

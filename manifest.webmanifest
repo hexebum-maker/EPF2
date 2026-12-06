@@ -1,7 +1,7 @@
 {
   "name": "EPF 2 – Einsatzprotokoll Feuerwehr Tautenhain",
   "short_name": "EPF 2",
-  "description": "Einsatzprotokoll für Gruppen- und Zugführer (HLF 10), neue Bedienung. Daten bleiben auf dem Gerät.",
+  "description": "Einsatzprotokoll für Gruppenführer (HLF 10), neue Bedienung. Daten bleiben auf dem Gerät.",
   "id": "./",
   "lang": "de",
   "start_url": "./",
