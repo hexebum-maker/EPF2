@@ -760,7 +760,10 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .atk.add { place-content: center; justify-items: center; border-style: dashed; color: var(--accent); background: transparent; min-height: 64px; }
 .atqmsg.bad { background: #d32f2f; color: #fff; }
 .atk.add b { font-size: 34px; line-height: 1; }
-:root[data-theme="night"] .atk.grn, :root[data-theme="night"] .atk.yel { background: #2a0603; border-color: #c0291f; color: #ff8a7f; }
+/* Nacht: grün = ruhig/dunkel, gelb = heller Rand und hellere Fläche, rot = voll rot und blinkend */
+:root[data-theme="night"] .atk.grn { background: #1a0302; border-color: #5a1510; color: #e0453a; }
+:root[data-theme="night"] .atk.yel { background: #5c0e08; border: 3px solid #ff5a4a; color: #ffd6cf; }
+:root[data-theme="night"] .atk.yel .atks::before { content: '! '; }
 @media (prefers-reduced-motion: reduce) { .atk.red { animation: none; } }
 .atq { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; display: grid; gap: 10px; background: var(--surface); }
 .atqh b { font-family: var(--font-d); font-size: 20px; text-transform: uppercase; letter-spacing: .04em; }
@@ -874,7 +877,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 <main class="wrap"><div class="grid" id="app"></div>
 <p class="foot">Alle Eingaben, Fotos und Videos liegen nur in diesem Browser auf diesem Gerät. Nach dem Einsatz Bericht kopieren und Medien über Sichern ablegen. Befehlsschema und Abläufe gegen die aktuelle FwDV 3 und die Thüringer Vorgaben prüfen.</p></main>
 
-<script src="drohne.js?v=14"></script>
+<script src="drohne.js?v=19"></script>
 <script>
 (function () {
   try { if (!document.documentElement.lang) document.documentElement.lang = 'de'; } catch (e) { /* Sprache */ }
@@ -3596,12 +3599,15 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     }
   };
   var EV_REDRAW = null;
+  var EVF_T = 0;
   function evFire(d, e, draw) {
     var id = e[0];
     if (id === 'lm') { EVQ = null; draw(); openOnly('sec-lage'); if (lageTplHook) lageTplHook((d.lage || []).length ? 1 : 0); return; }
     if (id === 'nf') { EVQ = null; draw(); openOnly('sec-nachf'); return; }
     /* Einmalige Ereignisse, die schon da sind, und „Trupp geht vor“: nur die Folgefragen auf- bzw. zuklappen */
     if (id === 'tr' || (e[2] && evInfo(d, id, 1).done)) { EVQ = EVQ === id ? null : id; draw(); return; }
+    /* Zwei einmalige Zeit-Ereignisse kurz hintereinander (Prellen, Doppeltipp nach dem Weiterspringen) – zweites ignorieren */
+    if (e[2]) { var tn = Date.now(); if (tn - EVF_T < 1500) return; EVF_T = tn; }
     var un = snapUndo();
     var en = { t: nowT(), x: EV_TXT[id] || e[1], ev: id };
     if (EV_TF[id] && !String(d.f[id] || '').trim()) { d.f[id] = en.t; en.k = id; evTimeInputs(id, en.t); }
@@ -4135,6 +4141,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   function archPush(e, mode) {
     if (!hasData(e)) { ((e && e.media) || []).forEach(function (m) { mDel(m.id); }); return; }
     S.arch = S.arch || [];
+    /* Wehr, Fahrzeug und Funkrufname vom Einsatztag festhalten – spätere Änderungen in den Einstellungen verändern alte Berichte nicht */
+    if (!e.meta) e.meta = { wehr: wehr(), fz: fz(), ruf: String(S.ruf || '').trim() };
     S.arch.unshift({ at: new Date().toISOString(), mode: mode, e: e });
     archTrim();
   }
@@ -4259,8 +4267,9 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var st = h('span', { class: 'status', 'aria-live': 'polite' });
     var exp = h('button', { type: 'button', class: 'btn' }, 'Ganzes Archiv als Datei sichern');
     exp.onclick = function () {
-      if (!A.length) { st.textContent = 'Das Archiv ist leer.'; return; }
-      var data = JSON.stringify({ app: 'einsatzprotokoll-tautenhain', v: 2, kind: 'archiv', t: new Date().toISOString(), arch: A }, null, 1);
+      var dr = drPack();
+      if (!A.length && !dr) { st.textContent = 'Das Archiv ist leer.'; return; }
+      var data = JSON.stringify({ app: 'einsatzprotokoll-tautenhain', v: 2, kind: 'archiv', t: new Date().toISOString(), arch: A, dr: dr }, null, 1);
       fileSave('EPF2-Archiv_' + fileSafe(wehr()) + '_' + todayS().replace(/\./g, '-') + '.json', new Blob([data], { type: 'application/json' }), st);
     };
     var inp = h('input', { type: 'file', accept: '.json,application/json', 'aria-label': 'Archiv-Datei laden' });
@@ -4277,16 +4286,61 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         /* Fotos stecken nicht in der Datei: als fehlend markieren */
         add.forEach(function (a) { a.mode = CFG[a.mode] ? a.mode : 'brand'; (a.e.media || []).forEach(function (m) { m.gone = true; }); });
         S.arch = (S.arch || []).concat(add).sort(function (x, y) { return archDate(y) - archDate(x); });
+        var drMsg = j.dr ? drMerge(j.dr) : '';
         var tr = archTrim(); save(); render();
-        var st2 = document.querySelector('.archv .status'); if (st2) st2.textContent = (add.length ? add.length + (add.length === 1 ? ' Einsatz' : ' Einsätze') + ' übernommen' + (neu.length > add.length ? ', ' + (neu.length - add.length) + ' waren schon da.' : '.') : 'Nichts Neues in der Datei.') + (tr.cut ? ' Archiv auf ' + ARCH_MAX + ' Einsätze begrenzt: ' + tr.cut + ' älteste entfernt.' : '') + (tr.fotos ? ' ' + tr.fotos + ' Fotos älterer Einsätze entfernt.' : '');
+        var st2 = document.querySelector('.archv .status'); if (st2) st2.textContent = drMsg + (add.length ? add.length + (add.length === 1 ? ' Einsatz' : ' Einsätze') + ' übernommen' + (neu.length > add.length ? ', ' + (neu.length - add.length) + ' waren schon da.' : '.') : 'Nichts Neues in der Datei.') + (tr.cut ? ' Archiv auf ' + ARCH_MAX + ' Einsätze begrenzt: ' + tr.cut + ' älteste entfernt.' : '') + (tr.fotos ? ' ' + tr.fotos + ' Fotos älterer Einsätze entfernt.' : '');
       };
       r.onerror = function () { st.textContent = 'Datei konnte nicht gelesen werden.'; };
       r.readAsText(f);
     };
     wrap.append(h('h3', { text: 'Sichern und übertragen' }),
-      h('p', { class: 'sub', text: 'Sichert alle archivierten Einsätze als eine Datei (ohne Fotos), z. B. für den Rechner im Gerätehaus oder ein neues Handy. „Archiv-Datei laden“ fügt Einsätze hinzu, doppelte werden übersprungen. Einzelne Einsatzsicherungen lassen sich hier ebenfalls laden.' }),
+      h('p', { class: 'sub', text: 'Sichert alle archivierten Einsätze sowie Drohnen-Flugbuch, Pilotennachweise und Drohnen-Einstellungen als eine Datei (ohne Fotos), z. B. für den Rechner im Gerätehaus oder ein neues Handy. „Archiv-Datei laden“ fügt Einsätze hinzu, doppelte werden übersprungen. Einzelne Einsatzsicherungen lassen sich hier ebenfalls laden.' }),
       h('div', { class: 'tools' }, exp, h('label', { class: 'btn pick ghost' }, 'Archiv-Datei laden', inp), st));
     return wrap;
+  }
+  /* Drohnendaten (Flugbuch, Stammdaten, Drohnen-Archiv, Lösch-Erinnerungen) für die Archiv-Sicherung */
+  function drPack() {
+    var fb = S.drFB || [], ar = S.drArch || [], del = S.drDel || [], set = S.drSet || null;
+    if (!fb.length && !ar.length && !del.length && !set) return null;
+    return { fb: fb, set: set, arch: ar, del: del };
+  }
+  /* Drohnendaten aus einer Sicherung übernehmen: nur Fehlendes ergänzen, nichts Vorhandenes überschreiben */
+  function drMerge(dr) {
+    if (!dr || typeof dr !== 'object') return '';
+    var out = [], n;
+    if (Array.isArray(dr.fb)) {
+      S.drFB = Array.isArray(S.drFB) ? S.drFB : [];
+      var keys = {}; S.drFB.forEach(function (x) { keys[x.key] = 1; }); n = 0;
+      dr.fb.forEach(function (x) {
+        if (!x || typeof x !== 'object' || !x.key || keys[x.key]) return;
+        var e = JSON.parse(JSON.stringify(x));
+        if (S.drFB.some(function (y) { return y.lfd === e.lfd; })) e.lfd = S.drFB.reduce(function (m, y) { return Math.max(m, y.lfd || 0); }, 0) + 1;
+        S.drFB.push(e); keys[e.key] = 1; n++;
+      });
+      S.drFB.sort(function (a, b) { return (a.lfd || 0) - (b.lfd || 0); });
+      if (n) out.push(n + ' Flugbuch-Einträge');
+    }
+    [['drArch', 'arch', 'Drohneneinsätze'], ['drDel', 'del', 'Lösch-Erinnerungen']].forEach(function (k) {
+      if (!Array.isArray(dr[k[1]])) return;
+      S[k[0]] = Array.isArray(S[k[0]]) ? S[k[0]] : [];
+      var ids = {}; S[k[0]].forEach(function (x) { if (x && x.id) ids[x.id] = 1; }); n = 0;
+      dr[k[1]].forEach(function (x) { if (x && x.id && !ids[x.id]) { S[k[0]].push(x); ids[x.id] = 1; n++; } });
+      if (k[0] === 'drArch' && S.drArch.length > 50) S.drArch.length = 50;
+      if (n) out.push(n + ' ' + k[2]);
+    });
+    if (dr.set && typeof dr.set === 'object') {
+      var cur = S.drSet, dev = cur && cur.dev;
+      var empty = !cur || (!(cur.pers || []).length && !(dev && (dev.sn || dev.pruef)));
+      if (empty) { S.drSet = JSON.parse(JSON.stringify(dr.set)); out.push('Drohnen-Einstellungen und Pilotennachweise'); }
+      else {
+        cur.pers = cur.pers || []; n = 0;
+        (dr.set.pers || []).forEach(function (p) {
+          if (p && p.n && !cur.pers.some(function (q) { return String(q.n).toLowerCase() === String(p.n).toLowerCase(); })) { cur.pers.push(p); n++; }
+        });
+        if (n) out.push(n + ' Piloten');
+      }
+    }
+    return out.length ? 'Drohne: ' + out.join(', ') + ' übernommen. ' : '';
   }
   function archItem(a, i, redraw) {
     var d = a.e || {}, f = d.f || {}, L = lageById(d.lg), open = S.archOpen === a.at;
@@ -4440,7 +4494,11 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     thl: ['Hände und Gesicht gereinigt', 'Mit Blut, Körperflüssigkeiten oder Betriebsstoffen verschmutzte Kleidung und Handschuhe getauscht und verpackt']
   };
   function belastend(d) { var p = (d.c || {})['Personen'] || [], r = (d.c || {})['Ergebnis'] || []; return p.indexOf('tot') >= 0 || r.indexOf('Person verstorben') >= 0; }
-  function repSubj(d, zw) { return (zw ? 'Zwischenbericht ' : 'Einsatzbericht ') + 'Feuerwehr ' + wehr() + ' – ' + [d.f.nr, adr(d), d.f.datum].filter(Boolean).join(', '); }
+  /* Angaben eines Einsatzes: archivierte Einsätze behalten ihre eigenen, der laufende nimmt die Einstellungen */
+  function mWehr(d) { return (d && d.meta && d.meta.wehr) || wehr(); }
+  function mFz(d) { return (d && d.meta && d.meta.fz) || fz(); }
+  function mRuf(d) { return d && d.meta ? String(d.meta.ruf || '') : String(S.ruf || '').trim(); }
+  function repSubj(d, zw) { return (zw ? 'Zwischenbericht ' : 'Einsatzbericht ') + 'Feuerwehr ' + mWehr(d) + ' – ' + [d.f.nr, adr(d), d.f.datum].filter(Boolean).join(', '); }
   function docxName(cfg, d, zw) { return (zw ? 'Zwischenbericht_' : 'Einsatzbericht_') + String(d.f.nr || d.f.datum || cfg.label).replace(/[^A-Za-z0-9ÄÖÜäöüß.-]+/g, '-') + '.docx'; }
   /* Versand merken: steht im Verlauf, in der Prüfliste und im Bericht */
   function markSent(d, how, zw) { d.sent = { t: nowT(), how: how, zw: !!zw }; d.diary.push({ t: d.sent.t, x: (zw ? 'Zwischenbericht ' : 'Einsatzbericht ') + how, ev: 'rep' }); save(); listHooks.forEach(function (f) { f(); }); }
@@ -4688,8 +4746,14 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       });
       return out.join('\n') + '\n';
     }
-    var tpl = TPLS.map(function (t) { return h('button', { type: 'button', class: 'chip', onclick: function () {
-      ta.value += (ta.value && !/\n$/.test(ta.value) ? '\n' : '') + fillFrom(t);
+    /* Ist schon ein Entwurf da, wird er nicht still verdoppelt: erst Hinweis, zweites Tippen ersetzt ihn */
+    var tplArm = null;
+    var tpl = TPLS.map(function (t, i) { return h('button', { type: 'button', class: 'chip', onclick: function () {
+      if (ta.value.trim() && tplArm !== i) {
+        tplArm = i; setTimeout(function () { if (tplArm === i) tplArm = null; }, 5000);
+        toast('Es gibt schon einen Entwurf. Noch einmal „' + t[0] + '“ tippen ersetzt ihn.'); ta.focus(); return;
+      }
+      tplArm = null; ta.value = fillFrom(t);
       d.draft = ta.value; save(); ta.focus();
     } }, t[0]); });
     var go = h('button', { type: 'button', class: 'btn', onclick: function () {
@@ -4698,7 +4762,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       var en = { t: nowT(), x: x }; if (ms.length) en.m = ms;
       d.lage.push(en); d.draft = ''; d.draftm = []; ta.value = ''; save(); renderList(); mediaRefresh();
     } }, 'Als Lagemeldung speichern');
-    lageTplHook = function (i) { if (tpl[i]) tpl[i].click(); };
+    lageTplHook = function (i) { if (!tpl[i]) return; if (ta.value.trim()) { toast('Entwurf der Lagemeldung ist noch offen.'); ta.focus(); return; } tpl[i].click(); };
     var rd = h('button', { type: 'button', class: 'btn ghost', onclick: function () { readMode(ta.value, function () { go.click(); toast('Lagemeldung um ' + nowT() + ' Uhr gespeichert'); }); } }, 'Vorlesen (große Schrift)');
     c.append(h('div', { class: 'lbar' }, tpl), ta, h('div', { class: 'tools', style: 'margin-top:10px' }, rd, go), h('h3', { text: 'Foto oder Video zur Lage' }), mediaBar(d, { ids: function () { return d.draftm || (d.draftm = []); }, onAdd: function (en) { (d.draftm || (d.draftm = [])).push(en.id); }, drop: function (id) { d.draftm = (d.draftm || []).filter(function (v) { return v !== id; }); } }), h('h3', { text: 'Gespeicherte Lagemeldungen' }), list);
     renderList();
@@ -4741,10 +4805,10 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   }
   function report(cfg, d, zw) {
     var L = [], f = d.f;
-    var WU = wehr().toUpperCase();
+    var WU = mWehr(d).toUpperCase(), RUF = mRuf(d).trim();
     L.push((zw ? 'ZWISCHENBERICHT FEUERWEHR ' + WU + ' – ' + cfg.label.toUpperCase() + ' (Stand ' + new Date().toLocaleDateString('de-DE') + ' ' + nowT() + ' Uhr)' : 'EINSATZPROTOKOLL FEUERWEHR ' + WU + ' – ' + cfg.label.toUpperCase()));
     var arts = modesOrder().filter(function (m) { return m === S.mode || checkItems(m).some(function (it) { return d.chk[it[0]]; }); }).map(function (m) { return CFG[m].label; });
-    L.push('Fahrzeug: ' + fz() + (String(S.ruf || '').trim() ? ' (' + String(S.ruf).trim() + ')' : '') + '   Einsatzart: ' + arts.join(' und '));
+    L.push('Fahrzeug: ' + mFz(d) + (RUF ? ' (' + RUF + ')' : '') + '   Einsatzart: ' + arts.join(' und '));
     L.push('Einsatz-Nr.: ' + (f.nr || '') + '   Datum: ' + (f.datum || ''));
     if (d.lh && d.lh.length) L.push('Einsatzlage: ' + lageChain(d));
     L.push('Ort: ' + (f.ort || '') + (f.str ? '   Straße: ' + f.str : '') + '   Einsatzleiter: ' + (f.el || ''));
@@ -4764,7 +4828,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     if (bt.length) { L.push(''); L.push('BETEILIGTE FAHRZEUGE UND PERSONEN'); bt.forEach(function (o, i) { L.push((i + 1) + '. ' + [anon ? '' : o.kz, o.typ, anon ? (o.p ? 'Person (Name weggelassen)' : '') : o.p, o.an ? 'übergeben an ' + o.an : ''].filter(Boolean).join(' | ')); }); }
     var gm = gmLines(d);
     if (gm.ak.length || gm.ge.length) {
-      L.push(''); L.push('GEFAHRENMATRIX (Gefährdete: Einsatzkräfte, Menschen, Tiere, Umwelt, Sachwerte)');
+      L.push(''); L.push('GEFAHRENMATRIX (Gefährdete: ' + GCOLS.join(', ') + ')');
       gm.ak.forEach(function (x) { L.push('AKUT: ' + x); });
       gm.ge.forEach(function (x) { L.push('Gefahr: ' + x); });
     }
@@ -5483,7 +5547,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         var nf = d.c['Nachforderung'] || (d.c['Nachforderung'] = []);
         if (d.bab && nf.indexOf('Autobahnmeisterei') < 0) { nf.push('Autobahnmeisterei'); nachfSync(d); }
         if (d.bab) d.diary.push({ t: nowT(), x: 'Einsatzstelle auf der Autobahn' });
-        save(); drawBab();
+        save(); drawBab(); listHooks.forEach(function (f) { f(); });
       };
       drawBab();
       c.append(h('h3', { text: 'Autobahn' }), h('p', { class: 'sub', text: 'Antippen, wenn die Einsatzstelle auf der Autobahn liegt: Dann erscheinen die Punkte zur Absicherung, und die Autobahnmeisterei wird als Nachforderung angelegt.' }), h('div', { class: 'chips' }, babBtn), babBox);
@@ -5586,7 +5650,10 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     }, { passive: true });
   })();
   /* Ereignis aus dem Cockpit auslösen (wie in der Ereignis-Leiste) */
+  /* Sperre gegen Doppeltipp: Der Cockpit-Knopf zeigt nach dem Tippen sofort den nächsten Schritt an derselben Stelle */
+  var EVGO_T = 0;
   function evGo(id) {
+    var now = Date.now(); if (now - EVGO_T < 1500) return; EVGO_T = now;
     var e = (EV[S.mode] || EV.brand).filter(function (x) { return x[0] === id; })[0];
     if (e && EV_REDRAW) { evFire(S.e, e, EV_REDRAW); if (id !== 'lm' && id !== 'nf') goTo('evbar'); }
   }
@@ -5961,7 +6028,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v18 · 06.12.2026';
+  var APPVER = 'EPF 2 · v19 · 06.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* EPF 2: Sonnenauf- und -untergang (NOAA-Näherung), Minuten nach Mitternacht Ortszeit */

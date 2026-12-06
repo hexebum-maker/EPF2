@@ -354,7 +354,11 @@ window.EPF2_DROHNE = function (A) {
       }, function (e) { ck.err.kp = 'Kp-Index nicht abrufbar (' + e.message + ').'; }));
       var rM = (d.fp && d.fp.r) || 500;
       if (force || !ck.z || dist(ck.zPos, p) > 150 || Date.now() - ck.zMs > 30 * 60000 || ck.zR !== rM) {
-        jobs.push(dipulQuery(p, rM).then(function (z) { ck.z = z; ck.zPos = { lat: p.lat, lon: p.lon }; ck.zMs = Date.now(); ck.zR = rM; ck.zT = nowT(); }, function (e) { ck.err.z = 'Luftraum (dipul) nicht abrufbar (' + e.message + ').'; }));
+        jobs.push(dipulQuery(p, rM).then(function (z) { ck.z = z; ck.zPos = { lat: p.lat, lon: p.lon }; ck.zMs = Date.now(); ck.zR = rM; ck.zT = nowT(); }, function (e) {
+          ck.err.z = 'Luftraum (dipul) nicht abrufbar (' + e.message + ').';
+          /* Alte Zonen gelten nicht für einen neuen Standort oder Umkreis – dann verwerfen statt „frei“ zu zeigen */
+          if (!ck.zPos || dist(ck.zPos, p) > 150 || ck.zR !== rM) { ck.z = null; ck.zPos = null; ck.zMs = 0; }
+        }));
       }
       if (!ck.adr || dist(ck.adrPos, p) > 100) {
         jobs.push(getJ('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=de&lat=' + la + '&lon=' + lo).then(function (j) {
@@ -438,9 +442,9 @@ window.EPF2_DROHNE = function (A) {
       add({ id: 'sun', icon: 'sun', name: 'Tageslicht', val: night ? 'Nacht' : 'Dämmerung ' + hm(cv.set), st: night ? 'warn' : toDusk < L.dusk ? 'warn' : 'ok',
         det: 'Sonnenaufgang ' + hm(su.rise) + ', Sonnenuntergang ' + hm(su.set) + ', bürgerliche Dämmerung ' + hm(cv.rise) + ' – ' + hm(cv.set) + ' Uhr.' + (night ? '\nNachtflug: Lage der Drohne muss sicher erkennbar sein, Positionslichter / grünes Blinklicht für die bemannte Luftfahrt, Start- und Landeplatz blendfrei ausleuchten. Bei Lichtausfall sofort Notverfahren (EGRED 3.1.2.5).' : toDusk < L.dusk ? '\nNoch ' + Math.round(toDusk) + ' min bis zur Dunkelheit.' : '') });
     }
-    var z = ck.z, zr = zoneEval(d);
-    add({ id: 'zone', icon: 'air', name: 'Luftraum / Geozonen', val: z ? (z.length ? zr.n + ' Treffer' : 'frei') : '–', st: z ? zr.st : 'warn', tab: 'luft',
-      det: z ? (z.length ? zr.list.map(function (x) { return ZN[x.L] + (x.name ? ' ' + x.name : ''); }).join(', ') + '\nDetails und Maßnahmen im Bereich Luftraum.' : 'Keine Geozonen im Umkreis von ' + ck.zR + ' m (dipul, Stand ' + (ck.zT || ck.t) + ').') : (ck.err.z || 'Noch nicht geladen.') });
+    var z = ck.z, zr = zoneEval(d), zOld = !!(z && ck.err.z);
+    add({ id: 'zone', icon: 'air', name: 'Luftraum / Geozonen', val: z ? (zOld ? 'alter Stand ' + (ck.zT || '') : z.length ? zr.n + ' Treffer' : 'frei') : '–', st: z ? (zOld && rank(zr.st) < rank('warn') ? 'warn' : zr.st) : 'warn', tab: 'luft',
+      det: (zOld ? ck.err.z + ' Angezeigt ist die letzte erfolgreiche Abfrage von ' + (ck.zT || ck.t) + ' Uhr – neu prüfen.\n' : '') + (z ? (z.length ? zr.list.map(function (x) { return ZN[x.L] + (x.name ? ' ' + x.name : ''); }).join(', ') + '\nDetails und Maßnahmen im Bereich Luftraum.' : 'Keine Geozonen im Umkreis von ' + ck.zR + ' m (dipul, Stand ' + (ck.zT || ck.t) + ').') : (ck.err.z || 'Noch nicht geladen.')) });
     var ak = d.ack || {};
     add({ id: 'notam', icon: 'doc', name: 'NOTAM (DFS)', val: ak.notam ? 'geprüft ' + ak.notam : 'prüfen', st: ak.notam ? 'ok' : 'warn', ack: 'notam',
       det: 'Automatisch nicht abrufbar (Anmeldung nötig). Im DFS-AIS die NOTAM für den Bereich prüfen, dann „geprüft“ tippen.', links: [['DFS AIS Pilotservice', 'https://ais.dfs.de/pilotservice/home.jsp'], ['dipul Karte', 'https://maptool-dipul.dfs.de/?language=de']] });
@@ -601,6 +605,7 @@ window.EPF2_DROHNE = function (A) {
     zs.append(h('div', { class: 'tools' }, h('span', { class: 'sub', text: 'Umkreis:' }), [250, 500, 1000].map(function (r) {
       return h('button', { type: 'button', class: 'chip', 'aria-pressed': d.fp.r === r ? 'true' : 'false', onclick: function () { d.fp.r = r; save(); runCheck(true); A.render(); } }, r + ' m');
     })));
+    if (ck && ck.z && ck.err.z) zs.append(h('div', { class: 'drzone warn' }, h('b', { text: 'Nicht aktuell' }), h('span', { text: ck.err.z + ' Angezeigt ist die Abfrage von ' + (ck.zT || ck.t) + ' Uhr.' })));
     if (!ck || !ck.z) zs.append(h('p', { class: 'sub', text: (ck && ck.err.z) || (d.chkBusy ? 'Wird geladen …' : 'Noch nicht geprüft.') }));
     else if (!zr.list.length) zs.append(h('div', { class: 'drzone ok' }, h('b', { text: 'Keine Geozonen im Umkreis von ' + ck.zR + ' m' }), h('span', { text: 'Stand ' + (ck.zT || ck.t) + ' Uhr. Trotzdem Luftraum beobachten.' })));
     else zr.list.forEach(function (z) {
@@ -700,7 +705,7 @@ window.EPF2_DROHNE = function (A) {
     wrap.append(tf);
     if (!f) {
       wrap.append(clBox('platz', 'Startplatz und Team', CL.platz, d.cl2, 'Notlandeplatz auf der windabgewandten Seite wählen.', function () { log('Checkliste Startplatz und Team vollständig'); }));
-      wrap.append(clBox('vor', 'Vorflugkontrolle Flug ' + (d.fl.filter(function (x) { return !x.x; }).length + 1), CL.vor, d.clv, 'Vor jedem Start, auch nach Akkutausch. Akkuwarnung 30 %, RTH bei 20 %.', null));
+      wrap.append(clBox('vor', 'Vorflugkontrolle Flug ' + (d.fl.reduce(function (m, x) { return Math.max(m, +x.n || 0); }, 0) + 1), CL.vor, d.clv, 'Vor jedem Start, auch nach Akkutausch. Akkuwarnung 30 %, RTH bei 20 %.', null));
     }
     var lk = stam().dev.lock;
     if (lk) wrap.append(h('div', { class: 'drabw full' }, h('b', { text: 'Gerät gesperrt seit ' + lk.t + ' (' + lk.why + ')' }),
@@ -783,6 +788,13 @@ window.EPF2_DROHNE = function (A) {
     var m = function (v) { var p = v.split(':'); return +p[0] * 60 + +p[1]; }, dur = m(l) - m(s); if (dur < 0) dur += 1440;
     log('Flug ' + f.n + ' Zeit korrigiert: ' + f.start + '–' + f.land + ' → ' + s + '–' + l);
     f.start = s; f.land = l; f.dur = Math.max(1, dur); f.korr = nowT();
+    /* Zeitstempel mitziehen: neue Startzeit am Tag, der der alten Startzeit am nächsten liegt (über Mitternacht) */
+    if (f.ms) {
+      var o = new Date(f.ms), best = null;
+      [-1, 0, 1].forEach(function (k) { var c = new Date(o.getFullYear(), o.getMonth(), o.getDate() + k, +s.split(':')[0], +s.split(':')[1]); if (!best || Math.abs(c - o) < Math.abs(best - o)) best = c; });
+      var p2 = function (x) { return (x < 10 ? '0' : '') + x; };
+      f.ms = best.getTime(); f.datum = p2(best.getDate()) + '.' + p2(best.getMonth() + 1) + '.' + best.getFullYear();
+    }
     fbSync(d); save(); A.render();
   }
   function flTable(d, all) {
