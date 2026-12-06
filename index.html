@@ -4797,7 +4797,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     ['Einsatzende', 'Meldung Einsatzende', ['!Ergebnis', '!Personen', '!Übergabe an', '!Kräfte rücken ab', '!Einsatzbereitschaft']]
   ];
   function secLage(cfg, d) {
-    var c = card('sec-lage', 'Lagemeldung', 'Erste Lagemeldung nach der Erkundung, danach Folgemeldungen und die Meldung zum Einsatzende. Vorlage wählen, ausfüllen, speichern.', true);
+    var c = card('sec-lage', lageMoved(d) ? 'Folgemeldung' : 'Erste Lagemeldung', lageMoved(d) ? 'Folgemeldung an die Leitstelle: Vorlage „Folgemeldung“ trägt ein, was seit der letzten Meldung passiert ist. Zum Schluss „Einsatzende“. Darunter alle gespeicherten Meldungen.' : 'Erste Lagemeldung nach der Erkundung. Vorlage wählen, ausfüllen, speichern. Danach steht die Karte als „Folgemeldung“ oben im Reiter Arbeit.', true);
     var ta = h('textarea', { class: 'lage-ta', 'aria-label': 'Lagemeldung', placeholder: 'Vorlage antippen (erste, Folge, Ende)', value: d.draft || '', oninput: function () { d.draft = ta.value; save(); } });
     var list = h('div'), lurls = [];
     if (!d.draftm) d.draftm = [];
@@ -4873,7 +4873,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       var en = { t: nowT(), x: x }; if (ms.length) en.m = ms;
       d.lage.push(en); d.draft = ''; d.draftm = []; ta.value = ''; save(); renderList(); mediaRefresh();
       /* v24: erste Lagemeldung gespeichert → Reiter „Arbeit“ */
-      if (d.lage.length === 1) setTimeout(function () { autoTab('ar'); }, 600);
+      if (d.lage.length === 1) setTimeout(function () { render(); autoTab('ar'); }, 600);
     } }, 'Als Lagemeldung speichern');
     lageTplHook = function (i) { if (!tpl[i]) return; if (ta.value.trim()) { toast('Entwurf der Lagemeldung ist noch offen.'); ta.focus(); return; } tpl[i].click(); };
     var rd = h('button', { type: 'button', class: 'btn ghost', onclick: function () { readMode(ta.value, function () { go.click(); toast('Lagemeldung um ' + nowT() + ' Uhr gespeichert'); }); } }, 'Vorlesen (große Schrift)');
@@ -5707,7 +5707,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   var TAB_X = ['tools', 'tb'];
   var TAB_OF = { 'sec-daten': 'an', 'sec-besatzung': 'an', 'sec-gefahr': 'vo', 'sec-matrix': 'vo', 'sec-lage': 'vo', 'sec-standort': 'vo', 'sec-wetter': 'vo', 'sec-rettung': 'vo', 'sec-gefahrgut': 'vo', 'sec-ablauf': 'ar', 'sec-nachf': 'ar', 'sec-medien': 'ar', 'sec-funk': 'ar', 'sec-atem': 'ar', 'sec-tagebuch': 'tb', 'sec-toolbox': 'tools', 'sec-verbrauch': 'ende', 'sec-abschluss': 'ende' };
   var TAB_NAME = { an: 'Anfahrt', vo: 'Vor Ort', ar: 'Arbeit', ende: 'Ende', tools: 'Toolbox', tb: 'Tagebuch' };
-  function tabOf(id) { return TAB_OF[id] || 'vo'; }
+  function lageMoved(d) { return !!(d && (d.lage || []).length); }
+  function tabOf(id) { if (id === 'sec-lage' && lageMoved(S.e)) return 'ar'; return TAB_OF[id] || 'vo'; }
   function tabsOn() { return TABS; }
   /* Phase aus dem Stand des Einsatzes: noch nicht eingetroffen → Anfahrt, ohne Lagemeldung → Vor Ort, ohne Ende → Arbeit */
   function phaseTab(d) {
@@ -5903,7 +5904,10 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var lay = layout(d), n0 = 0, SECS = [], flowTxt = [];
     /* EPF 2: Jeder Bereich der Leiste unten hat immer seinen Inhalt */
     ['sec-daten', 'sec-besatzung', 'sec-gefahr', 'sec-ablauf', 'sec-lage', 'sec-tagebuch', 'sec-toolbox', 'sec-abschluss'].forEach(function (x) { if (lay.main.indexOf(x) < 0) lay.main.push(x); });
-    var FL = PHASES.map(function (g) { return [g[0], g[1].filter(function (x) { return lay.main.indexOf(x) >= 0; }).map(function (x) { return [x, NAVT[x]]; })]; }).filter(function (g) { return g[1].length; });
+    /* v25: Nach der ersten Lagemeldung wandert die Karte als „Folgemeldung“ ganz nach oben in den Reiter Arbeit */
+    var PH = PHASES.map(function (g) { return [g[0], g[1].slice()]; });
+    if (lageMoved(d)) { PH[1][1] = PH[1][1].filter(function (x) { return x !== 'sec-lage'; }); PH[2][1].unshift('sec-lage'); }
+    var FL = PH.map(function (g) { return [g[0], g[1].filter(function (x) { return lay.main.indexOf(x) >= 0; }).map(function (x) { return [x, NAVT[x]]; })]; }).filter(function (g) { return g[1].length; });
     NUM = {}; PHASE = {}; verlaufRedraw = null; unitChipRedraw = []; lageTplHook = null;
     /* Namen der Besatzung in die Vorschlagsliste – aber nicht, wenn sie unter „Namen bearbeiten“ bewusst gelöscht wurden */
     [S.e].forEach(function (ee) { var cr = (ee && ee.crew) || {}, del = S.namesDel || []; Object.keys(cr).forEach(function (r) { var nm = String((cr[r] && cr[r].n) || '').trim(), lo = nm.toLowerCase(); if (nm.length > 1 && del.indexOf(lo) < 0 && S.names.map(function (x) { return x.toLowerCase(); }).indexOf(lo) < 0 && S.names.length < 150) S.names.push(nm); }); });
@@ -5950,7 +5954,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     SECS.forEach(function (x) { app.append(BUILD[x[0]](cfg, d)); });
     /* Die Einsatzlage steckt jetzt im Bereich „Alarm“ (secDaten); nur falls der fehlt, oben anzeigen */
     if (!document.getElementById('lagebox')) { var lbx = lageBox(d), first = app.querySelector('.accbar'); if (first) first.after(lbx); else app.prepend(lbx); }
-    var JL = { 'sec-lage': 'Weiter: erste Lagemeldung absetzen', 'sec-ablauf': 'Weiter: Abarbeitung' };
+    var JL = { 'sec-lage': lageMoved(d) ? 'Weiter: Folgemeldung' : 'Weiter: erste Lagemeldung absetzen', 'sec-ablauf': 'Weiter: Abarbeitung' };
     [['sec-gefahr', ['sec-lage']], ['sec-lage', ['sec-ablauf']]].forEach(function (j) {
       var from = document.getElementById(j[0]); if (!from || from.parentNode !== app) return;
       var to = j[1].filter(function (x) { var e = document.getElementById(x); return e && e.parentNode === app; })[0]; if (!to) return;
@@ -6177,7 +6181,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v24 · 06.12.2026';
+  var APPVER = 'EPF 2 · v25 · 06.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* v24: Toolbox als Symbol in der Kopfzeile – eigener Bereich ohne Reiter unten */
