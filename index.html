@@ -575,6 +575,9 @@ body.idle .nav, body.idle #hstr { display: none; }
 .pu { font-size: 16px; font-weight: 600; color: var(--muted); }
 .pinerr { font-size: 13px; font-weight: 600; color: var(--bad, #d32f2f); text-align: center; max-width: 220px; }
 .pinerr:empty { display: none; }
+.btn.atgo { min-height: 56px; font-size: 18px; font-weight: 700; background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.atgo.off { opacity: .5; }
+.tools[hidden], .fields[hidden] { display: none; }
 .whst { font-size: 13px; color: var(--muted); }
 .whst.on { color: var(--accent); font-weight: 600; }
 .whclr[hidden] { display: none; }
@@ -3285,7 +3288,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       nbox, h('div', { class: 'tools' }, editBtn, nst)));
     ROLES.forEach(function (r, i) {
       var o = d.crew[r] || (d.crew[r] = {});
-      var pa = h('button', { type: 'button', class: 'pa', 'aria-pressed': !!o.pa, hidden: !(cfg.atem && i >= 3), onclick: function () { o.pa = !o.pa; pa.setAttribute('aria-pressed', !!o.pa); save(); upd(); } }, 'AGT');
+      var pa = h('button', { type: 'button', class: 'pa', 'aria-pressed': !!o.pa, hidden: !cfg.atem, onclick: function () { o.pa = !o.pa; pa.setAttribute('aria-pressed', !!o.pa); save(); upd(); } }, 'AGT');
       var tf = textField(r, o, 'n', { ph: 'Name', cap: 'words', names: true, upd: true });
       inputs[r] = tf;
       tf.addEventListener('focus', function () { act = r; markAct(); });
@@ -3842,12 +3845,22 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       if (QMSG && Date.now() - QMSG.t < 10000) quick.append(h('div', { class: 'atqmsg' + (/RÜCKZUG/.test(QMSG.x) ? ' bad' : ''), text: QMSG.x }));
       var acts = h('div', { class: 'atqa' });
       if (!o.a) {
-        quick.append(h('p', { class: 'atqt', text: 'Anschließen: niedrigeren Anfangsdruck im Trupp antippen. Die Uhr startet sofort.' }));
-        quick.append(pBtns(300, 10, null, function (v) {
-          if (!String(o.bf || '').trim()) o.bf = String(v); if (!String(o.bm || '').trim()) o.bm = String(v);
-          o.a = nowT();
-          qDone(tp[1] + ': angeschlossen um ' + o.a + ' mit ' + v + ' bar');
-        }));
+        /* v21: Überwachung startet erst mit Namen und „Angeschlossen“ */
+        var missN = PERS.filter(function (pp) { return !String(o['n' + pp[0]] || '').trim(); }).map(function (pp) { return pp[1]; });
+        var bq = [num(o.bf), num(o.bm)].filter(function (x) { return x != null; });
+        if (missN.length) {
+          quick.append(h('p', { class: 'atqt', text: 'Erst Namen eintragen: ' + missN.join(' und ') + ' (unten bei Schritt 2, oder AGT aus der Besatzung antippen). Danach Anfangsdruck und „Angeschlossen“.' }));
+        } else if (!bq.length) {
+          quick.append(h('p', { class: 'atqt', text: 'Anfangsdruck: niedrigeren Druck im Trupp antippen. Die Uhr startet erst mit „Angeschlossen“.' }));
+          quick.append(pBtns(300, 10, null, function (v) {
+            if (!String(o.bf || '').trim()) o.bf = String(v); if (!String(o.bm || '').trim()) o.bm = String(v);
+            qDone(tp[1] + ': Anfangsdruck ' + v + ' bar – jetzt „Angeschlossen“ tippen');
+          }));
+        } else {
+          quick.append(h('p', { class: 'atqt', text: 'Anfangsdruck ' + Math.min.apply(null, bq) + ' bar. Tippen, sobald der Trupp angeschlossen ist – die Uhr startet dann.' }));
+          acts.append(h('button', { type: 'button', class: 'btn atgo', onclick: function () { var un = snapUndo(); o.a = nowT(); qDone(tp[1] + ': angeschlossen um ' + o.a + ' mit ' + Math.min.apply(null, bq) + ' bar – Überwachung läuft', un); } }, 'Angeschlossen – Uhr starten'));
+          acts.append(h('button', { type: 'button', class: 'btn ghost', onclick: function () { o.bf = ''; o.bm = ''; qDone(tp[1] + ': Anfangsdruck zurückgesetzt'); } }, 'Druck ändern'));
+        }
       } else if (s.run) {
         quick.append(h('p', { class: 'atqt', text: 'Abfrage: niedrigsten Druck im Trupp antippen (Uhrzeit jetzt).' + (s.rzv != null ? ' Rot = Rückzugsdruck (' + s.rzv + ' bar).' : '') }));
         /* erster Knopf = gleicher Druck wie bei der letzten Abfrage */
@@ -3982,6 +3995,26 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         });
       }
       tick.push(drawAgt); drawAgt();
+      /* v21: Uhr startet erst mit „Angeschlossen“ – vorher beide Namen und Anfangsdruck */
+      var goHint = h('p', { class: 'sub' });
+      var goBtn = h('button', { type: 'button', class: 'btn atgo', onclick: function () {
+        var miss = PERS.filter(function (pp) { return !String(o['n' + pp[0]] || '').trim(); }).map(function (pp) { return pp[1]; });
+        if (miss.length) { toast('Erst Namen eintragen: ' + miss.join(' und ') + '.'); return; }
+        if (begMin() == null) { toast('Erst den Anfangsdruck eintragen.'); return; }
+        var un = snapUndo(); o.a = nowT(); var ti = atf.querySelector('input'); if (ti) ti.value = o.a; save(); upd();
+        toast(tp[1] + ': angeschlossen um ' + o.a + ' – Überwachung läuft.', un);
+      } }, 'Angeschlossen – Überwachung starten');
+      var goBox = h('div', { class: 'tools', style: 'margin-top:8px;flex-wrap:wrap' }, goBtn, goHint);
+      var atfBox = h('div', { class: 'fields', style: 'margin-top:8px' }, labeled('Uhrzeit Anschließen (bei Bedarf korrigieren)', atf));
+      tick.push(function () {
+        var on = !!String(o.a || '').trim();
+        goBox.hidden = on; atfBox.hidden = !on;
+        if (on) return;
+        var miss = PERS.filter(function (pp) { return !String(o['n' + pp[0]] || '').trim(); }).map(function (pp) { return pp[1]; });
+        var ok = !miss.length && begMin() != null;
+        goBtn.classList.toggle('off', !ok);
+        goHint.textContent = ok ? 'Tippen, sobald der Trupp angeschlossen ist. Erst dann läuft die Uhr.' : 'Noch nötig: ' + miss.concat(begMin() == null ? ['Anfangsdruck'] : []).join(', ') + '. Die Uhr startet erst mit „Angeschlossen“.';
+      });
       var close = (d.atOn.indexOf(tp[0]) >= 0) ? h('button', { type: 'button', class: 'btn ghost', onclick: undoable('Reiter geschlossen', function () {
         if (atUsed(o)) return;
         d.atOn = d.atOn.filter(function (k) { return k !== tp[0]; }); panes[tp[0]].remove(); delete panes[tp[0]]; d.atTab = 'AT'; save(); showPane();
@@ -3993,8 +4026,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         step(2, 'Anschließen: Namen, Druck und Uhrzeit', [
           agtBox,
           PERS.map(function (pp) { return h('div', { class: 'atrow nm' }, h('div', { class: 'role', text: pp[1] }), nIn[pp[0]]); }),
-          h('div', { class: 'whrow' }, PERS.map(function (pp) { return pCol(pp[1], o, 'b' + pp[0], function () { setTime('a', atf); }); })),
-          h('div', { class: 'fields', style: 'margin-top:8px' }, labeled('Uhrzeit Anschließen (wird mit dem ersten Druck gesetzt)', atf))]),
+          h('div', { class: 'whrow' }, PERS.map(function (pp) { return pCol(pp[1], o, 'b' + pp[0], function () { }); })),
+          goBox, atfBox]),
         step(3, 'Einsatzziel erreicht (für den Rückzugsdruck)', [
           h('div', { class: 'whrow' }, pCol('Niedrigster Druck am Ziel', o, 'h', function () { setTime('ht', htf); }, maxH)),
           h('div', { class: 'fields', style: 'margin-top:8px' }, labeled('Uhrzeit Einsatzziel erreicht (wird mit dem Druck gesetzt)', htf)), rzBox]),
@@ -4644,9 +4677,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         h('p', { class: 'sub', text: 'Brandrauch gilt als krebserzeugend. Die Angaben gehören in die Dokumentation und können in die Expositionsdatenbank der DGUV (ZED) übertragen werden.' }));
     };
     exDraw(); hooks.push(function () { if (!exBox.contains(document.activeElement)) exDraw(); });
-    var hyg =HYG[S.mode] || HYG.brand;
-    c.append(step(2, 'Nach dem Einsatz: Hygiene und Einsatzbereitschaft', 'abs-2'),
-      h('h4', { text: 'Einsatzstellenhygiene' }), h('div', null, hyg.map(function (t, i) { return checkRow(d, 'hy:' + i, t); })),
+    /* Einsatzstellenhygiene als Abhakliste entfernt (Maik, v21) */
+    c.append(step(2, 'Nach dem Einsatz: Exposition und Einsatzbereitschaft', 'abs-2'),
       exBox,
       h('h4', { text: 'Belastende Einsätze' }), checkRow(d, 'psnv:0', 'PSNV für Einsatzkräfte angeboten (Nachgespräch, Ansprechpartner genannt)'),
       h('p', { class: 'sub', text: 'Nach Einsätzen mit Toten, Kindern oder schwer Verletzten (DGUV Information 205-038).' }),
@@ -4928,7 +4960,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       L.push(''); L.push('UNFALL EINSATZKRAFT'); L.push('Name: ' + (uv.n || '–')); L.push('Hergang: ' + (uv.w || '–')); L.push('Verletzung: ' + (uv.v || '–'));
       ['Erste Hilfe / Verbandbuch', 'Arzt / Durchgangsarzt', 'Wehrführung / Gemeinde informiert (Unfallanzeige)'].forEach(function (t, i) { L.push(mark(d.chk['uv:' + i]) + '  ' + t); });
     }
-    var hyl = (HYG[S.mode] || HYG.brand).map(function (t, i) { return d.chk['hy:' + i] ? '[x] ' + d.chk['hy:' + i] + '  ' + t : (kurz ? '' : '[ ] –      ' + t); }).filter(Boolean);
+    var hyl = (HYG[S.mode] || HYG.brand).map(function (t, i) { return d.chk['hy:' + i] ? '[x] ' + d.chk['hy:' + i] + '  ' + t : ''; }).filter(Boolean);
     if (hyl.length) { L.push(''); L.push('EINSATZSTELLENHYGIENE'); L = L.concat(hyl); }
     var ex = d.ex || {};
     if (ex.none || (ex.p || []).length || ex.x) {
@@ -6080,7 +6112,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v20 · 06.12.2026';
+  var APPVER = 'EPF 2 · v21 · 06.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* EPF 2: Sonnenauf- und -untergang (NOAA-Näherung), Minuten nach Mitternacht Ortszeit */
