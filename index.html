@@ -953,7 +953,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       zf: ['Einsatzabschnitte gebildet, Abschnittsleiter bestimmt', 'Bereitstellungsraum und Funkkanäle festgelegt', 'Kräfteübersicht, Reserve und Ablösung geplant', 'Lagemeldung an Leitstelle, Lagekarte geführt'],
       hint: ['Eingetroffen', 'Lagemeldung abgesetzt', 'Wasser marsch', 'Person gerettet', 'Feuer unter Kontrolle', 'Feuer aus', 'Brandwache', 'Einsatzende'],
       schluss: [
-        ['Ergebnis', ['Feuer aus', 'Brandwache', 'Übergabe Eigentümer', 'Übergabe Polizei', 'Fehlalarm']],
+        ['Ergebnis', ['Feuer aus', 'Brandwache', 'Übergabe Eigentümer', 'Übergabe Polizei', 'Fehlalarm', 'keine Feststellung']],
         ['Verletzte', ['keine', 'Einsatzkräfte', 'Dritte', 'Rettungsdienst übernommen']],
         ['Geräteschäden', ['keine', 'ja']]
       ],
@@ -3192,11 +3192,37 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       h('p', { class: 'sub', text: 'Nur eintragen, was für den Einsatz und den Bericht nötig ist. Namen von Betroffenen möglichst weglassen: Die Daten liegen auf diesem Gerät und stehen im Bericht. Personalien erfassen Polizei und Rettungsdienst.' }),
       list, h('div', { class: 'tools' }, h('button', { type: 'button', class: 'btn ghost', onclick: function () { d.bt.push({}); save(); draw(); } }, '+ Beteiligten hinzufügen')));
   }
+  /* v31: BMA-Auslösung – Melder, Erkundungstrupp, Ergebnis und „Was war?“ */
+  function bmaBox(cfg, d) {
+    var box = h('div', { class: 'gsbox bmabox' });
+    function draw() {
+      box.textContent = '';
+      var g = grpOf(cfg, 'Ergebnis');
+      box.append(h('h4', { text: 'Brandmeldeanlage' }),
+        h('div', { class: 'fields' }, labeled('Meldergruppe / Melder-Nr.', textField('Meldernummer', d.f, 'bmaM', { ph: 'z. B. MG 12 / Melder 3, 2. OG Flur' }))),
+        h('div', { class: 'row' }, h('div', { class: 'lab', text: 'Trupp auf Erkundung' }), h('div', { class: 'chips' }, TRUPPS.map(function (tp) {
+          var on = d.f.bmaT === tp[1];
+          return h('button', { type: 'button', class: 'chip', 'aria-pressed': on ? 'true' : 'false', onclick: function () {
+            if (on) return;
+            d.f.bmaT = tp[1];
+            var m = String(d.f.bmaM || '').trim();
+            evNote(d, tp[1] + ' zur Erkundung' + (m ? ' (Melder ' + m + ')' : ''), 'bmaE');
+            save(); evRefresh(); upd(); listHooks.forEach(function (f) { f(); }); draw();
+            toast(nowT() + ' Uhr: ' + tp[1] + ' zur Erkundung');
+          } }, tp[1] + (on ? ' ✓' : ''));
+        }))),
+        g ? chipGroup(d, g) : null,
+        h('div', { class: 'fields' }, labeled('Was war? (Ursache)', textField('BMA Ursache', d.f, 'bmaW', { ph: 'z. B. Wasserdampf, Staub durch Bauarbeiten, Melder defekt' }))));
+    }
+    draw();
+    return box;
+  }
   function secGefahr(cfg, d) {
     var c = card('sec-gefahr', 'Erkundung', 'Was ist los? Erkundung, Personen und Ausbreitung antippen. Bei Gefahrgut oder Fahrzeugen Gefahrguttafel und Rettungskarte nutzen, danach die Gefahren in der Gefahrenmatrix (unten) markieren.', true);
     /* v24: Typische Gefahren der Lage stehen hier (früher in der Karte Taktik) */
     var GLg = curLage(d);
     if (GLg && GLg.gef && GLg.gef.length) c.append(h('details', { class: 'more' }, h('summary', { text: 'Typische Gefahren: ' + GLg.name }), h('ul', { class: 'tk-list' }, GLg.gef.map(function (t) { return h('li', { text: t }); }))));
+    if (GLg && GLg.id === 'bma') c.append(bmaBox(cfg, d));
     c.append(chipGroup(d, ['Erkundung', cfg.erk]),
       h('div', { class: 'row' }, h('div', { class: 'lab', text: 'Nachschlagen' }),
         h('div', { class: 'chips' },
@@ -4870,6 +4896,10 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       var lageTxt = [cl2 ? cl2.name : ''].concat(chipTxt(d, 'Lage bei Eintreffen'), chipTxt(d, 'Ausbreitung').filter(function (v) { return v !== 'keine'; }).map(function (v) { return 'Ausbreitung ' + v; })).filter(Boolean).join(', ');
       var tc = totalCrew(d), mass = chipTxt(d, 'Maßnahmen').join(', ');
       var map = { 'Einsatzstelle': adr(d), 'Lage': lageTxt, 'Lage jetzt': lageTxt, 'Personen': [pers, d.f.pers].filter(Boolean).join(', '), 'Gefahren': gm.ak.concat(gm.ge).slice(0, 4).join('; '), 'Neue Gefahren': gm.ak.concat(gm.ge).slice(0, 4).join('; '), 'Maßnahmen eingeleitet': mass, 'Bisher getan': mass, 'Stärke vor Ort': tc.any ? tc.txt : '', 'Nachforderung': nf.join(', '), 'Ergebnis': chipTxt(d, 'Ergebnis').join(', ') };
+      /* v31: BMA – Melder zur Lage, Ursache zum Ergebnis */
+      var bM = String(d.f.bmaM || '').trim(), bW = String(d.f.bmaW || '').trim();
+      if (bM) { map['Lage'] = [map['Lage'], 'Melder ' + bM].filter(Boolean).join(', '); map['Lage jetzt'] = map['Lage']; }
+      if (bW) map['Ergebnis'] = [map['Ergebnis'], 'Ursache: ' + bW].filter(Boolean).join(', ');
       /* v27: „Übergabe an“ aus dem Abschluss (übergeben an / Uhrzeit), sonst aus Ergebnis-Chips bzw. abgehakter Übergabe */
       var uebN = String(d.f.ueb || '').trim(), uebT = /^\d{1,2}:\d{2}(:\d{2})?$/.test(d.f.uebt || '') ? d.f.uebt : (d.chk['end:0'] || '');
       map['Übergabe an'] = uebN ? uebN + (uebT ? ', ' + uebT + ' Uhr' : '') : chipTxt(d, 'Ergebnis').filter(function (v) { return /Übergabe/.test(v); }).join(', ') || (d.chk['end:0'] ? 'Einsatzstelle übergeben, ' + d.chk['end:0'] + ' Uhr' : '');
@@ -5014,6 +5044,15 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     /* Geräteschaden (Einsatzbereitschaft v28 ganz entfernt) */
     if (d.gs && (d.gs.g || d.gs.s)) { L.push(''); L.push('GERÄTESCHADEN'); L.push('Gerät: ' + (d.gs.g || '–')); L.push('Schaden: ' + (d.gs.s || '–')); }
     /* Übergabe, Unfall, Hygiene, Exposition, PSNV */
+    /* v31: BMA-Auslösung */
+    if (d.f.bmaM || d.f.bmaT || d.f.bmaW) {
+      var bE = (d.diary || []).filter(function (e) { return e.ev === 'bmaE'; })[0];
+      L.push(''); L.push('BRANDMELDEANLAGE');
+      if (d.f.bmaM) L.push('Melder: ' + d.f.bmaM);
+      if (d.f.bmaT) L.push('Erkundung: ' + d.f.bmaT + (bE ? ', ' + bE.t + ' Uhr' : ''));
+      if (((d.c || {})['Ergebnis'] || []).indexOf('keine Feststellung') >= 0) L.push('Ergebnis: keine Feststellung');
+      if (d.f.bmaW) L.push('Was war: ' + d.f.bmaW);
+    }
     if (d.f.ueb || d.f.uebt || d.f.uebh) { L.push(''); L.push('ÜBERGABE DER EINSATZSTELLE'); L.push('An: ' + (d.f.ueb || '–') + (d.f.uebt ? ', ' + d.f.uebt + ' Uhr' : '')); if (d.f.uebh) L.push('Hinweise: ' + d.f.uebh); }
     var uv = d.uv || {};
     if (uv.n || uv.w || uv.v) {
@@ -6214,7 +6253,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v30 · 06.12.2026';
+  var APPVER = 'EPF 2 · v31 · 06.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* v24: Toolbox als Symbol in der Kopfzeile – eigener Bereich ohne Reiter unten */
