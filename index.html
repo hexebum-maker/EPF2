@@ -1416,9 +1416,9 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var hide = function () { el.classList.remove('on'); };
     el.textContent = '';
     el.append(h('span', { text: msg }));
-    if (undo) el.append(h('button', { type: 'button', onclick: function () { hide(); undo(); toast('Rückgängig gemacht'); } }, 'Rückgängig'));
+    /* v30: Knopf „Rückgängig“ entfernt (Maik) – Löschen fragt stattdessen vorher nach (undoable) */
     el.classList.add('on');
-    clearTimeout(TOAST_T); TOAST_T = setTimeout(hide, ms || (undo ? 8000 : 3000));
+    clearTimeout(TOAST_T); TOAST_T = setTimeout(hide, ms || 3000);
   }
   /* Zustand vorher merken; „Rückgängig“ stellt ihn wieder her */
   /* Nimmt NUR die eine Aktion zurück: Was danach geändert wurde (z. B. Atemschutzdruck, weitere Einträge), bleibt erhalten.
@@ -1456,7 +1456,11 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     fn.mark = function () { after = JSON.stringify(S); }; /* bei Aktionen, die erst später fertig werden */
     return fn;
   }
-  function undoable(msg, fn) { return function () { var u = snapUndo(); fn(); toast(msg, u); }; }
+  /* v30: statt „Rückgängig“ danach eine Rückfrage vorher */
+  function undoable(msg, fn) {
+    var q = msg.replace(/ entfernt$/, ' entfernen?').replace(/ gelöscht$/, ' löschen?').replace(/ geschlossen$/, ' schließen?');
+    return function () { if (q !== msg && !window.confirm(q)) return; fn(); toast(msg); };
+  }
   /* ---------- EPF 2: Spracheingabe (Web Speech API, Deutsch) ---------- */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, REC = null;
   function listen(onFinal, onInterim) {
@@ -3659,7 +3663,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     EVQ = id;
     try { if (S.vib !== false && navigator.vibrate) navigator.vibrate(35); } catch (e2) { /* kein Vibrieren */ }
     evRefresh(); draw();
-    toast(en.t + ' Uhr: ' + en.x, un);
+    /* v30: keine Leiste mehr nach einem Ereignis (Uhrzeit steht auf der Kachel und im Tagebuch) */
     /* v24: Eingetroffen → Reiter „Vor Ort“ (die Ereignis-Leiste mit den Folgefragen steht dort auch) */
     if (id === 'an') autoTab('vo', true);
   }
@@ -3718,7 +3722,15 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         list.append(h('div', { class: 'entry' },
           h('input', { type: 'time', step: 1, value: e.t, 'aria-label': 'Uhrzeit', oninput: function (ev) { e.t = ev.target.value; save(); } }),
           h('input', { type: 'text', value: e.x, 'aria-label': 'Eintrag', oninput: function (ev) { e.x = ev.target.value; save(); } }),
-          h('button', { type: 'button', class: 'x', 'aria-label': 'Eintrag löschen', onclick: undoable('Eintrag gelöscht', function () { d.diary.splice(idx, 1); save(); renderList(); }) }, '×')));
+          h('button', { type: 'button', class: 'x', 'aria-label': 'Eintrag löschen', onclick: undoable('Eintrag gelöscht', function () {
+            d.diary.splice(idx, 1);
+            /* v30: gelöschtes Ereignis nimmt auch seine Folgen zurück (Uhrzeit Ausgerückt/Eingetroffen …, Zähler, „Feuer aus“) */
+            if (e.k && d.f[e.k] === e.t) { d.f[e.k] = ''; evTimeInputs(e.k, ''); }
+            if (e.ev === 'pr') pnAdd(d, 'gerettet', -1);
+            if (e.ev === 'pb') pnAdd(d, 'befreit / an RD übergeben', -1);
+            if (e.fx) chipDel(d, 'Ergebnis', 'Feuer aus');
+            save(); renderList(); if (e.ev) { evRefresh(); upd(); }
+          }) }, '×')));
       })(d.diary[k], k);
     }
     /* Schnelleinträge, die zugleich ein Zeitfeld setzen (falls noch leer) bzw. das Ergebnis ankreuzen */
@@ -6202,7 +6214,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v29 · 06.12.2026';
+  var APPVER = 'EPF 2 · v30 · 06.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* v24: Toolbox als Symbol in der Kopfzeile – eigener Bereich ohne Reiter unten */
