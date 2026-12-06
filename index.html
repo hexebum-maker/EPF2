@@ -4360,7 +4360,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   function startScreen(cfg, d) {
     var wrap = h('div', { class: 'start' });
     wrap.append(
-      h('button', { type: 'button', class: 'bigbtn go', onclick: startEinsatz }, h('b', null, icon('plus', 28), h('span', { text: 'Einsatz anlegen' })), h('span', { class: 'bs', text: 'Alarmzeit wird gesetzt, danach Alarmtext einfügen: Lage und Ort schlägt die App vor' })),
+      h('button', { type: 'button', class: 'bigbtn go', onclick: startEinsatz }, h('b', null, h('span', { text: 'Einsatz anlegen' })), h('span', { class: 'bs', text: 'Alarmzeit wird gesetzt, danach Alarmtext einfügen: Lage und Ort schlägt die App vor' })),
       DR && DR.startBtns ? DR.startBtns() : null,
       /* Schnellstart: Einsatz anlegen und die Lage gleich mit */
       h('div', { class: 'qstart' }, h('span', { class: 'sub', text: 'Oder gleich mit Lage:' }), h('div', { class: 'chips' }, lageTop(4).map(function (id) {
@@ -5966,7 +5966,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v14 · 06.12.2026';
+  var APPVER = 'EPF 2 · v15 · 06.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* EPF 2: Sonnenauf- und -untergang (NOAA-Näherung), Minuten nach Mitternacht Ortszeit */
