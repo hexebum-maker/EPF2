@@ -4660,7 +4660,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       out.push([!!d.chk['uv:2'], 'Unfall an Wehrführung / Gemeinde gemeldet', 'abs-1']);
     }
     if (TRUPPS.some(function (tp) { return atUsed((d.at || {})[tp[0]]); })) out.push([!!String(f.atue || '').trim(), 'Atemschutzüberwachung: Name eingetragen', 'sec-atem']);
-    if (S.mode === 'brand' && !(erg.length === 1 && erg[0] === 'Fehlalarm')) out.push([!!(d.ex && (d.ex.none || (d.ex.p || []).length)), 'Exposition erfasst (Brandrauch)', 'abs-2']);
+    /* v32: Prüfpunkt „Exposition erfasst“ entfernt (Exposition nicht mehr im Abschluss) */
     if (belastend(d)) out.push([!!d.chk['psnv:0'], 'PSNV für Einsatzkräfte angeboten', 'abs-2']);
     TRUPPS.forEach(function (tp) { var o = (d.at || {})[tp[0]]; if (o && o.a && !o.e) out.push([false, tp[1] + ' noch unter Atemschutz (Ende fehlt)', 'at:' + tp[0]]); });
     (d.nu || []).forEach(function (u) { if ((u.s || 0) < 2) out.push([false, ([u.w, u.fz].filter(Boolean).join(' ') || u.src || 'Einheit') + ': ' + ((u.s || 0) === 1 ? 'noch auf dem Weg' : 'noch nicht alarmiert'), 'sec-nachf']); });
@@ -4740,10 +4740,10 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         h('div', { class: 'fields', style: 'margin-top:6px' }, labeled('Dauer und Umstände', textField('Exposition Umstände', d.ex, 'x', { ph: 'z. B. ca. 20 min im Brandrauch ohne Atemschutz (Maschinist, Pumpe)' }))),
         h('p', { class: 'sub', text: 'Brandrauch gilt als krebserzeugend. Die Angaben gehören in die Dokumentation und können in die Expositionsdatenbank der DGUV (ZED) übertragen werden.' }));
     };
-    exDraw(); hooks.push(function () { if (!exBox.contains(document.activeElement)) exDraw(); });
+    /* v32: Exposition aus dem Abschluss entfernt (Maik) – exDraw bleibt ungenutzt im Code; alte Angaben stehen weiter im Bericht */
+    void exDraw;
     /* Einsatzstellenhygiene als Abhakliste entfernt (Maik, v21) */
-    c.append(step(2, 'Nach dem Einsatz: Exposition und PSNV', 'abs-2'),
-      exBox,
+    c.append(step(2, 'Nach dem Einsatz: PSNV', 'abs-2'),
       h('h4', { text: 'Belastende Einsätze' }), checkRow(d, 'psnv:0', 'PSNV für Einsatzkräfte angeboten (Nachgespräch, Ansprechpartner genannt)'),
       h('p', { class: 'sub', text: 'Nach Einsätzen mit Toten, Kindern oder schwer Verletzten (DGUV Information 205-038).' }));
     /* 3 Prüfen */
@@ -6253,7 +6253,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v31 · 06.12.2026';
+  var APPVER = 'EPF 2 · v32 · 06.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* v24: Toolbox als Symbol in der Kopfzeile – eigener Bereich ohne Reiter unten */
