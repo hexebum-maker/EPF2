@@ -4809,6 +4809,20 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       })(d.lage[k], k);
     }
     listHooks.push(renderList);
+    function sinceLast() {
+      var mm = function (x) { var p = String(x || '').split(':'); return +p[0] * 60 + +p[1]; };
+      var a0 = /^\d{1,2}:\d{2}$/.test(d.f.alarm || '') ? mm(d.f.alarm) : null;
+      var rel = function (x) { var m = mm(x); return a0 != null && m < a0 - 60 ? m + 1440 : m; };
+      var ls = (d.lage || []).map(function (e) { return e.t; }).filter(function (x) { return /^\d{1,2}:\d{2}$/.test(x || ''); });
+      var last = ls.length ? ls.reduce(function (m, x) { return rel(x) > rel(m) ? x : m; }) : null;
+      var skip = { 'Lagemeldung': 1, 'Medien': 1 };
+      var lines = verlauf(cfg, d).filter(function (v) {
+        if (skip[v.k] || /Zwischenabfrage|^Einsatz angelegt|^Alarmierung/.test(v.x)) return false;
+        return last == null || rel(v.t) > rel(last);
+      }).map(function (v) { return v.t + ' ' + v.x; });
+      if (lines.length > 10) lines = lines.slice(-10);
+      return { from: last ? last + ' Uhr' : 'Alarmierung', lines: lines };
+    }
     function fillFrom(t) {
       var gm = gmLines(d), pers = chipTxt(d, 'Personen').join(', ');
       var nf = chipTxt(d, 'Nachforderung').filter(function (v) { return v !== 'keine'; });
@@ -4821,6 +4835,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         var must = k.charAt(0) === '!'; if (must) k = k.slice(1);
         var v = map[k] || '';
         if (v || must) out.push(k + ': ' + v);
+        /* v23: Folgemeldung – was seit der letzten Lagemeldung passiert ist (aus dem Verlauf) */
+        if (k === 'Lage jetzt') { var nw = sinceLast(); if (nw.lines.length) { out.push('Neu seit ' + nw.from + ':'); nw.lines.forEach(function (l) { out.push('- ' + l); }); } }
       });
       return out.join('\n') + '\n';
     }
@@ -6113,7 +6129,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v22 · 06.12.2026';
+  var APPVER = 'EPF 2 · v23 · 06.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* EPF 2: Sonnenauf- und -untergang (NOAA-Näherung), Minuten nach Mitternacht Ortszeit */
