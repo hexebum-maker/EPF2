@@ -4628,7 +4628,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     (d.nu || []).forEach(function (u) { if ((u.s || 0) < 2) out.push([false, ([u.w, u.fz].filter(Boolean).join(' ') || u.src || 'Einheit') + ': ' + ((u.s || 0) === 1 ? 'noch auf dem Weg' : 'noch nicht alarmiert'), 'sec-nachf']); });
     out.push([(d.lage || []).some(function (e) { return /Meldung Einsatzende/.test(e.x || ''); }), 'Meldung Einsatzende an die Leitstelle', 'lm-ende']);
     var ac = ablCount(d); out.push([ac.n >= ac.t, 'Abarbeitung: ' + ac.n + ' von ' + ac.t + ' abgehakt', 'sec-ablauf']);
-    out.push([!!(d.sent && !d.sent.zw), 'Einsatzbericht verschickt', 'abs-4']);
+    /* v29: Prüfpunkt „Einsatzbericht verschickt“ entfernt (Maik) */
     return out;
   }
   function absGo(t) {
@@ -6202,7 +6202,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v28 · 06.12.2026';
+  var APPVER = 'EPF 2 · v29 · 06.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* v24: Toolbox als Symbol in der Kopfzeile – eigener Bereich ohne Reiter unten */
