@@ -947,7 +947,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         ['Eintreffen und Erkundung', ['Fahrzeug sicher abgestellt (Eigensicherung)', 'Erkundung: Personen, Ausbreitung, Gefahren (4A-1C-4E)', 'Erste Lagemeldung an Leitstelle']],
         ['Entschluss und Befehl', ['Menschenrettung vor Brandbekämpfung', 'Befehl erteilt: Einheit, Auftrag, Mittel, Ziel, Weg', 'Wasserversorgung aufgebaut, Einsatzstelle abgesichert']],
         ['Durchführung', ['Atemschutz überwacht (Zeiten, Druck)', 'Nachforderungen rechtzeitig gestellt', 'Lage laufend neu bewertet, Tagebuch geführt']],
-        ['Einsatzende', ['Brandstelle kontrolliert (Wärmebild, Glutnester)', 'Einsatzstelle übergeben (Eigentümer / Polizei)', 'Einsatzende gemeldet, Fahrzeug und Geräte einsatzbereit']]
+        ['Einsatzende', ['Brandstelle kontrolliert (Wärmebild, Glutnester)', 'Einsatzstelle übergeben (Eigentümer / Polizei)', 'Einsatzende gemeldet']]
       ],
       zf: ['Einsatzabschnitte gebildet, Abschnittsleiter bestimmt', 'Bereitstellungsraum und Funkkanäle festgelegt', 'Kräfteübersicht, Reserve und Ablösung geplant', 'Lagemeldung an Leitstelle, Lagekarte geführt'],
       hint: ['Eingetroffen', 'Lagemeldung abgesetzt', 'Wasser marsch', 'Person gerettet', 'Feuer unter Kontrolle', 'Feuer aus', 'Brandwache', 'Einsatzende'],
@@ -981,7 +981,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         ['Anfahrt und Eintreffen', ['Fahrzeug als Absicherung abgestellt, Warnweste an (Eigensicherung)', 'Erkundung: Personen, Fahrzeuge, Gefahren, Verkehr', 'Lagemeldung, Nachforderung Rettungsdienst / Polizei']],
         ['Sofortmaßnahmen', ['Brandschutz sichergestellt (Schnellangriff bereit)', 'Fahrzeug gesichert (Zündung aus, Handbremse, Unterbau)', 'Einsatzstelle abgesichert und ausgeleuchtet', 'Betreuer für Patient bestimmt']],
         ['Rettung und Technik', ['Rettungsweg mit Rettungsdienst abgesprochen (patientengerecht)', 'Zugang geschaffen, Glas und scharfe Kanten abgedeckt', 'Person befreit und an Rettungsdienst übergeben']],
-        ['Einsatzende', ['Betriebsstoffe abgestreut / gebunden, Behörde informiert', 'Fahrbahn freigegeben, Einsatzstelle an Polizei übergeben', 'Einsatzende gemeldet, Fahrzeug und Geräte einsatzbereit']]
+        ['Einsatzende', ['Betriebsstoffe abgestreut / gebunden, Behörde informiert', 'Fahrbahn freigegeben, Einsatzstelle an Polizei übergeben', 'Einsatzende gemeldet']]
       ],
       zf: ['Einsatzabschnitte gebildet (Rettung, Absicherung, Brandschutz)', 'Bereitstellungsraum und Funkkanäle festgelegt', 'Kräfteübersicht, Ablösung geplant', 'Lagemeldung an Leitstelle, Lagekarte geführt'],
       hint: ['Eingetroffen', 'Lagemeldung abgesetzt', 'RD / Polizei nachgefordert', 'Person befreit', 'Patient übergeben', 'Betriebsstoffe gebunden', 'Fahrbahn frei', 'Einsatzende'],
@@ -3309,7 +3309,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     return c;
   }
   /* ---------- Eine Checkliste: Vorgehen der Lage, Führung (hakt sich selbst ab), Einsatzende ---------- */
-  var END_ITEMS = ['Einsatzstelle übergeben (Eigentümer, Polizei oder Bahn)', 'Fahrzeug und Geräte wieder einsatzbereit'];
+  /* v26: „Fahrzeug und Geräte wieder einsatzbereit“ entfernt (Einsatzbereitschaft wird nicht mehr in der App geführt) */
+  var END_ITEMS = ['Einsatzstelle übergeben (Eigentümer, Polizei oder Bahn)'];
   var ABL_HOOKS = [];
   /* [Schlüssel, Text, Wert aus dem Protokoll (Uhrzeit, true oder ''), Bereich zum Nachtragen] */
   function ablAuto(d) {
@@ -3537,7 +3538,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var E = evList(d, id), last = E[E.length - 1];
     if (EV_TF[id]) { var t = String(d.f[id] || '').trim() || (last && last.t) || ''; return { done: !!t, txt: t ? t + ' Uhr' : '' }; }
     if (id === 'lm') { var n = (d.lage || []).length; return { done: n > 0, txt: n ? (n === 1 ? '1 Meldung' : n + ' Meldungen') + ' · ' + d.lage[n - 1].t : 'Vorlage öffnen' }; }
-    if (id === 'nf') { var k = (d.c['Nachforderung'] || []).filter(function (v) { return v !== 'keine'; }).length; return { done: k > 0, txt: k ? k + ' angefordert' : 'prüfen' }; }
+    /* v26: „keine“ zählt als geprüft → Kachel grün */
+    if (id === 'nf') { var nfa = d.c['Nachforderung'] || [], k = nfa.filter(function (v) { return v !== 'keine'; }).length; return { done: nfa.length > 0, txt: k ? k + ' angefordert' : nfa.length ? 'keine' : 'prüfen' }; }
     if (id === 'tr') { var run = TRUPPS.filter(function (tp) { var o = (d.at || {})[tp[0]]; return o && o.a && !o.e; }).length, vor = evList(d, 'trv').length; return { done: run > 0 || vor > 0, txt: run ? run + ' unter Atemschutz' : vor ? vor + ' vorgegangen' : 'Trupp wählen' }; }
     if (!E.length) return { done: false, txt: '' };
     return { done: true, txt: once ? last.t + ' Uhr' : E.length + '× · ' + last.t };
@@ -3599,6 +3601,13 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         ['An Rettungsdienst übergeben', function () { chipSet(d, 'Verletzte', 'Rettungsdienst übernommen'); evNote(d, 'Gerettete Person an Rettungsdienst übergeben'); }]
       ], true)];
     },
+    nf: function (d, cfg) {
+      /* v26: Auswahl direkt in der Ereignis-Leiste; „keine“ macht die Kachel grün. Die Karte Nachforderung wird beim Schließen nachgezogen. */
+      var box = h('div', null, chipGroup(d, cfg.nachf));
+      box.addEventListener('click', function () { NF_DIRTY = true; setTimeout(function () { if (EV_TICK) EV_TICK(); }, 0); });
+      return [h('p', { class: 'sub', style: 'margin:0', text: 'Was wurde nachgefordert? Nichts nötig: „keine“ antippen.' }), box,
+        evBtns([['Einheiten mit Ampel verwalten', function () { EVQ = null; NF_DIRTY = false; render(); openOnly('sec-nachf'); }]])];
+    },
     uk: function () { return []; },
     fa: function (d) {
       return [evBtns([
@@ -3624,17 +3633,18 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       var g = grpOf(cfg, 'Ergebnis');
       return [g ? chipGroup(d, g) : null, evBtns([
         ['Meldung Einsatzende', function () { openOnly('sec-lage'); if (lageTplHook) lageTplHook(2); }],
-        ['Fahrzeug wieder einsatzbereit', function () { evEnd(d, 1, 'Fahrzeug und Geräte wieder einsatzbereit'); }, function () { return !!d.chk['end:1']; }],
         ['Zum Bericht', function () { openOnly('sec-abschluss'); }]
       ])];
     }
   };
   var EV_REDRAW = null;
   var EVF_T = 0;
+  var NF_DIRTY = false;
   function evFire(d, e, draw) {
     var id = e[0];
     if (id === 'lm') { EVQ = null; draw(); openOnly('sec-lage'); if (lageTplHook) lageTplHook((d.lage || []).length ? 1 : 0); return; }
-    if (id === 'nf') { EVQ = null; draw(); openOnly('sec-nachf'); return; }
+    /* v26: Nachforderung klappt direkt hier auf (mit „keine“), statt in den Reiter Arbeit zu springen */
+    if (id === 'nf') { EVQ = EVQ === 'nf' ? null : 'nf'; draw(); return; }
     /* Einmalige Ereignisse, die schon da sind, und „Trupp geht vor“: nur die Folgefragen auf- bzw. zuklappen */
     if (id === 'tr' || (e[2] && evInfo(d, id, 1).done)) { EVQ = EVQ === id ? null : id; draw(); return; }
     /* Zwei einmalige Zeit-Ereignisse kurz hintereinander (Prellen, Doppeltipp nach dem Weiterspringen) – zweites ignorieren */
@@ -3668,7 +3678,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var p = h('div', { class: 'evp', role: 'group', 'aria-label': e[1] + ': Folgefragen' });
     p.append(h('div', { class: 'evph' }, h('b', { text: e[1] + (info.txt && id !== 'tr' ? ' · ' + info.txt : '') }), has ? h('span', { text: 'steht mit Uhrzeit im Tagebuch' }) : null));
     EV_FU[id](d, cfg).forEach(function (x) { if (x) p.append(x); });
-    var foot = h('div', { class: 'tools' }, h('button', { type: 'button', class: 'btn', onclick: function () { EVQ = null; draw(); } }, 'Fertig'));
+    var foot = h('div', { class: 'tools' }, h('button', { type: 'button', class: 'btn', onclick: function () { EVQ = null; if (NF_DIRTY) { NF_DIRTY = false; render(); goTo('evbar'); } else draw(); } }, 'Fertig'));
     if (has) foot.append(h('button', { type: 'button', class: 'btn ghost danger', onclick: undoable('Ereignis zurückgenommen', function () { evUndo(d, id); draw(); }) }, 'Eintrag zurücknehmen'));
     p.append(foot);
     return p;
@@ -3685,7 +3695,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       var grid = h('div', { class: 'evg' }), refs = [];
       list.forEach(function (e) {
         var tx = h('span', { class: 'evt' });
-        var b = h('button', { type: 'button', class: 'evb', 'aria-expanded': e[0] === 'lm' || e[0] === 'nf' ? null : (EVQ === e[0] ? 'true' : 'false'), onclick: function () { evFire(d, e, draw); } }, h('b', { text: e[1] }), tx);
+        var b = h('button', { type: 'button', class: 'evb', 'aria-expanded': e[0] === 'lm' ? null : (EVQ === e[0] ? 'true' : 'false'), onclick: function () { evFire(d, e, draw); } }, h('b', { text: e[1] }), tx);
         refs.push([e, b, tx]); grid.append(b);
       });
       box.append(grid);
@@ -4619,7 +4629,6 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     (d.nu || []).forEach(function (u) { if ((u.s || 0) < 2) out.push([false, ([u.w, u.fz].filter(Boolean).join(' ') || u.src || 'Einheit') + ': ' + ((u.s || 0) === 1 ? 'noch auf dem Weg' : 'noch nicht alarmiert'), 'sec-nachf']); });
     out.push([(d.lage || []).some(function (e) { return /Meldung Einsatzende/.test(e.x || ''); }), 'Meldung Einsatzende an die Leitstelle', 'lm-ende']);
     var ac = ablCount(d); out.push([ac.n >= ac.t, 'Abarbeitung: ' + ac.n + ' von ' + ac.t + ' abgehakt', 'sec-ablauf']);
-    out.push([!!d.chk['end:1'], 'Fahrzeug und Geräte wieder einsatzbereit', 'abs-2']);
     out.push([!!(d.sent && !d.sent.zw), 'Einsatzbericht verschickt', 'abs-4']);
     return out;
   }
@@ -4696,12 +4705,10 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     };
     exDraw(); hooks.push(function () { if (!exBox.contains(document.activeElement)) exDraw(); });
     /* Einsatzstellenhygiene als Abhakliste entfernt (Maik, v21) */
-    c.append(step(2, 'Nach dem Einsatz: Exposition und Einsatzbereitschaft', 'abs-2'),
+    c.append(step(2, 'Nach dem Einsatz: Exposition und PSNV', 'abs-2'),
       exBox,
       h('h4', { text: 'Belastende Einsätze' }), checkRow(d, 'psnv:0', 'PSNV für Einsatzkräfte angeboten (Nachgespräch, Ansprechpartner genannt)'),
-      h('p', { class: 'sub', text: 'Nach Einsätzen mit Toten, Kindern oder schwer Verletzten (DGUV Information 205-038).' }),
-      h('h4', { text: 'Einsatzbereitschaft' }), h('div', null, ebItems().map(function (t, i) { return checkRow(d, 'eb:' + i, t); })),
-      h('div', { class: 'fields', style: 'margin-top:6px' }, labeled('Wieder einsatzbereit (Uhrzeit)', nowField(d, 'eb', 'Wieder einsatzbereit'))));
+      h('p', { class: 'sub', text: 'Nach Einsätzen mit Toten, Kindern oder schwer Verletzten (DGUV Information 205-038).' }));
     /* 3 Prüfen */
     var chk = h('div', { class: 'abschk' });
     hooks.push(function () {
@@ -4781,9 +4788,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     c.append(h('div', { class: 'absend' }, step(5, 'Einsatz beenden', 'abs-5'), warn, h('div', { class: 'tools' }, reset),
       h('p', { class: 'sub', style: 'margin:0', text: 'Legt den Einsatz im Archiv ab (mit Bericht, Suche und Jahresübersicht) und zeigt wieder den Startbildschirm.' })));
     var run = function () {
-      /* Einsatzbereitschaft: alle Punkte oder Uhrzeit → Punkt der Abarbeitung abhaken */
-      var all = ebItems().every(function (t, i) { return d.chk['eb:' + i]; });
-      if ((all || String(d.f.eb || '').trim()) && !d.chk['end:1']) { d.chk['end:1'] = String(d.f.eb || '').trim() || nowT(); setTimeout(save, 0); }
+      /* v26: Einsatzbereitschaft entfernt (Maik) */
       hooks.forEach(function (f) { f(); });
     };
     run(); ABL_HOOKS.push(run); tick.push(run);
@@ -4794,7 +4799,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   var TPLS = [
     ['Erste Lagemeldung', 'Erste Lagemeldung', ['!Einsatzstelle', '!Lage', '!Personen', 'Gefahren', '!Maßnahmen eingeleitet', 'Stärke vor Ort', 'Nachforderung']],
     ['Folgemeldung', 'Folgemeldung', ['!Lage jetzt', '!Bisher getan', '!Personen', 'Neue Gefahren', '!Nächste Maßnahmen', 'Stärke vor Ort', 'Nachforderung']],
-    ['Einsatzende', 'Meldung Einsatzende', ['!Ergebnis', '!Personen', '!Übergabe an', '!Kräfte rücken ab', '!Einsatzbereitschaft']]
+    ['Einsatzende', 'Meldung Einsatzende', ['!Ergebnis', '!Personen', '!Übergabe an', '!Kräfte rücken ab']]
   ];
   function secLage(cfg, d) {
     var c = card('sec-lage', lageMoved(d) ? 'Folgemeldung' : 'Erste Lagemeldung', lageMoved(d) ? 'Folgemeldung an die Leitstelle: Vorlage „Folgemeldung“ trägt ein, was seit der letzten Meldung passiert ist. Zum Schluss „Einsatzende“. Darunter alle gespeicherten Meldungen.' : 'Erste Lagemeldung nach der Erkundung. Vorlage wählen, ausfüllen, speichern. Danach steht die Karte als „Folgemeldung“ oben im Reiter Arbeit.', true);
@@ -4986,7 +4991,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     if (kurz) tkx = tkx.filter(function (it) { return d.chk[it[0]]; });
     if (tkx.length) { L.push(''); L.push('TAKTIK: AUTOBAHN, BAHN, FRÜHERE LAGE'); tkx.forEach(function (it) { printed[it[0]] = 1; L.push(mark(d.chk[it[0]]) + '  ' + it[1] + ' (' + it[3].name + ')'); }); }
     /* Einsatzbereitschaft und Geräteschaden */
-    var ebl = ebItems().map(function (t, i) { return d.chk['eb:' + i] ? '[x] ' + d.chk['eb:' + i] + '  ' + t : (kurz ? '' : '[ ] –      ' + t); }).filter(Boolean);
+    var ebl = ebItems().map(function (t, i) { return d.chk['eb:' + i] ? '[x] ' + d.chk['eb:' + i] + '  ' + t : ''; }).filter(Boolean);
     if (ebl.length || d.f.eb) { L.push(''); L.push('EINSATZBEREITSCHAFT'); if (d.f.eb) L.push('Wieder einsatzbereit: ' + d.f.eb + ' Uhr'); L = L.concat(ebl); }
     if (d.gs && (d.gs.g || d.gs.s)) { L.push(''); L.push('GERÄTESCHADEN'); L.push('Gerät: ' + (d.gs.g || '–')); L.push('Schaden: ' + (d.gs.s || '–')); }
     /* Übergabe, Unfall, Hygiene, Exposition, PSNV */
@@ -5736,7 +5741,10 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     Array.prototype.forEach.call(document.querySelectorAll('#bnav button'), function (b) { if (b.getAttribute('data-tab') === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   }
   function setTab(t) {
-    S.tab = t; applyTab();
+    S.tab = t;
+    /* v26: Nachforderung wurde in der Ereignis-Leiste geändert → Karten neu aufbauen */
+    if (NF_DIRTY) { NF_DIRTY = false; render(); }
+    applyTab();
     /* Bereich mit nur einer Karte (Atem, Tagebuch, Ende): gleich aufklappen */
     var cards = Array.prototype.filter.call(document.querySelectorAll('#app > .card'), function (c) { return c.getAttribute('data-tab') === t; });
     var main = document.getElementById({ tools: 'sec-toolbox', tb: 'sec-tagebuch', ende: 'sec-abschluss' }[t]);
@@ -5792,7 +5800,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   function evGo(id) {
     var now = Date.now(); if (now - EVGO_T < 1500) return; EVGO_T = now;
     var e = (EV[S.mode] || EV.brand).filter(function (x) { return x[0] === id; })[0];
-    if (e && EV_REDRAW) { evFire(S.e, e, EV_REDRAW); if (id !== 'lm' && id !== 'nf') goTo('evbar'); }
+    if (e && EV_REDRAW) { evFire(S.e, e, EV_REDRAW); if (id !== 'lm') goTo('evbar'); }
   }
   /* Nächster sinnvoller Schritt – die App denkt mit */
   function nextStep(d) {
@@ -6181,7 +6189,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v25 · 06.12.2026';
+  var APPVER = 'EPF 2 · v26 · 06.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* v24: Toolbox als Symbol in der Kopfzeile – eigener Bereich ohne Reiter unten */
