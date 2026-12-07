@@ -891,7 +891,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 <main class="wrap"><div class="grid" id="app"></div>
 <p class="foot">Alle Eingaben, Fotos und Videos liegen nur in diesem Browser auf diesem Gerät. Nach dem Einsatz Bericht kopieren und Medien über Sichern ablegen. Befehlsschema und Abläufe gegen die aktuelle FwDV 3 und die Thüringer Vorgaben prüfen.</p></main>
 
-<script src="drohne.js?v=20"></script>
+<script src="drohne.js?v=21"></script>
 <script>
 (function () {
   try { if (!document.documentElement.lang) document.documentElement.lang = 'de'; } catch (e) { /* Sprache */ }
@@ -4552,11 +4552,13 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     S.idle = false; S.idleTool = false; S.view = null; S.lagOpen = false; S.showAll = false; S.open = { 'sec-daten': true }; S.tab = 'an';
     save(); render(); openOnly('sec-daten');
   }
+  function drShown() { return S.drShow !== false || !!(DR && DR.active && DR.active()); }
   function startScreen(cfg, d) {
     var wrap = h('div', { class: 'start' });
     wrap.append(
       h('button', { type: 'button', class: 'bigbtn go', onclick: startEinsatz }, h('b', null, h('span', { text: 'Einsatz anlegen' })), h('span', { class: 'bs', text: 'Alarmzeit wird gesetzt, danach Alarmtext einfügen: Lage und Ort schlägt die App vor' })),
-      DR && DR.startBtns ? DR.startBtns() : h('div', { style: 'font-size:13px;color:var(--muted);padding:4px 2px', text: 'Drohnenmodul nicht geladen – App einmal mit Netz neu laden.' }),
+      /* v33: Drohne in den Einstellungen ausblendbar; ein laufender Drohneneinsatz bleibt sichtbar */
+      !drShown() ? null : DR && DR.startBtns ? DR.startBtns() : h('div', { style: 'font-size:13px;color:var(--muted);padding:4px 2px', text: 'Drohnenmodul nicht geladen – App einmal mit Netz neu laden.' }),
       h('button', { type: 'button', class: 'bigbtn tool', 'aria-expanded': S.idleTool ? 'true' : 'false', onclick: function () { S.idleTool = !S.idleTool; S.open = S.open || {}; S.open['sec-toolbox'] = S.idleTool; save(); render(); if (S.idleTool) goTo('sec-toolbox'); } },
         h('b', null, icon('sec-toolbox', 28), h('span', { text: 'Toolbox' }), h('span', { class: 'chev', 'aria-hidden': 'true' })), h('span', { class: 'bs', text: 'Wetter, Karte, Gefahrgut, Rettungskarte, Rechner, Atemschutzüberwachung …' })));
     if (S.idleTool) { S.open = S.open || {}; S.open['sec-toolbox'] = true; wrap.append(secToolbox(cfg, d)); }
@@ -6238,6 +6240,20 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         setToggle('Bildschirm anlassen', 'Während des Einsatzes bis Einsatzende, solange ein Trupp läuft und im Vorlesemodus', 'wl', function () { if (S.wl === false && WLOCK && WLOCK !== 'wait') { try { WLOCK.release(); } catch (e) { /* frei */ } WLOCK = null; } }),
         h('div', { class: 'setrow' }, testBtn, tst),
         h('p', { class: 'sub', text: 'Signale gibt es nur, solange die App offen und im Vordergrund ist. Lautlos-Modus des Handys beachten.' })),
+      (function () {
+        /* v33: Drohneneinsatz ein-/ausblenden (Daten bleiben) */
+        var note = h('p', { class: 'sub', 'aria-live': 'polite' });
+        var paintNote = function () {
+          var act = !!(DR && DR.active && DR.active()), fr = DR && DR.openFr ? DR.openFr() : 0, t = [];
+          if (S.drShow === false && act) t.push('Drohneneinsatz läuft – wird nach dem Beenden ausgeblendet.');
+          if (S.drShow === false && fr) t.push(fr + (fr === 1 ? ' Frist offen' : ' Fristen offen') + ' – zum Prüfen Drohne kurz einblenden.');
+          note.textContent = t.join(' '); note.hidden = !t.length;
+        };
+        paintNote();
+        return sec('Drohne',
+          setToggle('Drohneneinsatz anzeigen', 'Aus: Knöpfe „Drohneneinsatz“ und „Flugbuch und Fristen“ auf der Startseite ausgeblendet. Flugbuch und Daten bleiben gespeichert.', 'drShow', function () { paintNote(); if (S.idle) render(); }),
+          note);
+      })(),
       sec('Bericht',
         setField('E-Mail-Empfänger für den Bericht', setText('mail', '', 'empfaenger@beispiel.de', 'E-Mail-Adresse für den Bericht', null, 'email')),
         setToggle('Kurzbericht', 'Nur erledigte Punkte; aus = auch offene Punkte mit „[ ] –“', 'repKurz')),
@@ -6253,7 +6269,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v32 · 06.12.2026';
+  var APPVER = 'EPF 2 · v33 · 07.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* v24: Toolbox als Symbol in der Kopfzeile – eigener Bereich ohne Reiter unten */

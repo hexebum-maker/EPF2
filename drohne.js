@@ -1525,5 +1525,5 @@ window.EPF2_DROHNE = function (A) {
 
   /* Einmalig: Flüge aus früheren Drohneneinsätzen ins Flugbuch übernehmen */
   (function () { var s = St(); if (!s.drFbMig) { (s.drArch || []).slice().reverse().forEach(fbSync); s.drFbMig = 1; save(); } })();
-  return { view: view, open: open, book: openBook, startBtns: startBtns, tab: setTab, swipe: swipe, icon: ic, active: function () { return !!D(); }, running: function () { return !!(D() && curFlight()); } };
+  return { view: view, open: open, book: openBook, startBtns: startBtns, tab: setTab, swipe: swipe, icon: ic, active: function () { return !!D(); }, openFr: function () { try { return frOpen().length; } catch (e) { return 0; } }, running: function () { return !!(D() && curFlight()); } };
 };
