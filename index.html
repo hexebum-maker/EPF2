@@ -17,7 +17,7 @@
   --accent-fg: #ffffff;
   --ok: #1d6a43;
   --ok-bg: #e2f1e8;
-  --warn: #a35f00;
+  --warn: #8a5000;
   --warn-bg: #fdecc8;
   --font-d: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
   --font-b: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -45,10 +45,11 @@
 :root[data-theme="night"] .halarm { background: #5a0d08; color: #ffd6d2; border: 1px solid #c0291f; }
 :root[data-theme="night"] {
   --bg: #000000; --surface: #0b0000; --fg: #e0453a; --muted: #cc4a3e; --line: #2e0805; --chip: #150202;
-  --accent: #c0291f; --accent-fg: #ffd6d2; --ok: #c0291f; --ok-bg: #1a0402; --warn: #ff5a4d; --warn-bg: #240503; color-scheme: dark;
+  --accent: #c0291f; --accent-fg: #ffe3e0; --ok: #c0291f; --ok-bg: #1a0402; --warn: #ff5a4d; --warn-bg: #240503; color-scheme: dark;
 }
 :root[data-theme="night"] img, :root[data-theme="night"] video, :root[data-theme="night"] iframe { filter: brightness(.55) sepia(1) hue-rotate(-30deg) saturate(2); }
 :root[data-theme="night"] .chip[aria-pressed="true"], :root[data-theme="night"] .btn:not(.ghost) { background: #4a0b07; border-color: #c0291f; color: #ffb3ab; }
+:root[data-theme="night"] .btn.ghost, :root[data-theme="night"] .bnav button[aria-current="page"], :root[data-theme="night"] .evt, :root[data-theme="night"] .check .ct { color: #e0564a; }
 :root[data-theme="night"] .acc .n, :root[data-theme="night"] .atstep .sn { color: #ffd6d2; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
@@ -443,7 +444,12 @@ details.ref a, .scan a, .refx a { color: var(--accent); font-weight: 700; word-b
   body.scrolled .brand, body.scrolled .top .seg, body.scrolled .cdate { display: none; }
   body.scrolled .top { padding-top: 6px; padding-bottom: 6px; }
   body.scrolled .clocks { margin-left: 0; width: 100%; justify-content: space-between; }
-  body.scrolled .clock { font-size: 24px; }
+  body.scrolled .clock { font-size: 22px; }
+  /* v42: eine Zeile – Werkzeug und Wetter nur als Symbol */
+  body.scrolled .top-row { flex-wrap: nowrap; padding-right: 50px; }
+  body.scrolled .clocks { flex-wrap: nowrap; gap: 6px; min-width: 0; }
+  body.scrolled .hwx { padding: 0 8px; min-width: 44px; justify-content: center; }
+  body.scrolled #hwx span:not(.ic), body.scrolled #htool span:not(.ic) { display: none; }
 }
 .hstr .ic { color: var(--accent); }
 .hwx[hidden] { display: none; }
@@ -487,7 +493,8 @@ textarea.altxt { min-height: 64px; resize: vertical; }
 .top-row { padding-right: 56px; }
 .gear { position: absolute; top: 0; right: 0; width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 12px; padding: 0; cursor: pointer; }
 .gear:active { border-color: var(--accent); color: var(--accent); }
-body.scrolled .gear { width: 40px; height: 40px; }
+body.scrolled .gear { width: 44px; height: 44px; }
+body.hasg .foot { display: none; }
 body.nohelp .accb > p.sub { display: none; }
 body.setopen { overflow: hidden; }
 .setov { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.55); display: flex; justify-content: flex-end; }
@@ -733,11 +740,13 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 #app > [hidden] { display: none !important; }
 #app > .card .acc .n { display: none; }
 .cockpit { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.cpst { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.4fr); gap: 8px; }
+.cpst { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.1fr) minmax(0, 1.2fr); gap: 8px; }
 .cpst button { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-height: 66px; display: grid; align-content: start; gap: 2px; min-width: 0; touch-action: manipulation; }
 .cpst small, .cplage small { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .cpst b { font-family: var(--font-d); font-size: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
-.cpst .cpo b { font-family: var(--font-b); font-size: 15px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+/* v42: auch die Lage ganz lesbar */
+@media (max-width: 600px) { .cpst .cpl b { font-size: 14px !important; letter-spacing: -.01em; } }
+.cpst .cpo b, .cpst .cpl b { font-family: var(--font-b); font-size: 15px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
 .cplage { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 12px; padding: 10px 12px; }
 .cplage > .ic { color: var(--accent); }
 .cplage .lt { flex: 1; min-width: 0; }
@@ -834,7 +843,8 @@ body.offline .brand::after { content: 'OFFLINE'; display: inline-block; margin-l
 @media (prefers-reduced-motion: reduce) { #app.swl > *, #app.swr > * { animation: none; } }
 .vfilt { margin-bottom: 8px; }
 .vfilt .chip { min-height: 44px; font-size: 14px; }
-.vrow.tl { grid-template-columns: 50px 34px minmax(0, 1fr); gap: 8px; align-items: start; border-top: 0; padding: 0; position: relative; }
+@media (max-width: 600px) { #sec-tagebuch .addrow { flex-wrap: wrap; } #sec-tagebuch .addrow > input { flex: 1 1 0; min-width: 0; } #sec-tagebuch .addrow > .go { flex: 1 0 100%; } #sec-tagebuch .entry { grid-template-columns: minmax(0, 1fr) 48px; } #sec-tagebuch .entry > input[type=time] { justify-self: start; min-width: 130px; } #sec-tagebuch .entry > input[type=text], #sec-tagebuch .entry > .aup { grid-column: 1 / -1; } #sec-tagebuch .entry > .x { grid-row: 1; grid-column: 2; } }
+.vrow.tl { grid-template-columns: 70px 34px minmax(0, 1fr); gap: 8px; align-items: start; border-top: 0; padding: 0; position: relative; }
 .vrow.tl .vt { padding-top: 7px; }
 .vrow.tl .vdot { position: relative; display: flex; justify-content: center; padding: 4px 0; }
 .vrow.tl .vdot::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--line); }
@@ -1097,7 +1107,12 @@ body.glove .gbin button { min-height: 68px; }
     var a = tMin(o.a), e = tMin(o.e), now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
     if (a == null) return r;
     r.m = tDiff(a, e != null ? e : nm); r.run = e == null;
-    var zt = (o.zw || []).map(function (z) { return tMin(z.t); }).filter(function (x) { return x != null; }).map(function (x) { return tDiff(a, x); });
+    /* v42: Uhr umgestellt (Sommer-/Winterzeit) – dann zählt die echte Laufzeit seit dem Knopf „Angeschlossen“, solange die Uhrzeit nicht von Hand geändert ist */
+    if (r.run) {
+      var ech = o.aMs && o.aA === o.a ? Math.floor((Date.now() - o.aMs) / 60000) : null;
+      if (ech != null && ech >= 0 && ech < 1440) { if (Math.abs(ech - r.m) > 5) r.m = ech; } else if (r.m > 1435) r.m = 0;
+    }
+    var zt = (o.zw || []).map(function (z) { return tMin(z.t); }).filter(function (x) { return x != null; }).map(function (x) { return tDiff(a, x); }).filter(function (x) { return !r.run || x <= r.m + 5; });
     var t1 = r.ez / 3, t2 = r.ez * 2 / 3;
     var done = function (lim) { return zt.some(function (x) { return x >= lim - 2; }); };
     r.marks = [['1/3', a + t1], ['2/3', a + t2], ['Ende', a + r.ez]];
@@ -1142,7 +1157,7 @@ body.glove .gbin button { min-height: 68px; }
     try { raw = localStorage.getItem(KEY); S = JSON.parse(raw); } catch (e) {
       S = null;
       /* Beschädigte Daten nicht beim nächsten Speichern überschreiben: Rohtext beiseitelegen */
-      if (raw) { try { localStorage.setItem(KEY + '-defekt', raw); } catch (e2) { /* kein Platz */ } setTimeout(function () { toast('Gespeicherte Daten waren beschädigt – Kopie unter „' + KEY + '-defekt“ aufbewahrt.', null, 10000); }, 500); }
+      if (raw) { try { localStorage.setItem(KEY + '-defekt', raw); localStorage.setItem(KEY + '-defekt-t', String(Date.now())); } catch (e2) { /* kein Platz */ } setTimeout(function () { toast('Gespeicherte Daten waren beschädigt – Kopie liegt in den Einstellungen unter „Beschädigte Daten“.', null, 10000); }, 500); }
     }
     if (!S || typeof S !== 'object') S = {};
     if (!CFG[S.mode]) S.mode = 'brand';
@@ -1153,7 +1168,9 @@ body.glove .gbin button { min-height: 68px; }
     delete S.m;
     if (S.e && typeof S.e === 'object') archNorm(S.e); /* fehlende Felder älterer Stände ergänzen */
     if (!S.open || typeof S.open !== 'object') S.open = { 'sec-daten': true };
-    if (!Array.isArray(S.names)) S.names = [];
+    if (!Array.isArray(S.names)) S.names = []; S.names = S.names.filter(function (x) { return typeof x === 'string'; });
+    if (S.arch != null) S.arch = Array.isArray(S.arch) ? S.arch.filter(function (a) { return isObj(a) && isObj(a.e); }) : [];
+    if (S.arch) S.arch.forEach(function (a) { archNorm(a.e); });
     if (!Array.isArray(S.kt)) { S.kt = KT0.map(function (x) { return { n: x[0], t: x[1] }; }); S.ktv = 2; }
     S.kt = S.kt.filter(function (x) { return x && typeof x === 'object'; });
     if (!S.ktv) {
@@ -1232,42 +1249,34 @@ body.glove .gbin button { min-height: 68px; }
       try {
         var q = indexedDB.open('epf2-media', 1);
         q.onupgradeneeded = function () { q.result.createObjectStore('m'); };
-        q.onsuccess = function () { DB = q.result; res(DB); };
+        q.onsuccess = function () { DB = q.result; DB.onclose = function () { DB = null; }; res(DB); };
         q.onerror = function () { res(null); };
       } catch (e) { res(null); }
     });
   }
+  /* v42: Bricht die Verbindung zum Fotospeicher ab (z. B. iPhone nach langem Hintergrund), einmal neu öffnen und wiederholen */
+  function idbDo(fn) {
+    var once = function () { return idb().then(function (db) { if (!db) return { bad: true }; return new Promise(function (ok) { try { fn(db, function (v) { ok({ v: v }); }, function () { ok({ bad: true }); }); } catch (e) { ok({ bad: true }); } }); }); };
+    return once().then(function (r) { if (!r.bad) return r; if (DB) { try { DB.close(); } catch (e) { /* schon zu */ } } DB = null; return once(); });
+  }
   function mPut(id, blob) {
     MEM[id] = blob;
-    return idb().then(function (db) {
-      if (!db) return false;
-      return new Promise(function (ok) {
-        try {
-          var tx = db.transaction('m', 'readwrite');
-          tx.objectStore('m').put(blob, id);
-          tx.oncomplete = function () { ok(true); };
-          tx.onerror = function () { ok(false); };
-          tx.onabort = function () { ok(false); };
-        } catch (e) { ok(false); }
-      });
-    });
+    return idbDo(function (db, ok, bad) {
+      var tx = db.transaction('m', 'readwrite');
+      tx.objectStore('m').put(blob, id);
+      tx.oncomplete = function () { ok(true); }; tx.onerror = bad; tx.onabort = bad;
+    }).then(function (r) { if (r.v) delete MEM[id]; return !!r.v; });
   }
   function mGet(id) {
     if (MEM[id]) return Promise.resolve(MEM[id]);
-    return idb().then(function (db) {
-      if (!db) return null;
-      return new Promise(function (ok) {
-        try {
-          var q = db.transaction('m').objectStore('m').get(id);
-          q.onsuccess = function () { ok(q.result || null); };
-          q.onerror = function () { ok(null); };
-        } catch (e) { ok(null); }
-      });
-    });
+    return idbDo(function (db, ok, bad) {
+      var q = db.transaction('m').objectStore('m').get(id);
+      q.onsuccess = function () { ok(q.result || null); }; q.onerror = bad;
+    }).then(function (r) { return r.v || null; });
   }
   function mDel(id) {
     delete MEM[id];
-    return idb().then(function (db) { if (db) { try { db.transaction('m', 'readwrite').objectStore('m').delete(id); } catch (e) { /* nichts zu löschen */ } } });
+    return idbDo(function (db, ok, bad) { var tx = db.transaction('m', 'readwrite'); tx.objectStore('m').delete(id); tx.oncomplete = function () { ok(true); }; tx.onerror = bad; tx.onabort = bad; });
   }
   function shrink(file) {
     if (!/^image\//.test(file.type)) return Promise.resolve(file);
@@ -1509,16 +1518,6 @@ body.glove .gbin button { min-height: 68px; }
     return h('div', { class: 'tf' }, i, b);
   }
   function upd() { tick.forEach(function (f) { f(); }); }
-  /* Druckfeld: Sobald ein Wert eingetragen wird und die Uhrzeit noch fehlt, wird „jetzt“ eingetragen */
-  function autoTime(inp, obj, key, tfBox) {
-    inp.addEventListener('input', function () {
-      if (!String(inp.value).trim() || String(obj[key] || '').trim()) return;
-      obj[key] = nowT();
-      var ti = tfBox && tfBox.querySelector('input'); if (ti) ti.value = obj[key];
-      save(); upd();
-    });
-    return inp;
-  }
   function armed(fn) {
     var t = null;
     return function (ev) {
@@ -1544,42 +1543,6 @@ body.glove .gbin button { min-height: 68px; }
     /* v30: Knopf „Rückgängig“ entfernt (Maik) – Löschen fragt stattdessen vorher nach (undoable) */
     el.classList.add('on');
     clearTimeout(TOAST_T); TOAST_T = setTimeout(hide, ms || 3000);
-  }
-  /* Zustand vorher merken; „Rückgängig“ stellt ihn wieder her */
-  /* Nimmt NUR die eine Aktion zurück: Was danach geändert wurde (z. B. Atemschutzdruck, weitere Einträge), bleibt erhalten.
-     Dreiwege-Abgleich: vorher (b), direkt nach der Aktion (a), jetzt (c). */
-  function jeq(x, y) { return JSON.stringify(x) === JSON.stringify(y); }
-  function undo3(b, a, c) {
-    if (jeq(c, a)) return b === undefined ? undefined : JSON.parse(JSON.stringify(b));
-    if (Array.isArray(b) && Array.isArray(a) && Array.isArray(c)) {
-      var p = 0; while (p < b.length && p < a.length && jeq(b[p], a[p])) p++;
-      var s = 0; while (s < b.length - p && s < a.length - p && jeq(b[b.length - 1 - s], a[a.length - 1 - s])) s++;
-      var bm = b.slice(p, b.length - s), am = a.slice(p, a.length - s);
-      if (!jeq(c.slice(0, p), a.slice(0, p)) || !jeq(c.slice(p, p + am.length), am)) return c;
-      return c.slice(0, p).concat(JSON.parse(JSON.stringify(bm)), c.slice(p + am.length));
-    }
-    var isO = function (o) { return o && typeof o === 'object' && !Array.isArray(o); };
-    if (isO(b) && isO(a) && isO(c)) {
-      var r = {}, keys = {};
-      [b, a, c].forEach(function (o) { Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
-      Object.keys(keys).forEach(function (k) {
-        var v = jeq(a[k], b[k]) ? c[k] : (c[k] === undefined && a[k] !== undefined ? undefined : undo3(b[k], a[k], c[k]));
-        if (v !== undefined) r[k] = v;
-      });
-      return r;
-    }
-    return c; /* danach erneut geändert: neuere Eingabe gewinnt */
-  }
-  function snapUndo() {
-    var before = JSON.stringify(S), after = null;
-    setTimeout(function () { after = JSON.stringify(S); }, 0); /* Stand direkt nach der Aktion */
-    var fn = function () {
-      if (after == null) after = JSON.stringify(S);
-      S = undo3(JSON.parse(before), JSON.parse(after), JSON.parse(JSON.stringify(S))) || {};
-      EVQ = null; save(); render();
-    };
-    fn.mark = function () { after = JSON.stringify(S); }; /* bei Aktionen, die erst später fertig werden */
-    return fn;
   }
   /* v30: statt „Rückgängig“ danach eine Rückfrage vorher */
   function undoable(msg, fn) {
@@ -1793,7 +1756,7 @@ body.glove .gbin button { min-height: 68px; }
     var n = function (k) { return +(pn[k] || 0); }, ac = function (g, v) { if (autoChip(d, g, v)) ch = true; };
     /* Personen → Ergebnis und Verletzte */
     if (S.mode === 'thl') {
-      if (n('befreit / an RD übergeben') > 0) { ac('Ergebnis', 'Person gerettet'); ac('Verletzte', 'Rettungsdienst übernommen'); }
+      if (n('befreit / an RD übergeben') > 0) ac('Ergebnis', 'Person gerettet'); /* v42: Übergabe an den Rettungsdienst erst mit „Patient übergeben“ */
       if (n('tot') > 0) ac('Ergebnis', 'Person verstorben');
       if (n('verletzt') + n('eingeklemmt') + n('eingeschlossen') + n('befreit / an RD übergeben') > 0) ac('Verletzte', 'Dritte');
     } else if (n('verletzt') > 0) ac('Verletzte', 'Dritte');
@@ -2016,10 +1979,6 @@ body.glove .gbin button { min-height: 68px; }
     goTo(id);
     window.requestAnimationFrame(function () { goTo(id); try { var hb = document.querySelector('#' + id + ' .acc'); if (hb) hb.focus(); } catch (e) { /* Fokus nicht möglich */ } });
   }
-  function openAll(on) {
-    Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) { setOpen(c, on); });
-    save(); upd();
-  }
   function badgeFor(id, d, cfg) {
     var n, t;
     switch (id) {
@@ -2031,7 +1990,7 @@ body.glove .gbin button { min-height: 68px; }
       case 'sec-gefahrgut': return d.gg && (d.gg.k || d.gg.u) ? [d.gg.k ? 'Kemler ' + d.gg.k : '', d.gg.u ? 'UN ' + d.gg.u : ''].filter(Boolean).join(' · ') : '';
       case 'sec-rettung': return d.rk && d.rk.raw ? 'QR gelesen' : '';
       case 'sec-besatzung': var cc = crewCount(d); return cc.total ? cc.txt : '';
-      case 'sec-ablauf': var ac = ablCount(d); return ac.n ? ac.n + ' von ' + ac.t : '';
+      case 'sec-ablauf': var ac = vorCount(d); return d.ablF ? 'fertig' : ac.n ? ac.n + ' von ' + ac.t : '';
       case 'sec-beachten':
         n = Object.keys(d.chk).filter(function (k) { return k.indexOf(S.mode + ':bz:') === 0; }).length;
         t = BZ[S.mode].reduce(function (a, g) { return a + g[1].length; }, 0);
@@ -2124,7 +2083,7 @@ body.glove .gbin button { min-height: 68px; }
     [/Brand|Feuer|Rauch|\bB\s?[1-4]\b|brennt/i, 'geb']
   ];
   var ORTE = ['Tautenhain', 'Bad Klosterlausnitz', 'Hermsdorf', 'Weißenborn', 'Schleifreisen', 'Reichenbach', 'Ottendorf', 'Lippersdorf', 'Stadtroda', 'Eisenberg', 'Kraftsdorf', 'Mörsdorf', 'Tröbnitz', 'St. Gangloff', 'Oberbodnitz', 'Rauschwitz', 'Hainspitz', 'Waltersdorf', 'Serba', 'Bobeck', 'Scheiditz', 'Kleinbockedra'];
-  var STR_RE = /((?:(?:Am|An der|An den|Auf der|Auf dem|Im|In der|In den|Hinter der|Zum|Zur|Alte|Alter|Neue|Untere|Obere|Kleine|Große|Lange|Hohe)\s+)?[A-ZÄÖÜ][A-Za-zÄÖÜäöüß\-]*(?:[Ss]traße|[Ss]trasse|[Ss]tr\.|[Ww]eg|[Gg]asse|[Pp]latz|[Aa]llee|[Rr]ing|[Dd]amm|[Cc]haussee|[Bb]erg|[Hh]of|[Ss]iedlung|[Mm]arkt|[Uu]fer|[Ss]teig|[Pp]fad|[Ww]inkel|[Zz]eile|[Aa]nger|[Gg]raben|[Aa]ue|[Gg]rund|[Ll]eite|[Bb]lick)(?![a-zäöüß])|Straße (?:des|der) [A-ZÄÖÜ][a-zäöüß]+|(?:Am|An der|Auf der|Im|In der|Zum|Zur)\s+[A-ZÄÖÜ][a-zäöüß\-]+)(?:\s*(\d+\s?[a-z]?)(?!\d))?/;
+  var STR_RE = /((?:(?:Alte|Neue|Obere|Untere)\s+)?(?:Bad\s+)?(?!Feuer\s|Wasser\s|Keller\s|Zimmer\s|Container\s|Unter\s|Hinter\s|Über\s)[A-ZÄÖÜ][a-zäöüß\-]{2,}er\s+(?:Land)?(?:[Ss]traße|[Ss]trasse|[Ss]tr\.|Weg|Gasse|Platz|Allee|Ring|Chaussee|Berg)(?![a-zäöüß])|(?:(?:Am|An der|An den|Auf der|Auf dem|Im|In der|In den|Hinter der|Zum|Zur|Alte|Alter|Neue|Untere|Obere|Kleine|Große|Lange|Hohe)\s+)?[A-ZÄÖÜ][A-Za-zÄÖÜäöüß\-]*(?:[Ss]traße|[Ss]trasse|[Ss]tr\.|[Ww]eg|[Gg]asse|[Pp]latz|[Aa]llee|[Rr]ing|[Dd]amm|[Cc]haussee|[Bb]erg|[Hh]of|[Ss]iedlung|[Mm]arkt|[Uu]fer|[Ss]teig|[Pp]fad|[Ww]inkel|[Zz]eile|[Aa]nger|[Gg]raben|[Aa]ue|[Gg]rund|[Ll]eite|[Bb]lick)(?![a-zäöüß])|Straße (?:des|der) [A-ZÄÖÜ][a-zäöüß]+|(?:Am|An der|Auf der|Im|In der|Zum|Zur)\s+[A-ZÄÖÜ][a-zäöüß\-]+)(?:\s*(\d+\s?[a-z]?)(?!\d))?/;
   function alarmParse(t) {
     t = String(t || ''); var p = {};
     if (!t.trim()) return p;
@@ -2137,7 +2096,7 @@ body.glove .gbin button { min-height: 68px; }
     /* Erster Straßentreffer, der nicht der Ortsname ist (z. B. „Eisenberg“) */
     var re = new RegExp(STR_RE.source, 'g'), s;
     while ((s = re.exec(t)) && p.ort && p.ort.indexOf(s[1]) >= 0) { /* weitersuchen */ }
-    if (s) p.str =s[1].replace(/str\.$/, 'straße') + (s[2] ? ' ' + s[2].replace(/\s/g, '') : '');
+    if (s) p.str = s[1].replace(/str\.$/, 'straße').replace(/Str\.$/, 'Straße') + (s[2] ? ' ' + s[2].replace(/\s/g, '') : '');
     /* v38: Lage erst jetzt bestimmen, ohne Orts- und Straßennamen (sonst wird „Eisenberg“ zu Eis und „Bahnhofstraße“ zu Bahn) */
     var u = t.replace(new RegExp(STR_RE.source, 'g'), function (m) { return /^(Bahnsteig|Bahnübergang)/.test(m) ? m : ' , '; }).replace(/Feuerwehr[a-zäöüß]*/gi, ' ');
     orte.forEach(function (o) { u = u.replace(new RegExp('(^|[^A-Za-zÄÖÜäöüß])' + o.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-zÄÖÜäöüß])', 'gi'), '$1 '); });
@@ -2519,19 +2478,6 @@ body.glove .gbin button { min-height: 68px; }
   function anyChip(d, re) {
     return Object.keys(d.c).some(function (k) { return (d.c[k] || []).some(function (v) { return re.test(v); }); });
   }
-  function refPanel(d, title, re, body) {
-    var mk = h('span', { class: 'mk', text: 'markiert', hidden: true });
-    var det = h('details', { class: 'ref' }, h('summary', null, title, mk), h('div', { class: 'rb' }, body));
-    var was = anyChip(d, re);
-    mk.hidden = !was; if (was) det.open = true;
-    REFS.push(function () {
-      var now = anyChip(d, re);
-      mk.hidden = !now;
-      if (now && !was) det.open = true;
-      was = now;
-    });
-    return det;
-  }
   function rtable(head, rows) {
     return h('div', { class: 'rscroll' }, h('table', { class: 'rt' },
       h('thead', null, h('tr', null, head.map(function (t) { return h('th', { text: t, scope: 'col' }); }))),
@@ -2564,15 +2510,6 @@ body.glove .gbin button { min-height: 68px; }
     ['7', 'Radioaktivität'],
     ['8', 'Ätzwirkung'],
     ['9', 'Gefahr einer spontanen heftigen Reaktion']
-  ];
-  var GG_BSP = [
-    ['20', '', 'Erstickendes oder inertes Gas'],
-    ['23', '1978 Propan, 1965 Flüssiggas', 'Entzündbares Gas'],
-    ['268', '1005 Ammoniak, 1017 Chlor', 'Giftiges, ätzendes Gas'],
-    ['30', '1202 Diesel, Heizöl', 'Entzündbarer flüssiger Stoff'],
-    ['33', '1203 Benzin', 'Leicht entzündbarer flüssiger Stoff'],
-    ['80', '1789 Salzsäure, 1830 Schwefelsäure', 'Ätzender Stoff'],
-    ['X88', '', 'Stark ätzend, reagiert gefährlich mit Wasser']
   ];
   function ggStatic() {
     return [
@@ -2664,26 +2601,6 @@ body.glove .gbin button { min-height: 68px; }
     if (/(\d)\1/.test(dg)) out.push(['', 'Doppelte Ziffer: die Gefahr ist verstärkt.']);
     if (!KSPEC[dg]) out.push(['status', 'Schema-Entschlüsselung, Sonderfälle gelten für einzelne Zahlen. Bei Zweifel in der ERI-Karte oder GESTIS prüfen.']);
     return out;
-  }
-  function wikiUrl(un) {
-    var n = parseInt(un, 10), a = Math.floor((n - 1) / 100) * 100 + 1, p = function (v) { return ('0000' + v).slice(-4); };
-    return 'https://en.wikipedia.org/wiki/List_of_UN_numbers_' + p(a) + '_to_' + p(a + 99);
-  }
-  function setPrev(box, blob) {
-    if (box._u) { URL.revokeObjectURL(box._u); box._u = null; }
-    box.textContent = '';
-    if (!blob) return;
-    box._u = URL.createObjectURL(blob);
-    box.append(h('img', { class: 'prev', src: box._u, alt: 'Aufnahme' }));
-  }
-  function picker(label, onFile, ghost, cap) {
-    var i = h('input', { type: 'file', accept: 'image/*', capture: cap, 'aria-label': label });
-    i.onchange = function () {
-      var f = i.files && i.files[0];
-      if (!f) return;
-      Promise.resolve(onFile(f)).then(function () { i.value = ''; }, function () { i.value = ''; });
-    };
-    return h('label', { class: 'btn pick' + (ghost ? ' ghost' : '') }, label, i);
   }
   /* ---------- Warntafel live lesen: Texterkennung auf dem Gerät (Tesseract.js) ---------- */
   var TESS = null;
@@ -2919,41 +2836,6 @@ body.glove .gbin button { min-height: 68px; }
       document.head.append(sc);
     });
     return QRJS;
-  }
-  function decodeQr(file) {
-    var tryNative = function () {
-      if (!('BarcodeDetector' in window)) return Promise.reject(new Error('n/a'));
-      return createImageBitmap(file).then(function (bm) {
-        return new window.BarcodeDetector({ formats: ['qr_code'] }).detect(bm).then(function (r) {
-          if (bm.close) bm.close();
-          if (r && r.length && r[0].rawValue) return r[0].rawValue;
-          throw new Error('none');
-        });
-      });
-    };
-    var viaJs = function () {
-      return loadQrLib().then(function (jsQR) {
-        return new Promise(function (ok, no) {
-          var u = URL.createObjectURL(file), im = new Image();
-          im.onload = function () {
-            try {
-              var res = null, sizes = [1600, 1000, 640];
-              for (var i = 0; i < sizes.length && !res; i++) {
-                var sc = Math.min(1, sizes[i] / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
-                c.width = Math.max(1, Math.round(im.naturalWidth * sc)); c.height = Math.max(1, Math.round(im.naturalHeight * sc));
-                var x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
-                res = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'attemptBoth' });
-              }
-              URL.revokeObjectURL(u);
-              res && res.data ? ok(res.data) : no(new Error('none'));
-            } catch (e) { URL.revokeObjectURL(u); no(e); }
-          };
-          im.onerror = function () { URL.revokeObjectURL(u); no(new Error('img')); };
-          im.src = u;
-        });
-      });
-    };
-    return tryNative().catch(function () { return viaJs(); });
   }
   function liveScan(onHit) {
     var md = navigator.mediaDevices, stream = null, timer = null, closed = false;
@@ -3451,7 +3333,7 @@ body.glove .gbin button { min-height: 68px; }
   }
   /* v37: drei kurze Abschnitte nacheinander – Personen, Lage, Gefahren. Personen und Gefahren brauchen eine Antwort (auch „keine“) */
   var ERK_SHOW = null, ERK_PAINT = null;
-  var ERK_LAGE = ['Lage bei Eintreffen', 'Objekt', 'Etage', 'Maßnahmen', 'Fahrzeuge', 'Absicherung'];
+  var ERK_LAGE = ['Lage bei Eintreffen', 'Objekt', 'Etage', 'Maßnahmen', 'Fahrzeuge', 'Absicherung', 'Geräte (HLF 10)'];
   /* v40: typische Gefahren der Lage antippen. In Lagemeldung und Bericht steht die Kurzform; '' = nur Hinweis, keine Gefahr */
   var GEF_K = { 'Gasdruckfedern': 'Gasdruckfedern und Airbags', 'Elektro / Hybrid': 'Hochvoltbatterie', 'Lagergut': 'Lagergut (Gasflaschen, Kraftstoffe)', 'Ein echter Brand ist möglich': 'Brand möglich', 'Löschanlagen': 'Löschanlage (Erstickungsgefahr)', 'Hochvolt bei Elektro- und Hybridfahrzeugen': 'Hochvolt', 'Verletzte': 'Weitere Verletzte im Umfeld möglich', 'Das Feuer läuft schnell mit dem Wind und bergauf': 'Schnelle Ausbreitung mit dem Wind', 'Hitze': 'Hitze, Rauch und Funkenflug', 'Fahrzeug fährt sich im Gelände fest': 'Festfahren im Gelände', 'Kunststoffbehälter schmelzen': 'Wegfliegende Deckel und Spraydosen', 'Kein Wasser in den Schornstein': 'Wasserdampf im Schornstein', 'Eigentum': '', 'Polizei sichert Spuren': '', 'Spuren und Tatort nicht verändern': '', 'Bisse': 'Bisse und Tritte des Tieres', 'Eigengefährdung durch Eis': 'Eis, Wasser oder Höhe', 'Eigengefährdung': 'Eigengefährdung an Wasser und Eis', 'Bus': 'Viele Personen im Bus', 'Viele Menschen': 'Viele Menschen, Panik', 'Schwere': 'Instabile Fahrzeuge', 'Hohe Fahrerkabine': 'Absturz an der Fahrerkabine', 'Eigensicherung': 'Aggressive oder verwirrte Personen', 'Belastung für Triebfahrzeugführer': 'Belastung für Betroffene und Einsatzkräfte', 'Bremsen': 'Bremsen, Akkus und Transformator', 'Erdgas steigt nach oben': 'Gasansammlung', 'Oberleitung': 'Oberleitung unter Spannung', 'Personen in oberen Geschossen gefährdet': 'Personen in oberen Geschossen' };
   function gefKurz(t) { var k = t.split(/[:,(]/)[0].trim(); return GEF_K[k] != null ? GEF_K[k] : k; }
@@ -3561,7 +3443,7 @@ body.glove .gbin button { min-height: 68px; }
     return c;
   }
   function secBesatzung(cfg, d) {
-    var c = card('sec-besatzung', 'Besatzung', 'Fahrzeug ' + fz() + ', Gruppe 1/8, neun Kräfte. Namen eintragen, Atemschutzgeräteträger (AGT) markieren. Oben am Reiter steht die Stärke wie in der FwDV: Führung / Mannschaft / Gesamt, dazu die AGT, zum Beispiel 1/4/5 · 2 AGT.');
+    var c = card('sec-besatzung', 'Besatzung', 'Namen antippen oder eintragen, Atemschutzgeräteträger (AGT) markieren.');
     /* Schnellauswahl: gespeicherte Namen antippen statt tippen */
     var inputs = {}, act = null, edit = false;
     var nbox = h('div', { class: 'chips' }), nst = h('span', { class: 'status', 'aria-live': 'polite' });
@@ -3649,16 +3531,6 @@ body.glove .gbin button { min-height: 68px; }
     if (b || (d.chk || {})['auto:bf']) a.splice(a.map(function (x) { return x[0]; }).indexOf('lm') + 1, 0, ['bf', 'Befehl erteilt', b ? b.t || true : '', 'sec-tagebuch']);
     return a;
   }
-  function ablCount(d) {
-    var cfg = CFG[S.mode], L = curLage(d), n = 0, t = 0;
-    var c = function (k) { t++; if (d.chk[k]) n++; };
-    if (L) L.vor.forEach(function (x, i) { c('tk:' + L.id + ':' + i); });
-    else cfg.list.forEach(function (g, gi) { g[1].forEach(function (x, ii) { c(S.mode + ':' + gi + ':' + ii); }); });
-    ablAuto(d).forEach(function (it) { t++; if (it[2] || d.chk['auto:' + it[0]]) n++; });
-    END_ITEMS.forEach(function (x, i) { t++; if (d.chk['end:' + i] || (i === 0 && d.ueK && ueOk(d))) n++; });
-    if (d.zf) cfg.zf.forEach(function (x, i) { c(S.mode + ':zf:' + i); });
-    return { n: n, t: t };
-  }
   function autoRow(d, it) {
     var k = 'auto:' + it[0], v = it[2], man = d.chk[k], done = !!(v || man);
     var b = h('button', { type: 'button', class: 'check', 'aria-pressed': done }, h('span', { class: 'box' }),
@@ -3671,7 +3543,7 @@ body.glove .gbin button { min-height: 68px; }
   }
   function secAblauf(cfg, d) {
     var L = curLage(d);
-    var c = card('sec-ablauf', 'Abarbeitung' + (L ? ': ' + L.name : ''), 'Eine Liste für die gewählte Lage: Vorgehen zum Abhaken und Hinweise. Punkte antippen: mit Uhrzeit abgehakt, nochmal tippen nimmt zurück. Punkte mit „auto“ hakt die App selbst ab. Taktik-Hinweise sind ein Entwurf aus allgemeinem Feuerwehrwissen – vom Kreisausbilder prüfen lassen.');
+    var c = card('sec-ablauf', 'Abarbeitung' + (L ? ': ' + L.name : ''), 'Punkt antippen: abgehakt mit Uhrzeit. Entwurf aus allgemeinem Feuerwehrwissen, vom Kreisausbilder prüfen lassen.');
     var tk = taktikBits(cfg, d);
     if (tk.chg) c.append(tk.chg);
     if (L) {
@@ -3689,10 +3561,15 @@ body.glove .gbin button { min-height: 68px; }
       });
     }
     var ab = h('div');
-    function drawAuto() { ab.textContent = ''; ablAuto(d).forEach(function (it) { ab.append(autoRow(d, it)); }); }
+    /* v42: läuft von selbst mit und steht als eigene Schritte in der Leiste unten – darum zugeklappt */
+    var abS = h('summary');
+    function drawAuto() {
+      var A = ablAuto(d), n = A.filter(function (it) { return it[2] || d.chk['auto:' + it[0]]; }).length + END_ITEMS.filter(function (t, i) { return d.chk['end:' + i] || (i === 0 && d.ueK && ueOk(d)); }).length;
+      abS.textContent = 'Führung und Dokumentation, läuft mit (' + n + ' von ' + (A.length + END_ITEMS.length) + ')';
+      ab.textContent = ''; A.forEach(function (it) { ab.append(autoRow(d, it)); });
+    }
     drawAuto(); ABL_HOOKS.push(drawAuto);
-    c.append(h('h3', { text: 'Führung und Dokumentation' }), ab);
-    c.append(h('h3', { text: 'Einsatzende' }), h('div', null, END_ITEMS.map(function (t, i) { return checkRow(d, 'end:' + i, t); })));
+    c.append(h('details', { class: 'more' }, abS, ab, h('div', null, END_ITEMS.map(function (t, i) { return checkRow(d, 'end:' + i, t); }))));
     var zfBox = h('div', { hidden: !d.zf }, h('h3', { text: 'Zusätzlich als Zugführer' }), cfg.zf.map(function (t, i) { return checkRow(d, S.mode + ':zf:' + i, t); }));
     var tog = h('button', { type: 'button', class: 'chip', style: 'margin-top:14px', 'aria-pressed': !!d.zf }, 'Zugführer-Block anzeigen');
     tog.onclick = function () { d.zf = !d.zf; tog.setAttribute('aria-pressed', d.zf); zfBox.hidden = !d.zf; save(); };
@@ -3844,7 +3721,7 @@ body.glove .gbin button { min-height: 68px; }
     brand: [['aus', 'Aus­ge­rückt', 1], ['an', 'Ein­ge­trof­fen', 1], ['abbr', 'Einsatz abge\u00adbro\u00adchen'], ['lm', 'Lage­mel­dung'], ['tr', 'Trupp geht vor'], ['wm', 'Wasser marsch', 1], ['pr', 'Person gerettet'], ['uk', 'Feuer unter Kon­trolle', 1], ['fa', 'Feuer aus', 1], ['nf', 'Nach­for­de­rung'], ['ende', 'Einsatz­ende', 1], ['ge', 'Einsatz­bereit im Geräte­haus', 1]],
     thl: [['aus', 'Aus­ge­rückt', 1], ['an', 'Ein­ge­trof­fen', 1], ['abbr', 'Einsatz abge\u00adbro\u00adchen'], ['lm', 'Lage­mel­dung'], ['pb', 'Person befreit'], ['pu', 'Patient über­geben'], ['bg', 'Betriebs­stoffe ge­bunden', 1], ['ff', 'Fahrbahn frei', 1], ['nf', 'Nach­for­de­rung'], ['ende', 'Einsatz­ende', 1], ['ge', 'Einsatz­bereit im Geräte­haus', 1]]
   };
-  var EV_TXT = { aus: 'Ausgerückt (Einsatz übernommen)', an:'Eingetroffen an der Einsatzstelle', wm: 'Wasser marsch', pr: 'Person gerettet', uk: 'Feuer unter Kontrolle', fa: 'Feuer aus', ende: 'Einsatzende', pb: 'Person befreit und an Rettungsdienst übergeben', pu: 'Patient an Rettungsdienst übergeben', bg: 'Betriebsstoffe gebunden', ff: 'Fahrbahn freigegeben', ge: 'Einsatzbereit im Gerätehaus (Status 2)' };
+  var EV_TXT = { aus: 'Ausgerückt (Einsatz übernommen)', an:'Eingetroffen an der Einsatzstelle', wm: 'Wasser marsch', pr: 'Person gerettet', uk: 'Feuer unter Kontrolle', fa: 'Feuer aus', ende: 'Einsatzende', pb: 'Person befreit', pu: 'Patient an Rettungsdienst übergeben', bg: 'Betriebsstoffe gebunden', ff: 'Fahrbahn freigegeben', ge: 'Einsatzbereit im Gerätehaus (Status 2)' };
   /* v35: Funkstatus zum Ereignis (FMS), steht auf der Kachel; „Einsatzbereit im Gerätehaus“ erscheint erst nach Einsatzende */
   var EV_ST = { aus: 3, an: 4, ge: 2 };
   function evEnded(d) { return !!String((d.f || {}).ende || '').trim() || evList(d, 'ge').length > 0; }
@@ -3978,10 +3855,13 @@ body.glove .gbin button { min-height: 68px; }
     },
     pb: function (d) {
       var pn = d.pn || {}, ek = pn['eingeklemmt'] || 0;
-      return [h('p', { class: 'sub', style: 'margin:0', text: 'Befreit bisher: ' + (pn['befreit / an RD übergeben'] || 0) + (ek ? '. Noch eingeklemmt: ' + ek : '') + '. Ergebnis „Person gerettet“ und Verletzte trägt die App ein.' }),
-        evBtns([['Personen ansehen oder ändern', function () { openOnly('sec-gefahr'); }]])];
+      return [h('p', { class: 'sub', style: 'margin:0', text: 'Befreit bisher: ' + (pn['befreit / an RD übergeben'] || 0) + (ek ? '. Noch eingeklemmt: ' + ek : '') + '. Ergebnis „Person gerettet“ trägt die App ein.' }),
+        evBtns([evList(d, 'pu').length >= (pn['befreit / an RD übergeben'] || 0) ? null : ['An Rettungsdienst übergeben', function () { evFire(d, ['pu', 'Patient übergeben'], EV_REDRAW); }], ['Personen ansehen oder ändern', function () { openOnly('sec-gefahr'); }]].filter(Boolean))];
     },
-    pu: function () { return []; },
+    pu: function (d) {
+      var pn = d.pn || {}, k = pn['eingeklemmt'] > 0 ? 'eingeklemmt' : pn['eingeschlossen'] > 0 ? 'eingeschlossen' : ''; if (!k) return [];
+      return [h('p', { class: 'sub', style: 'margin:0', text: 'Noch eingetragen: ' + pn[k] + ' ' + k + '. War diese Person darunter?' }), evBtns([['Ja, auch befreit', function () { evFire(d, ['pb', 'Person befreit'], EV_REDRAW); }]])];
+    },
     ge: function () { return [evBtns([['Zum Bericht', function () { openOnly('sec-abschluss'); }]])]; },
     bg: function (d, cfg) {
       return [h('p', { class: 'sub', style: 'margin:0', text: 'Wie viel Bindemittel? (geht ins Verbrauchsmaterial)' })].concat(cfg.verbrauch.filter(function (v) { return /Ölbinde|Bindevlies/.test(v[0]); }).map(function (v) { return vbStepper(d, v); }),
@@ -4000,7 +3880,7 @@ body.glove .gbin button { min-height: 68px; }
   };
   var EV_REDRAW = null;
   /* v38: Ein Tipp erledigt alles, was dazugehört: Ereignis → Punkt im Vorgehen der Lage (Zählung ab 0) */
-  var AUTO_EV = { vu: { pb: [7], pu: [7] }, vuo: { bg: [5] }, oel: { bg: [3] }, baum: { ff: [5] } };
+  var AUTO_EV = { vu: { pu: [7] }, vuo: { bg: [5] }, oel: { bg: [3] }, baum: { ff: [5] } };
   function autoTick(d, en, ix) {
     var L = curLage(d); if (!L || !ix) return;
     ix.forEach(function (i) { var id = 'tk:' + L.id + ':' + i; if (d.chk[id]) return; d.chk[id] = en.t; (d.chA || (d.chA = {}))[id] = 1; (en.ak || (en.ak = [])).push(id); });
@@ -4024,14 +3904,14 @@ body.glove .gbin button { min-height: 68px; }
     if (id === 'tr' || (e[2] && evInfo(d, id, 1).done)) { EVQ = EVQ === id ? null : id; draw(); return; }
     /* Zwei einmalige Zeit-Ereignisse kurz hintereinander (Prellen, Doppeltipp nach dem Weiterspringen) – zweites ignorieren */
     if (e[2]) { var tn = Date.now(); if (tn - EVF_T < 1500) return; EVF_T = tn; }
-    var un = snapUndo();
+    
     var en = { t: nowT(), x: EV_TXT[id] || e[1], ev: id };
     if (EV_TF[id] && !String(d.f[id] || '').trim()) { d.f[id] = en.t; en.k = id; evTimeInputs(id, en.t); }
     if (id === 'pr') { pnAdd(d, 'gerettet', 1); en.pm = pnFrom(d, ['vermisst', 'in Gefahr']); en.x += ' (insgesamt ' + d.pn['gerettet'] + ')'; }
     if (id === 'pb') { pnAdd(d, 'befreit / an RD übergeben', 1); en.pm = pnFrom(d, ['eingeklemmt', 'eingeschlossen']); en.x += ' (insgesamt ' + d.pn['befreit / an RD übergeben'] + ')'; }
     if (id === 'fa' && chipSet(d, 'Ergebnis', 'Feuer aus')) en.fx = 1;
     if (id === 'pu') chipSet(d, 'Verletzte', 'Rettungsdienst übernommen');
-    if (!(id === 'pb' && ((d.pn || {})['eingeklemmt'] > 0 || (d.pn || {})['eingeschlossen'] > 0))) { var La = curLage(d); autoTick(d, en, La && (AUTO_EV[La.id] || {})[id]); }
+    if (!(id === 'pu' && ((d.pn || {})['eingeklemmt'] > 0 || (d.pn || {})['eingeschlossen'] > 0))) { var La = curLage(d); autoTick(d, en, La && (AUTO_EV[La.id] || {})[id === 'pb' && evList(d, 'pu').length && !((d.pn || {})['eingeklemmt'] > 0 || (d.pn || {})['eingeschlossen'] > 0) ? 'pu' : id]); }
     d.diary.push(en);
     EVQ = id;
     try { if (S.vib !== false && navigator.vibrate) navigator.vibrate(35); } catch (e2) { /* kein Vibrieren */ }
@@ -4039,13 +3919,6 @@ body.glove .gbin button { min-height: 68px; }
     /* v30: keine Leiste mehr nach einem Ereignis (Uhrzeit steht auf der Kachel und im Tagebuch) */
     /* v24: Eingetroffen → Reiter „Vor Ort“ (die Ereignis-Leiste mit den Folgefragen steht dort auch) */
     if (id === 'an') autoTab('vo', true);
-  }
-  function evUndo(d, id) {
-    var E = evList(d, id), en = E[E.length - 1]; if (!en) return;
-    d.diary.splice(d.diary.indexOf(en), 1);
-    if (en.k && d.f[en.k] === en.t) { d.f[en.k] = ''; evTimeInputs(en.k, ''); }
-    evGone(d, en);
-    EVQ = null; evRefresh();
   }
   function evPanel(d, e, draw) {
     var id = e[0], cfg = CFG[S.mode], info = evInfo(d, id, e[2]), has = id !== 'tr' && evList(d, id).length > 0;
@@ -4065,7 +3938,7 @@ body.glove .gbin button { min-height: 68px; }
       /* Anfahrt: nur Ausgerückt, Eingetroffen, Nachforderung. Nach dem Eintreffen die übrigen Ereignisse. */
       var an = arrived(d), en = evEnded(d);
       list = all.filter(function (e) { if (d.abbr) return e[0] === 'abbr' || e[0] === 'ge'; if (e[0] === 'abbr') return !an; if (e[0] === 'ge') return en; return an ? e[0] !== 'aus' : ['aus', 'an', 'nf'].indexOf(e[0]) >= 0; }); var ab0 = !!d.abbr;
-      box.append(h('div', { class: 'evh' }, h('b', { text: d.abbr ? 'Einsatz abgebrochen' : an ? 'Was passiert gerade?' : 'Anfahrt' }), h('span', { text: d.abbr ? 'Weiter mit dem Bericht. Zum Ändern oder Zurücknehmen antippen.' : an ? 'Antippen: Eintrag mit Uhrzeit, die App fragt nur das Nötige nach.' : '„Ausgerückt“ beim Losfahren, „Eingetroffen“ an der Einsatzstelle. Danach erscheinen die übrigen Ereignisse.' })));
+      box.append(h('div', { class: 'evh' }, h('b', { text: d.abbr ? 'Einsatz abgebrochen' : an ? 'Was passiert gerade?' : 'Anfahrt' }), h('span', { text: d.abbr ? 'Weiter mit dem Bericht. Zum Ändern oder Zurücknehmen antippen.' : an ? '' : '„Ausgerückt“ beim Losfahren, „Eingetroffen“ an der Einsatzstelle. Danach erscheinen die übrigen Ereignisse.' })));
       var grid = h('div', { class: 'evg' }), refs = [];
       list.forEach(function (e) {
         var tx = h('span', { class: 'evt' });
@@ -4088,7 +3961,7 @@ body.glove .gbin button { min-height: 68px; }
     return w;
   }
   function secTagebuch(cfg, d) {
-    var c = card('sec-tagebuch', 'Einsatztagebuch', 'Was wurde getan? Frei schreiben, jeder Eintrag bekommt die Uhrzeit; Ereignisse aus der Leiste oben landen ebenfalls hier. Neueste oben. Darunter der Gesamtverlauf des Einsatzes.', true);
+    var c = card('sec-tagebuch', 'Einsatztagebuch', 'Was wurde getan? Schreiben oder sprechen, die Uhrzeit kommt dazu. Neueste oben.', true);
     var list = h('div');
     c.append(h('h3', { text: 'Foto oder Video zum Eintrag' }), mediaBar(d));
     function renderList() {
@@ -4124,16 +3997,15 @@ body.glove .gbin button { min-height: 68px; }
       d.diary.push(en); save(); upd(); renderList();
     }
     listHooks.push(renderList);
-    c.append(h('p', { class: 'sub', style: 'margin:0 0 10px' }, 'Ereignisse wie „Eingetroffen“, „Wasser marsch“ oder „Einsatzende“ oben in der Leiste „Was passiert gerade?“ antippen. ',
-      h('button', { type: 'button', class: 'mini', onclick: function () { goTo('evbar'); } }, 'Zur Leiste'), ' Hier frei schreiben:'));
-    var free = h('input', { type: 'text', placeholder: 'Eigene Meldung oder Maßnahme', 'aria-label': 'Eigene Meldung', onkeydown: function (e) { if (e.key === 'Enter') go.click(); } });
-    var go = h('button', { type: 'button', class: 'go', onclick: function () { var tx = free.value.trim(); if (!tx) return; var un = snapUndo(); addEntry(tx); free.value = ''; toast('Eingetragen: ' + tx, un); } }, 'Eintragen');
+    var free = h('input', { type: 'text', placeholder: 'Eigene Meldung oder Maßnahme', 'aria-label': 'Eigene Meldung', value: d.tbDraft || '', oninput: function () { d.tbDraft = free.value; save(); }, onkeydown: function (e) { if (e.key === 'Enter') go.click(); } });
+    var go = h('button', { type: 'button', class: 'go', onclick: function () { var tx = free.value.trim(); if (!tx) return; delete d.tbDraft; free.value = ''; addEntry(tx); toast('Eingetragen: ' + tx); } }, 'Eintragen');
     var mic = h('button', { type: 'button', class: 'mic', 'aria-label': 'Eintrag sprechen', title: 'Eintrag sprechen', onclick: speakDiary }, icon('mic', 24));
     c.append(h('div', { class: 'addrow' }, mic, free, go), list);
     renderList();
-    c.append(h('h3', { text: 'Gesamtverlauf des Einsatzes' }), h('p', { class: 'sub', text: 'Alles, was im Protokoll mit Uhrzeit eingetragen ist, von Alarm bis Einsatzende, nach Uhrzeit geordnet (von oben nach unten, älteste zuerst).' }));
-    var vl = h('div', { class: 'verlauf' });
-    c.append(vl);
+    /* v42: zugeklappt (die Einträge stehen schon darüber) und nur gezeichnet, wenn er offen und sichtbar ist – sonst bremst er jedes Tippen */
+    var vl = h('div', { class: 'verlauf' }), vT = null;
+    var vD = h('details', { class: 'more vld', open: !!S.vlOpen, ontoggle: function () { if (!!S.vlOpen !== vD.open) { S.vlOpen = vD.open; save(); } if (vD.open) drawV(); } }, h('summary', { text: 'Gesamtverlauf des Einsatzes' }), h('p', { class: 'sub', text: 'Alles mit Uhrzeit von Alarm bis Einsatzende, älteste zuerst.' }), vl);
+    c.append(vD);
     /* EPF 2: Verlauf als Zeitleiste mit Symbolen und Filter */
     var VIC = { 'Einsatzdaten': 'now', 'Atemschutz': 'sec-atem', 'Lagemeldung': 'sec-lage', 'Medien': 'sec-medien', 'Nachforderung': 'sec-nachf', 'Tagebuch': 'sec-tagebuch', 'Abarbeitung': 'sec-ablauf', 'Funk': 'sec-funk', 'Hygiene': 'sec-verbrauch','Unfall': 'sec-gefahr', 'Bahn': 'sec-gefahr' };
     var vf = h('div', { class: 'chips vfilt', role: 'group', 'aria-label': 'Verlauf filtern' });
@@ -4152,7 +4024,8 @@ body.glove .gbin button { min-height: 68px; }
         vl.append(h('div', { class: 'vrow tl' }, h('span', { class: 'vt', text: v.t }), h('span', { class: 'vdot' }, icon(VIC[v.k] || 'sec-tagebuch', 18)), h('span', { class: 'vx' }, h('span', { text: v.x }), h('small', { class: 'vk', text: v.k }))));
       });
     }
-    verlaufRedraw = drawV; drawV();
+    verlaufRedraw = function () { if (!vD.open || !vD.isConnected) return; clearTimeout(vT); vT = setTimeout(function () { if (vD.isConnected && vD.offsetHeight) drawV(); }, 600); };
+    if (vD.open) drawV();
     return c;
   }
   /* Atemschutzgeräteträger aus der Besatzung; die zum Trupp passenden Funktionen (z. B. ATF/ATM beim Angriffstrupp) zuerst */
@@ -4243,7 +4116,7 @@ body.glove .gbin button { min-height: 68px; }
       drawQuick();
     }
     /* EPF 2: Schnell-Eingabe für den gewählten Trupp – Druck antippen statt drehen */
-    function qDone(msg, un) { try { if (navigator.vibrate && S.vib !== false) navigator.vibrate(40); } catch (e) { /* kein Vibrieren */ } QMSG = { t: Date.now(), x: msg }; save(); render(); if (un) toast(msg, un); }
+    function qDone(msg, un) { try { if (navigator.vibrate && S.vib !== false) navigator.vibrate(40); } catch (e) { /* kein Vibrieren */ } QMSG = { t: Date.now(), x: msg }; save(); render(); if (un) toast(msg); }
     function pBtns(from, n, rzv, onPick) {
       var g = h('div', { class: 'atpg' });
       for (var i = 0; i < n; i++) {
@@ -4275,7 +4148,7 @@ body.glove .gbin button { min-height: 68px; }
           }));
         } else {
           quick.append(h('p', { class: 'atqt', text: 'Anfangsdruck ' + Math.min.apply(null, bq) + ' bar. Tippen, sobald der Trupp angeschlossen ist – die Uhr startet dann.' }));
-          acts.append(h('button', { type: 'button', class: 'btn atgo', onclick: function () { var un = snapUndo(); o.a = nowT(); qDone(tp[1] + ': angeschlossen um ' + o.a + ' mit ' + Math.min.apply(null, bq) + ' bar – Überwachung läuft', un); } }, 'Angeschlossen – Uhr starten'));
+          acts.append(h('button', { type: 'button', class: 'btn atgo', onclick: function () { o.a = nowT(); o.aA = o.a; o.aMs = Date.now(); qDone(tp[1] + ': angeschlossen um ' + o.a + ' mit ' + Math.min.apply(null, bq) + ' bar – Überwachung läuft'); } }, 'Angeschlossen – Uhr starten'));
           acts.append(h('button', { type: 'button', class: 'btn ghost', onclick: function () { o.bf = ''; o.bm = ''; qDone(tp[1] + ': Anfangsdruck zurückgesetzt'); } }, 'Druck ändern'));
         }
       } else if (s.run) {
@@ -4285,9 +4158,9 @@ body.glove .gbin button { min-height: 68px; }
           o.zw.push({ t: nowT(), p: String(v), q: 1 });
           qDone(tp[1] + ': ' + v + ' bar um ' + nowT() + (s.rzv != null && v <= s.rzv ? ' – RÜCKZUG einleiten!' : ''));
         }));
-        if (o.h == null || o.h === '') acts.append(h('button', { type: 'button', class: 'btn', disabled: lp == null || !o.zw.length ? true : null, onclick: function () { var un = snapUndo(); o.h = String(lp); if (!String(o.ht || '').trim()) o.ht = nowT(); qDone(tp[1] + ': Einsatzziel um ' + o.ht + ' mit ' + lp + ' bar – Rückzugsdruck wird berechnet', un); } }, 'Ziel erreicht' + (lp != null && o.zw.length ? ' (' + lp + ' bar)' : '')));
-        if (!String(o.r || '').trim()) acts.append(h('button', { type: 'button', class: 'btn', onclick: function () { var un = snapUndo(); o.r = nowT(); qDone(tp[1] + ': Rückzug um ' + o.r, un); } }, 'Rückzug'));
-        acts.append(h('button', { type: 'button', class: 'btn', onclick: function () { var un = snapUndo(); o.e = nowT(); qDone(tp[1] + ': Ende um ' + o.e + '. Jetzt Enddruck antippen.', un); } }, 'Trupp raus (Ende)'));
+        if (o.h == null || o.h === '') acts.append(h('button', { type: 'button', class: 'btn', disabled: lp == null || !o.zw.length ? true : null, onclick: function () { o.h = String(lp); if (!String(o.ht || '').trim()) o.ht = nowT(); qDone(tp[1] + ': Einsatzziel um ' + o.ht + ' mit ' + lp + ' bar – Rückzugsdruck wird berechnet'); } }, 'Ziel erreicht' + (lp != null && o.zw.length ? ' (' + lp + ' bar)' : '')));
+        if (!String(o.r || '').trim()) acts.append(h('button', { type: 'button', class: 'btn', onclick: function () { o.r = nowT(); qDone(tp[1] + ': Rückzug um ' + o.r); } }, 'Rückzug'));
+        acts.append(h('button', { type: 'button', class: 'btn', onclick: function () { o.e = nowT(); qDone(tp[1] + ': Ende um ' + o.e + '. Jetzt Enddruck antippen.'); } }, 'Trupp raus (Ende)'));
         var lz = o.zw[o.zw.length - 1];
         if (lz && lz.q) acts.append(h('button', { type: 'button', class: 'btn ghost', onclick: function () { o.zw.pop(); qDone('Abfrage ' + lz.t + ' (' + lz.p + ' bar) zurückgenommen'); } }, 'Letzte Abfrage zurück'));
       } else if (!String(o.ef || '').trim() && !String(o.em || '').trim()) {
@@ -4320,7 +4193,6 @@ body.glove .gbin button { min-height: 68px; }
       var aufFree = h('div', null, labeled('Eigener Auftrag oder Ergänzung (selbst schreiben)', textField('Eigener Auftrag ' + tp[1], o, 'ax', { ph: 'z. B. Person im 1. OG suchen' })));
       var atf = timeField('Anschließen Uhrzeit ' + tp[1], o, 'a'), etf = timeField('Ende Uhrzeit ' + tp[1], o, 'e'), rtf = timeField('Rückzug Uhrzeit ' + tp[1], o, 'r'), htf = timeField('Einsatzziel Uhrzeit ' + tp[1], o, 'ht');
       function setTime(key, tfBox) { if (String(o[key] || '').trim()) return; o[key] = nowT(); var ti = tfBox.querySelector('input'); if (ti) ti.value = o[key]; save(); }
-      function lowest() { var v = null; o.zw.forEach(function (z) { var p = zwP(z); if (p != null) v = p; }); if (v == null) v = atZiel(o); if (v == null) { var b = [num(o.bf), num(o.bm)].filter(function (x) { return x != null; }); if (b.length) v = Math.min.apply(null, b); } return v == null ? 300 : Math.round(v / 10) * 10; }
       function calc() {
         var a = mins(o.a), e = mins(o.e), now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
         var lastT = a; o.zw.forEach(function (z) { if (mins(z.t) != null) lastT = mins(z.t); });
@@ -4418,8 +4290,8 @@ body.glove .gbin button { min-height: 68px; }
         var miss = PERS.filter(function (pp) { return !String(o['n' + pp[0]] || '').trim(); }).map(function (pp) { return pp[1]; });
         if (miss.length) { toast('Erst Namen eintragen: ' + miss.join(' und ') + '.'); return; }
         if (begMin() == null) { toast('Erst den Anfangsdruck eintragen.'); return; }
-        var un = snapUndo(); o.a = nowT(); var ti = atf.querySelector('input'); if (ti) ti.value = o.a; save(); upd();
-        toast(tp[1] + ': angeschlossen um ' + o.a + ' – Überwachung läuft.', un);
+        o.a = nowT(); o.aA = o.a; o.aMs = Date.now(); var ti = atf.querySelector('input'); if (ti) ti.value = o.a; save(); upd();
+        toast(tp[1] + ': angeschlossen um ' + o.a + ' – Überwachung läuft.');
       } }, 'Angeschlossen – Überwachung starten');
       var goBox = h('div', { class: 'tools', style: 'margin-top:8px;flex-wrap:wrap' }, goBtn, goHint);
       var atfBox = h('div', { class: 'fields', style: 'margin-top:8px' }, labeled('Uhrzeit Anschließen (bei Bedarf korrigieren)', atf));
@@ -4602,11 +4474,13 @@ body.glove .gbin button { min-height: 68px; }
     var lim = new Date(); lim.setHours(0, 0, 0, 0); lim.setDate(lim.getDate() - KEEP_DAYS);
     var n = 0;
     S.arch = (S.arch || []).filter(function (a) {
-      if (archDate(a) >= lim) return true;
+      /* v42: Frist ab der Ablage, nicht ab dem getippten Datum (vertipptes Jahr oder nacherfasster Einsatz wäre sonst sofort weg) */
+      var ab = new Date(a.at || NaN); if (isNaN(ab)) ab = archDate(a);
+      if (ab >= lim) return true;
       ((a.e && a.e.media) || []).forEach(function (m) { mDel(m.id); }); n++; return false;
     });
     if (Array.isArray(S.drArch)) S.drArch = S.drArch.filter(function (d) {
-      var m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(String((d && d.f && d.f.datum) || '')), dt = m ? new Date(+m[3], +m[2] - 1, +m[1]) : new Date((d && d.at) || Date.now());
+      var m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(String((d && d.f && d.f.datum) || '')), dt = new Date((d && d.at) || NaN); if (isNaN(dt)) dt = m ? new Date(+m[3], +m[2] - 1, +m[1]) : new Date();
       if (isNaN(dt) || dt >= lim) return true; n++; return false;
     });
     return n;
@@ -4620,7 +4494,24 @@ body.glove .gbin button { min-height: 68px; }
     archTrim();
   }
   /* ---------- Archiv: eigene Seite mit Jahresübersicht, Suche und Berichten ---------- */
-  function archNorm(e) { var f0 = fresh(); e = e || {}; Object.keys(f0).forEach(function (k) { if (e[k] == null) e[k] = f0[k]; }); return e; }
+  /* v42: auch falsche Typen und leere Listeneinträge ausbessern, damit beschädigte Daten nicht die ganze Seite leeren */
+  function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  function archNorm(e) {
+    var f0 = fresh(); if (!isObj(e)) e = {};
+    Object.keys(f0).forEach(function (k) {
+      var a = e[k], b = f0[k];
+      if (a == null) { e[k] = b; return; }
+      if (Array.isArray(b)) { if (!Array.isArray(a)) e[k] = b; else if (k !== 'ab' && !a.every(isObj)) e[k] = a.filter(isObj); }
+      else if (isObj(b)) { if (!isObj(a)) e[k] = Array.isArray(a) && !a.length ? b : isObj(a) ? a : b; }
+      else if (typeof b === 'string' && typeof a !== 'string') e[k] = String(a);
+    });
+    if (e.ab.length < 3 || !e.ab.every(isObj)) e.ab = [0, 1, 2].map(function (i) { return isObj(e.ab[i]) ? e.ab[i] : {}; });
+    ['nu', 'lh', 'nt'].forEach(function (k) { if (e[k] != null && !(Array.isArray(e[k]) && e[k].every(isObj))) e[k] = Array.isArray(e[k]) ? e[k].filter(isObj) : []; });
+    Object.keys(e.c).forEach(function (k) { if (!Array.isArray(e.c[k])) e.c[k] = e.c[k] == null || typeof e.c[k] === 'object' ? [] : [String(e.c[k])]; });
+    ['crew', 'at'].forEach(function (g) { Object.keys(e[g]).forEach(function (k) { if (e[g][k] == null) delete e[g][k]; }); });
+    e.diary.concat(e.lage).forEach(function (x) { if (typeof x.x !== 'string') x.x = x.x == null ? '' : String(x.x); if (typeof x.t !== 'string') x.t = x.t == null ? '' : String(x.t); });
+    return e;
+  }
   /* Datum des Einsatzes: aus dem Feld „Datum“, sonst Zeitpunkt der Ablage */
   function archDate(a) {
     var m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String((a.e && a.e.f && a.e.f.datum) || '').trim());
@@ -4669,12 +4560,12 @@ body.glove .gbin button { min-height: 68px; }
   function epfImport(btn) {
     var neu = epfNew(); if (!neu.length) return;
     btn.disabled = true; btn.textContent = 'Wird übernommen …';
-    var un = snapUndo(), copy = JSON.parse(JSON.stringify(neu)), ids = [];
+    var copy = JSON.parse(JSON.stringify(neu)), ids = [];
     copy.forEach(function (a) { ((a.e && a.e.media) || []).forEach(function (m) { if (m && m.id) ids.push(m.id); }); });
     epfMediaCopy(ids).then(function (nf) {
       S.arch = (S.arch || []).concat(copy).sort(function (a, b) { return new Date(b.at) - new Date(a.at); }).slice(0, ARCH_MAX);
-      save(); render(); un.mark();
-      toast(copy.length + (copy.length === 1 ? ' Einsatz' : ' Einsätze') + ' aus EPF übernommen' + (nf ? ', ' + nf + ' Fotos' : ''), un, 10000);
+      save(); render();
+      toast(copy.length + (copy.length === 1 ? ' Einsatz' : ' Einsätze') + ' aus EPF übernommen' + (nf ? ', ' + nf + ' Fotos' : ''), null, 10000);
     });
   }
   function epfImportBox() {
@@ -5000,7 +4891,6 @@ body.glove .gbin button { min-height: 68px; }
     brand: ['Löschwasser-Tank gefüllt', 'Atemschutzgeräte, Flaschen und Masken getauscht', 'Schläuche getauscht', 'Verbrauchsmaterial ergänzt, Geräte verlastet'],
     thl: ['Rettungsgeräte geprüft, Akkus geladen', 'Bindemittel und Verbrauchsmaterial ergänzt', 'Geräte gereinigt und verlastet', 'Tank gefüllt, Fahrzeug betankt']
   };
-  function ebItems() { return EB[S.mode] || EB.brand; }
   /* Einsatzstellenhygiene nach DGUV Information 205-035 */
   var HYG = {
     brand: ['Verschmutzte Einsatzkleidung an der Einsatzstelle ausgezogen und verpackt (Schwarz-Weiß-Trennung)', 'Hände, Gesicht und Hals an der Einsatzstelle gereinigt', 'Keine verschmutzte Kleidung im Mannschaftsraum, Kleidung zur Reinigung gegeben, nach dem Einsatz duschen'],
@@ -5028,6 +4918,10 @@ body.glove .gbin button { min-height: 68px; }
     out.push([has('el'), 'Einsatzleiter', 'fl:sec-abschluss|Einsatzleiter (Abschluss)']);
     out.push([crewCount(d).total > 0, 'Besatzung (Namen)', 'sec-besatzung']);
     if (!ab && !kl) out.push([erkPers(d), 'Personen (auch „keine“)', 'erk:0']);
+    if (!ab && !kl) out.push([!!(massTxt(d) || lmZeile(d, ['Bisher getan', 'Maßnahmen eingeleitet'])), 'Maßnahmen (was wurde getan?)', 'erk:1']);
+    /* v42: am Ende noch jemand vermisst oder eingeklemmt? */
+    ['vermisst', 'eingeklemmt', 'eingeschlossen', 'in Gefahr'].forEach(function (k) { var n = +((d.pn || {})[k] || 0); if (n > 0) out.push([false, 'Noch ' + n + ' ' + k + ' – Verbleib klären', 'erk:0']); });
+    if (String(d.tbDraft || '').trim()) out.push([false, 'Angefangener Tagebucheintrag', 'sec-tagebuch']);
     (d.nu || []).forEach(function (u, i) { if ((u.s || 0) === 2 && !String(u.b || '').trim() && (u.w || !u.src || /DLK|Atemschutz|Wasserförd|Feuerwehr/.test(u.src))) out.push([false, 'Stärke: ' + ([u.w, u.fz].filter(Boolean).join(' ') || u.src || 'Einheit ' + (i + 1)), 'fl:sec-nachf|Besatzung ' + (i + 1)]); });
     (d.diary || []).forEach(function (e) { if (e.au && e.x === AU_TXT) out.push([false, 'Sprachnotiz von ' + e.t + ' abtippen', 'sec-tagebuch']); });
     var erg = (d.c || {})['Ergebnis'] || [], vl = (d.c || {})['Verletzte'] || [];
@@ -5043,13 +4937,13 @@ body.glove .gbin button { min-height: 68px; }
     TRUPPS.forEach(function (tp) { var o = (d.at || {})[tp[0]]; if (o && o.a && !o.e) out.push([false, tp[1] + ' noch unter Atemschutz (Ende fehlt)', 'at:' + tp[0]]); });
     (d.nu || []).forEach(function (u) { if ((u.s || 0) < 2) out.push([false, ([u.w, u.fz].filter(Boolean).join(' ') || u.src || 'Einheit') + ': ' + ((u.s || 0) === 1 ? 'noch auf dem Weg' : 'noch nicht alarmiert'), 'sec-nachf']); });
     if (!ab) out.push([lmEnde(d), 'Meldung Einsatzende an die Leitstelle', 'lm-ende']);
-    if (!ab && !kl) { var ac = ablCount(d); out.push([ac.n >= ac.t || !!d.ablF, d.ablF ? 'Abarbeitung fertig gemeldet' : 'Abarbeitung: ' + ac.n + ' von ' + ac.t + ' abgehakt', 'sec-ablauf']); }
+    if (!ab && !kl) { var ac = vorCount(d); out.push([ac.n >= ac.t || !!d.ablF, d.ablF ? 'Abarbeitung fertig gemeldet' : 'Abarbeitung: ' + ac.n + ' von ' + ac.t + ' abgehakt', 'sec-ablauf']); }
     /* v29: Prüfpunkt „Einsatzbericht verschickt“ entfernt (Maik) */
     return out;
   }
   function absGo(t) {
     if (/^abs-/.test(t)) { goTo(t); return; }
-    if (t === 'erk:0') { openOnly('sec-gefahr'); if (ERK_SHOW) ERK_SHOW(0); return; }
+    if (/^erk:/.test(t)) { openOnly('sec-gefahr'); if (ERK_SHOW) ERK_SHOW(+t.slice(4)); return; }
     if (t === 'lab:Ergebnis') { var lb = Array.prototype.filter.call(document.querySelectorAll('#sec-abschluss .lab'), function (x) { return x.textContent === 'Ergebnis'; })[0]; if (lb) lb.scrollIntoView({ block: 'center' }); return; }
     if (/^fl:/.test(t)) {
       var q = t.slice(3).split('|'); if (q[0] !== 'sec-abschluss') openSub(q[0]);
@@ -5311,7 +5205,7 @@ body.glove .gbin button { min-height: 68px; }
       })(d.lage[k], k);
     }
     listHooks.push(renderList);
-    function sinceLast() {
+    function sinceLast(ende) {
       var mm = function (x) { var p = String(x || '').split(':'); return +p[0] * 60 + +p[1] + (+p[2] || 0) / 60; };
       var a0 = /^\d{1,2}:\d{2}(:\d{2})?$/.test(d.f.alarm || '') ? mm(d.f.alarm) : null;
       var rel = function (x) { var m = mm(x); return a0 != null && m < a0 - 60 ? m + 1440 : m; };
@@ -5321,11 +5215,11 @@ body.glove .gbin button { min-height: 68px; }
       /* v27: auch Einträge in derselben Minute wie die letzte Meldung (sonst gehen sie verloren) */
       var lastTxt = last ? (d.lage || []).filter(function (e) { return e.t === last; }).map(function (e) { return e.x || ''; }).join('\n') : '';
       var lines = verlauf(cfg, d).filter(function (v) {
-        if (skip[v.k] || /Zwischenabfrage|^Einsatz angelegt|^Alarmierung/.test(v.x)) return false;
+        if (skip[v.k] || (ende && v.k === 'Abarbeitung') || /^Abarbeitung fertig|Zwischenabfrage|^Einsatz angelegt|^Alarmierung/.test(v.x)) return false;
         if (last == null) return true;
         if (rel(v.t) === rel(last)) return lastTxt.indexOf(v.x) < 0;
         return rel(v.t) > rel(last);
-      }).map(function (v) { return v.t + ' ' + v.x; });
+      }).map(function (v) { return v.t + (v.k === 'Abarbeitung' ? ' erledigt: ' : ' ') + v.x; });
       /* Übergabe ohne Uhrzeit (nur „übergeben an“ ausgefüllt) trotzdem melden, solange sie in keiner Meldung stand */
       var ueb = String(d.f.ueb || '').trim();
       if (ueb && !/^\d{1,2}:\d{2}(:\d{2})?$/.test(d.f.uebt || '') && !(d.lage || []).some(function (e) { return (e.x || '').indexOf(ueb) >= 0; })) lines.push('Einsatzstelle übergeben an ' + ueb);
@@ -5352,9 +5246,11 @@ body.glove .gbin button { min-height: 68px; }
       var out = [];
       t[2].forEach(function (k) {
         var must = k.charAt(0) === '!'; if (must) k = k.slice(1);
-        out.push({ k: k, l: k, v: map[k] || '', must: must });
+        /* v42: Personen notfalls aus der letzten Meldung */
+        var alt = k === 'Personen' && !map[k] ? lmZeile(d, ['Personen']) : '';
+        out.push({ k: k, l: k, v: map[k] || alt, must: must, alt: !!alt });
         /* v23: Folgemeldung – was seit der letzten Lagemeldung passiert ist (aus dem Verlauf) */
-        if (k === 'Lage jetzt' || (k === 'Ergebnis' && d.lage.length)) { var nw = sinceLast(); if (nw.lines.length) out.push({ k: '_neu', l: 'Neu seit ' + nw.from, v: nw.lines.map(function (l) { return '- ' + l; }).join('\n') }); }
+        if (k === 'Lage jetzt' || (k === 'Ergebnis' && d.lage.length)) { var nw = sinceLast(k === 'Ergebnis'); if (nw.lines.length) out.push({ k: '_neu', l: 'Neu seit ' + nw.from, v: nw.lines.map(function (l) { return '- ' + l; }).join('\n') }); }
       });
       return out;
     }
@@ -5380,12 +5276,14 @@ body.glove .gbin button { min-height: 68px; }
       var w = RW[k], x = rows().filter(function (y) { return y.k === k; })[0]; if (!w || !x) return;
       var gap = !!x.must && !String(x.v).trim(), on = !!w.on;
       w.el.classList.toggle('gap', gap && !on); w.el.classList.toggle('on', !!on);
-      w.st.textContent = on ? 'Ich höre zu …' : gap ? 'fehlt noch' : !String(x.v).trim() ? 'nur wenn nötig' : x.man ? 'geändert' : 'automatisch';
+      w.st.textContent = on ? 'Ich höre zu …' : gap ? 'fehlt noch' : !String(x.v).trim() ? 'nur wenn nötig' : x.man ? 'geändert' : x.alt ? 'aus letzter Meldung – stimmt das noch?' : 'automatisch';
       w.q.textContent = '';
       if (on) {
         if (DQ) w.q.append(h('button', { type: 'button', class: 'btn', onclick: function () { if (DIC) DIC.stop(); } }, DQ.length ? 'Nächste Zeile ▶' : 'Fertig'), h('button', { type: 'button', class: 'btn ghost', onclick: function () { DQ = null; if (DIC) DIC.stop(); } }, 'Beenden'));
         else w.q.append(h('button', { type: 'button', class: 'btn', onclick: function () { if (DIC) DIC.stop(); } }, 'Fertig'));
       } else if (!String(x.v).trim() && QUICK[k]) QUICK[k].forEach(function (t) { w.q.append(h('button', { type: 'button', class: 'chip', onclick: function () { setRow(k, t); } }, t)); });
+      /* v42: Nachforderung hier antippen zählt überall (Schritt, Einheitenliste) */
+      if (k === 'Nachforderung' && !on && !x.man) { var nl = curLage(d); ((nl && nl.nachf) || []).filter(function (v) { return chipTxt(d, 'Nachforderung').indexOf(v) < 0; }).forEach(function (v) { w.q.append(h('button', { type: 'button', class: 'chip', onclick: function () { chipSet(d, 'Nachforderung', v); nachfSync(d); NF_DIRTY = true; save(); upd(); drawForm(); } }, '+ ' + v)); }); }
       w.q.hidden = !w.q.firstChild;
       var g = gaps(); gapEl.textContent = !d.dl ? '' : g.length ? 'Fehlt noch: ' + g.map(function (y) { return y.l; }).join(', ') : 'Vollständig – bereit zum Vorlesen.'; gapEl.style.color = g.length ? 'var(--warn)' : 'var(--ok)';
     }
@@ -5483,7 +5381,13 @@ body.glove .gbin button { min-height: 68px; }
     lageTplHook = function (i) {
       if (!TPLS[i]) return;
       if (d.dl && d.dl.i === i) { refresh(); return; }
-      if (drafted()) { toast('Entwurf der Lagemeldung ist noch offen.'); return; }
+      /* v42: angefangene Meldung nicht im Weg stehen lassen */
+      if (drafted()) {
+        askBar([h('b', { text: (d.dl ? '„' + TPLS[d.dl.i][0] + '“' : 'Eine Lagemeldung') + ' ist angefangen und nicht gespeichert.' }), h('div', { class: 'askr' },
+          h('button', { type: 'button', class: 'btn', onclick: function () { askClose(); lmSave(); useTpl(i); } }, 'Speichern und weiter'),
+          h('button', { type: 'button', class: 'btn ghost', onclick: function () { askClose(); useTpl(i); } }, 'Verwerfen'))], 20000);
+        return;
+      }
       useTpl(i);
     };
     var rd = h('button', { type: 'button', class: 'btn ghost', onclick: function () { if (DIC) { DQ = null; DIC.stop(); } readMode(compose(false), lmSave); } }, 'Vorlesen (große Schrift)');
@@ -5560,12 +5464,12 @@ body.glove .gbin button { min-height: 68px; }
       if (!pe.length && lmZeile(d, ['Personen'])) pe.push(lmZeile(d, ['Personen']));
       if (pe.length) la.push('Personen: ' + pe.join(', ')); else if (!klein(d)) G.push(['Personen', 'erk:0']);
       var ms = massTxt(d) || lmZeile(d, ['Bisher getan', 'Maßnahmen eingeleitet']); if (ms) ma.push(ms);
-      var L = curLage(d); if (L && kleinL(d)) { var tk = L.vor.filter(function (t, i) { return d.chk['tk:' + L.id + ':' + i]; }); if (tk.length) ma.push('Erledigt: ' + tk.join('; ')); }
+      var L = curLage(d); if (L && (kleinL(d) || !ms)) { var tk = L.vor.filter(function (t, i) { return d.chk['tk:' + L.id + ':' + i]; }); if (tk.length) ma.push('Erledigt: ' + tk.join('; ')); }
       if (String(f.bmaT || '').trim()) ma.push('Erkundung durch ' + f.bmaT);
       var at = TRUPPS.filter(function (tp) { var o = (d.at || {})[tp[0]]; return o && o.a; }).map(function (tp) { return tp[1]; }); if (at.length) ma.push('Unter Atemschutz: ' + at.join(', '));
       var nf = chipTxt(d, 'Nachforderung').filter(function (v) { return v !== 'keine'; }); if (nf.length) ma.push('Nachgefordert: ' + nf.join(', '));
       var ev = [['wm', 'Wasser marsch'], ['uk', 'Feuer unter Kontrolle'], ['fa', 'Feuer aus'], ['bg', 'Betriebsstoffe gebunden'], ['ff', 'Fahrbahn frei']].map(function (x) { var e = evList(d, x[0])[0]; return e ? x[1] + ' ' + hm(e.t) + ' Uhr' : ''; }).filter(Boolean); if (ev.length) ma.push(ev.join(', '));
-      if (!ma.length) G.push(['Maßnahmen', klein(d) ? 'sec-ablauf' : 'sec-gefahr']);
+      if (!ma.length) G.push(['Maßnahmen', klein(d) ? 'sec-ablauf' : 'erk:1']);
       var ueb = String(f.ueb || '').trim(), re = chipTxt(d, 'Ergebnis').filter(function (v) { return !(v === 'Feuer aus' && evList(d, 'fa').length) && !(ueb && /^Übergabe/.test(v)); });
       if (!(c['Ergebnis'] || []).length) G.push(['Ergebnis', 'lab:Ergebnis']);
       if (re.length) er.push(re.join(', ')); if (String(f.bmaW || '').trim()) er.push('Ursache: ' + String(f.bmaW).trim());
@@ -6371,8 +6275,8 @@ body.glove .gbin button { min-height: 68px; }
   function bnavPaint() {
     var d = S.e, nav = document.getElementById('bnav'); if (!nav || !d) return;
     var al = CFG[S.mode].atem ? atAlerts(d) : [], run = TRUPPS.filter(function (tp) { var o = d.at && d.at[tp[0]]; return o && atStatus(o).run; }).length;
-    var ac = ablCount(d);
-    var B = { ar: [al.length ? '!' : ac.t && ac.n ? ac.n + '/' + ac.t : '', al.length > 0], vo: [(d.lage || []).length ? '✓' : '', false] };
+    var ac = vorCount(d), acF = d.ablF || (ac.t && ac.n >= ac.t);
+    var B = { ar: [al.length ? '!' : acF ? '✓' : ac.t && ac.n ? ac.n + '/' + ac.t : '', al.length > 0], vo: [(d.lage || []).length ? '✓' : '', false] };
     Array.prototype.forEach.call(nav.querySelectorAll('button'), function (b) {
       var x = B[b.getAttribute('data-tab')], bb = b.querySelector('.bb'); if (!bb) return;
       bb.textContent = x ? x[0] : ''; bb.classList.toggle('al', !!(x && x[1]));
@@ -6424,7 +6328,7 @@ body.glove .gbin button { min-height: 68px; }
     if (['an', 'vo', 'ar'].indexOf(curTab()) < 0) setTab('ar');
     EVQ = null; if (EV_REDRAW) EV_REDRAW(); evGo(id);
   }
-  function gLm(i) { openOnly('sec-lage'); if (lageTplHook) lageTplHook(i); }
+  function gLm(i) { var hier = lmHier(S.e, i === 0 ? 'lm1' : i === 2 ? 'lmE' : ''); if (hier) { lmLuecke(); return; } openOnly('sec-lage'); if (lageTplHook) lageTplHook(i); }
   function gAbs(id) { openOnly('sec-abschluss'); goTo(id); window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { goTo(id); }); }); }
   /* Nur das Vorgehen der Lage (ohne Punkte, die eigene Schritte sind) */
   function vorCount(d) {
@@ -6515,22 +6419,31 @@ body.glove .gbin button { min-height: 68px; }
     return res;
   }
   function guideGo() { var d = S.e; if (d) guide(d).cur.go(); }
-  var GSIG = '', GSH = null, GSK_T = 0;
+  var GSIG = '', GSH = null, GSK_T = 0, GEND = 0;
+  /* v42: Ist die Lagemeldung zu diesem Schritt schon offen, heißt es „Jetzt“ statt „Weiter“, und Tippen führt zur ersten Lücke */
+  function lmHier(d, id) { var i = id === 'lm1' ? 0 : id === 'lmE' ? 2 : -1, k = document.getElementById('sec-lage'); return i >= 0 && !!d.dl && d.dl.i === i && !!k && k.classList.contains('open') && k.offsetHeight > 0; }
+  function lmLuecke() { var k = document.getElementById('sec-lage'), z = k && (k.querySelector('.lmr.gap') || k.querySelector('.lmgap')); if (z) z.scrollIntoView({ block: 'center' }); }
   function guidePaint() {
     var d = S.e, bar = document.getElementById('gbar'), nav = document.getElementById('bnav'); if (!bar || !d || !d.f) return;
-    document.body.classList.toggle('hasg', !S.idle);
+    document.body.classList.toggle('hasg', !S.idle); headFit();
     if (S.idle || S.view === 'drohne' || S.view === 'arch') return;
     if (ERK_PAINT) ERK_PAINT();
     if (nav && nav.offsetHeight) bar.style.setProperty('--gb', nav.offsetHeight + 'px');
     var al = CFG[S.mode].atem ? atAlerts(d) : [], g = guide(d), c = g.cur, fm = al.length ? 0 : fmDue(d), kind = al.length ? 'warn' : fm ? 'rem' : '';
     if (fm && FM_SEEN !== d.lage.length) { FM_SEEN = d.lage.length; try { if (S.vib !== false && navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* kein Vibrieren */ } }
-    var t = al.length ? 'Atemschutz prüfen' : fm ? 'Folgemeldung fällig' : (g.rev ? 'Noch offen: ' : c.id === 'fin' ? '' : 'Weiter: ') + c.t;
+    var t = al.length ? 'Atemschutz prüfen' : fm ? 'Folgemeldung fällig' : (g.rev ? 'Noch offen: ' : c.id === 'fin' ? '' : lmHier(d, c.id) ? 'Jetzt: ' : 'Weiter: ') + c.t;
     var s = al.length ? al[0] : fm ? 'Letzte Meldung vor ' + fm + ' min' : c.s;
     var sig = [kind, t, s, c.id, c.i, g.n, g.open, g.rev].join('|'); if (sig === GSIG && bar.firstChild) return; GSIG = sig;
     bar.textContent = '';
     bar.append(h('div', { class: 'gbin' },
       h('button', { type: 'button', class: 'gbn', 'aria-label': 'Schritt ' + (c.i + 1) + ' von ' + g.st.length + ', alle Schritte anzeigen' + (g.open ? ', ' + g.open + ' übersprungen' : ''), onclick: guideSheet }, h('b', { text: (c.i + 1) + '/' + g.st.length }), h('small', { class: g.open ? 'op' : '', text: g.open ? g.open + ' offen' : 'Schritte' })),
-      h('button', { type: 'button', class: 'gbw' + (kind ? ' ' + kind : ''), onclick: al.length ? function () { openSub('sec-atem'); } : fm ? function () { gLm(1); } : c.go }, h('b', { text: t }), h('span', { text: s })),
+      h('button', { type: 'button', class: 'gbw' + (kind ? ' ' + kind : ''), onclick: al.length ? function () { openSub('sec-atem'); } : fm ? function () { gLm(1); } : c.id === 'ende' && !evList(d, 'ende').length ? function (ev) {
+        /* v42: Einsatzende aus der Leiste erst beim zweiten Tippen (die Kachel bleibt ein Tipp) */
+        var now = Date.now(), b = ev.currentTarget; if (GEND && now - GEND < 500) return;
+        if (GEND && now - GEND < 5000) { GEND = 0; c.go(); return; }
+        GEND = now; b.firstChild.textContent = 'Nochmal tippen: Einsatzende'; b.lastChild.textContent = 'Uhrzeit wird jetzt eingetragen';
+        setTimeout(function () { if (GEND === now) { GEND = 0; GSIG = ''; guidePaint(); } }, 5000);
+      } : c.go }, h('b', { text: t }), h('span', { text: s })),
       al.length || (c.id === 'fin' && !fm) ? h('span') : h('button', { type: 'button', class: 'gbs', 'aria-label': fm ? 'In 10 Minuten wieder erinnern' : c.t + ' überspringen, bleibt als offen gemerkt', onclick: function () {
         var now = Date.now(); if (now - GSK_T < 1200) return; GSK_T = now;
         d = S.e; if (!d) return;
@@ -6619,7 +6532,7 @@ body.glove .gbin button { min-height: 68px; }
       /* v24: Lage nur noch als Anzeige (gewählt wird im Bereich Alarm); Stärke steht oben in der Kopfzeile */
       box.append(h('div', { class: 'cpst' },
         h('button', { type: 'button', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: 'Dauer' }), h('b', { text: dur })),
-        h('button', { type: 'button', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: 'Lage' }), h('b', { text: L ? L.name : '–' })),
+        h('button', { type: 'button', class: 'cpl', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: 'Lage' }), h('b', { text: L ? L.name : '–' })),
         h('button', { type: 'button', class: 'cpo', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: 'Einsatzort' }), h('b', { text: ort || '–' }))));
       /* v37: „Nächster Schritt“ steht jetzt immer sichtbar in der Leiste unten (guidePaint) */
       if (DR && S.dr) box.append(h('button', { type: 'button', class: 'cpnext', onclick: function () { DR.open(); } }, h('small', { text: 'Drohneneinsatz' }), h('b', { text: DR.running() ? 'Flug läuft – öffnen' : 'Drohneneinsatz läuft – öffnen' }), h('span', { text: 'Freigabe-Check, Luftraum, Flüge, Flugbuch' })));
@@ -6704,7 +6617,7 @@ body.glove .gbin button { min-height: 68px; }
     SECS.forEach(function (x) { app.append(BUILD[x[0]](cfg, d)); });
     /* Die Einsatzlage steckt jetzt im Bereich „Alarm“ (secDaten); nur falls der fehlt, oben anzeigen */
     if (!document.getElementById('lagebox')) { var lbx = lageBox(d), first = app.querySelector('.accbar'); if (first) first.after(lbx); else app.prepend(lbx); }
-    [['sec-tagebuch', 'sec-lage', 'Folgemeldung absetzen'], ['sec-tagebuch', 'sec-abschluss', 'Zwischenbericht erstellen']].forEach(function (j) {
+    [['sec-tagebuch', 'sec-abschluss', 'Zwischenbericht erstellen']].forEach(function (j) {
       var from = document.getElementById(j[0]); if (!from || !document.getElementById(j[1])) return;
       from.append(h('div', { class: 'tools', style: 'margin-top:14px' }, h('button', { type: 'button', class: 'btn ghost', onclick: function () { openOnly(j[1]); } }, j[2])));
     });
@@ -6762,12 +6675,14 @@ body.glove .gbin button { min-height: 68px; }
   var AT_SEEN = {}, AT_LAST = 0, ACTX = null, WLOCK = null, TAPPED = false;
   function audioUnlock() {
     TAPPED = true;
-    try { if (!ACTX) ACTX = new (window.AudioContext || window.webkitAudioContext)(); if (ACTX.state === 'suspended') ACTX.resume(); } catch (e) { /* kein Ton möglich */ }
+    try { if (!ACTX) ACTX = new (window.AudioContext || window.webkitAudioContext)(); if (ACTX.state !== 'running') ACTX.resume(); } catch (e) { /* kein Ton möglich */ }
   }
   document.addEventListener('pointerdown', function () { var first = !TAPPED; audioUnlock(); if (first) { try { headStatus(); } catch (e) { /* später */ } } }, { passive: true });
   function beep() {
     if (!ACTX) return;
     try {
+      /* v42: iPhone setzt den Ton nach Anruf oder Siri auf „interrupted“ */
+      if (ACTX.state !== 'running') { var rs = ACTX.resume(); if (rs && rs.catch) rs.catch(function () { /* erst nach dem nächsten Tippen */ }); }
       var t = ACTX.currentTime;
       [0, 0.35, 0.7].forEach(function (o) {
         var os = ACTX.createOscillator(), g = ACTX.createGain();
@@ -6793,7 +6708,7 @@ body.glove .gbin button { min-height: 68px; }
       navigator.wakeLock.request('screen').then(function (l) { WLOCK = l; l.addEventListener('release', function () { WLOCK = null; }); }, function () { WLOCK = null; });
     } else if (!run && WLOCK && WLOCK !== 'wait') { try { WLOCK.release(); } catch (e) { /* schon frei */ } WLOCK = null; }
   }
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { try { clock(); upd(); } catch (e) { /* später */ } } });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { if (ACTX && ACTX.state !== 'running') { try { var rs = ACTX.resume(); if (rs && rs.catch) rs.catch(function () { /* später */ }); } catch (e) { /* später */ } } try { clock(); upd(); } catch (e) { /* später */ } } });
   function clock() {
     document.getElementById('clock').textContent = nowT();
     document.getElementById('cdate').textContent = new Date().toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -6813,9 +6728,13 @@ body.glove .gbin button { min-height: 68px; }
     if (k && atTabHook) atTabHook(k[0]);
   });
   var scrolledOn = false;
+  /* v42: am Handy während des Einsatzes immer der schmale Kopf – der Reiterinhalt rückt nach oben */
+  function headSlim() { return !S.idle && S.view !== 'drohne' && S.view !== 'arch' && window.innerWidth <= 600; }
+  function headFit() { var on = headSlim() || (window.pageYOffset || document.documentElement.scrollTop || 0) > 140; if (on !== scrolledOn) { scrolledOn = on; document.body.classList.toggle('scrolled', on); topH(); } }
+  window.addEventListener('resize', function () { headFit(); });
   window.addEventListener('scroll', function () {
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-    var on = scrolledOn ? y > 20 : y > 140;
+    var on = headSlim() || (scrolledOn ? y > 20 : y > 140);
     if (on !== scrolledOn) { scrolledOn = on; document.body.classList.toggle('scrolled', on); topH(); }
   }, { passive: true });
   /* ---------- Einstellungen: Design und Name der Feuerwehr ---------- */
@@ -6930,6 +6849,14 @@ body.glove .gbin button { min-height: 68px; }
       sec('Laufenden Einsatz sichern',
         h('p', { class: 'sub', text: 'Sichert alle Eingaben des laufenden Einsatzes als Datei (ohne Fotos). Mit „Einsatz laden“ geht es auf einem anderen Gerät oder nach einem Datenverlust weiter; der aktuelle Einsatz kommt dabei ins Archiv.' }),
         backupTools(h('span'))),
+      (function () {
+        var raw = null; try { raw = localStorage.getItem(KEY + '-defekt'); } catch (e) { /* kein Zugriff */ } if (raw == null) return null;
+        var st = h('span', { class: 'status', 'aria-live': 'polite' });
+        var box = sec('Beschädigte Daten', h('p', { class: 'sub', text: 'Beim Öffnen waren Daten beschädigt und wurden beiseitegelegt (' + Math.round(raw.length / 1024) + ' KB). Nach ' + KEEP_DAYS + ' Tagen werden sie automatisch gelöscht.' }),
+          h('div', { class: 'tools' }, h('button', { type: 'button', class: 'btn', onclick: function () { rohSave(raw, 1, st); } }, 'Als Datei sichern'),
+            h('button', { type: 'button', class: 'btn ghost', onclick: armed(function () { try { localStorage.removeItem(KEY + '-defekt'); localStorage.removeItem(KEY + '-defekt-t'); } catch (e) { /* kein Zugriff */ } box.remove(); }) }, 'Löschen'), st));
+        return box;
+      })(),
       sec('Daten & App',
         h('p', { class: 'sub', text: 'Alle Eingaben bleiben nur auf diesem Gerät, es gibt keinen Server. Gespeicherte frühere Einsätze: ' + ((S.arch || []).length) + ' (höchstens ' + ARCH_MAX + ', Fotos bei den letzten ' + ARCH_FOTO + '). Belegter Speicher: ca. ' + Math.round(used / 1024) + ' KB (Fotos extra).' }),
         h('div', { class: 'setrow' }, h('button', { type: 'button', class: 'btn ghost', onclick: function () { closeSettings(); openArch(); } }, 'Archiv öffnen')),
@@ -6939,7 +6866,7 @@ body.glove .gbin button { min-height: 68px; }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v41 · 22.12.2026';
+  var APPVER = 'EPF 2 · v42 · 22.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* v24: Toolbox als Symbol in der Kopfzeile – eigener Bereich ohne Reiter unten */
@@ -6969,14 +6896,39 @@ body.glove .gbin button { min-height: 68px; }
     var dk = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', THEME_BAR[t] || (dk ? '#1e2126' : '#ffffff'));
   }
+  /* v42: Kommt die Seite wegen beschädigter Daten nicht hoch, statt leerer Seite eine Notseite mit den Rohdaten */
+  function rohName(k) { return 'EPF2_Rohdaten_' + (k ? 'beschaedigt_' : '') + todayS().split('.').reverse().join('-') + '.json'; }
+  function rohSave(raw, k, st) { fileSave(rohName(k), new Blob([raw || ''], { type: 'application/json' }), st); }
+  function notSeite(err) {
+    var app = document.getElementById('app'), raw = ''; try { raw = localStorage.getItem(KEY) || ''; } catch (e) { /* kein Zugriff */ }
+    var st = h('p', { class: 'status', 'aria-live': 'polite' }); app.textContent = ''; document.body.classList.remove('hasg');
+    ['gbar', 'bnav', 'nav'].forEach(function (id) { var x = document.getElementById(id); if (x) x.remove(); });
+    Array.prototype.forEach.call(document.querySelectorAll('.top button'), function (b) { b.disabled = true; });
+    app.append(h('section', { class: 'card open notseite', style: 'padding:16px' }, h('h2', { text: 'Daten konnten nicht geöffnet werden' }),
+      h('p', { text: 'Die gespeicherten Eingaben sind noch da, die App kann sie aber nicht anzeigen. Bitte zuerst die Rohdaten sichern.' }),
+      h('div', { class: 'tools' },
+        h('button', { type: 'button', class: 'btn', onclick: function () { rohSave(raw, '', st); } }, 'Rohdaten sichern'),
+        h('button', { type: 'button', class: 'btn ghost', onclick: function () { location.reload(); } }, 'Nochmal versuchen'),
+        h('button', { type: 'button', class: 'btn ghost', onclick: function () {
+          if (!window.confirm('Neu beginnen? Der laufende Einsatz wird beiseitegelegt (Einstellungen, „Beschädigte Daten“). Archiv, Namen und Einstellungen bleiben, wenn sie lesbar sind.')) return;
+          /* Erst freimachen, dann beiseitelegen: beides zusammen passt oft nicht in den Speicher */
+          try { localStorage.removeItem(KEY); localStorage.setItem(KEY + '-defekt', raw); localStorage.setItem(KEY + '-defekt-t', String(Date.now())); } catch (e) { try { localStorage.setItem(KEY, raw); } catch (e2) { /* bleibt offen */ } st.textContent = 'Nicht möglich. Bitte zuerst die Rohdaten sichern.'; return; }
+          /* Nur den laufenden Einsatz leeren; hilft das nicht (nb steht noch), beim zweiten Mal alles */
+          try { var o = JSON.parse(raw); if (o && !o.nb) { delete o.e; o.idle = true; o.nb = 1; localStorage.setItem(KEY, JSON.stringify(o)); } } catch (e) { /* ganz leer beginnen */ }
+          location.reload();
+        } }, 'Neu beginnen')), st, h('p', { class: 'sub', text: 'Fehler: ' + String((err && err.message) || err) })));
+  }
   load(); if (S.idle == null) S.idle = !hasData(S.e);
   /* Einsatzdaten älter als 30 Tage löschen – beim Start und danach stündlich */
   (function () {
-    var run = function () { var n = archExpire(); if (n) { save(); if (S.view === 'arch' || S.idle) render(); toast(n + (n === 1 ? ' Einsatz' : ' Einsätze') + ' älter als ' + KEEP_DAYS + ' Tage automatisch gelöscht (Datenschutz).', null, 6000); } };
+    var run = function () {
+      try { var dk = KEY + '-defekt', dt = +localStorage.getItem(dk + '-t'); if (localStorage.getItem(dk) != null) { if (!dt) localStorage.setItem(dk + '-t', String(Date.now())); else if (Date.now() - dt > KEEP_DAYS * 864e5) { localStorage.removeItem(dk); localStorage.removeItem(dk + '-t'); } } } catch (e) { /* kein Zugriff */ }
+      var n = archExpire(); if (n) { save(); if (S.view === 'arch' || S.idle) render(); toast(n + (n === 1 ? ' Einsatz' : ' Einsätze') + ' älter als ' + KEEP_DAYS + ' Tage automatisch gelöscht (Datenschutz).', null, 6000); } };
     setTimeout(run, 800); setInterval(run, 3600000);
   })();
   DR = window.EPF2_DROHNE ? window.EPF2_DROHNE({ h: h, nowT: nowT, pad: pad, todayS: todayS, S: function () { return S; }, save: save, render: render, toast: toast, readMode: readMode, listen: listen, locate: locate, upd: upd, armed: armed, wehr: wehr, makeDocx: makeDocx }) : null;
-  applyTheme(); applyWehr(); applyView(); render(); clock(); topH();
+  try { applyTheme(); applyWehr(); applyView(); render(); clock(); topH(); } catch (e) { notSeite(e); return; }
+  if (S.nb) { delete S.nb; save(); }
   /* Anzeige „offline“ in der Kopfzeile (Spracheingabe, Adresssuche, Karte und Wetter brauchen Netz) */
   var offPaint = function () { document.body.classList.toggle('offline', navigator.onLine === false); };
   window.addEventListener('online', offPaint); window.addEventListener('offline', offPaint); offPaint();
@@ -6985,6 +6937,8 @@ body.glove .gbin button { min-height: 68px; }
   /* Zweites Fenster (Startbildschirm-App + Browser-Tab): fremde Änderungen übernehmen statt sie zu überschreiben */
   window.addEventListener('storage', function (ev) {
     if (ev.key !== KEY || !ev.newValue) return;
+    /* v42: Hat das andere Fenster nur Wetter oder Standort erneuert, nicht neu aufbauen (sonst verliert man beim Tippen das Feld) */
+    try { var o1 = JSON.parse(ev.oldValue), n1 = JSON.parse(ev.newValue), wx1 = n1.wx, ps1 = n1.pos; [o1, n1].forEach(function (x) { delete x.wx; delete x.pos; }); if (JSON.stringify(o1) === JSON.stringify(n1)) { S.wx = wx1; S.pos = ps1; headWx(); return; } } catch (e) { /* dann normal übernehmen */ }
     load(); render(); toast('In einem anderen Fenster geändert – aktueller Stand übernommen.');
   });
   capGet('downloads').then(function (x) { DL = x; });
