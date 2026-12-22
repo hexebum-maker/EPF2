@@ -727,7 +727,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .nav { display: none !important; }
 #app > [hidden] { display: none !important; }
 #app > .card .acc .n { display: none; }
-.cockpit { grid-column: 1 / -1; display: grid; gap: 10px; }
+.cockpit { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .cpst { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.4fr); gap: 8px; }
 .cpst button { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-height: 66px; display: grid; align-content: start; gap: 2px; min-width: 0; touch-action: manipulation; }
 .cpst small, .cplage small { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -800,7 +800,7 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 body.idle .toast, body.setopen .toast { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 .mic { flex: none; width: 52px; min-height: 48px; border: 1px solid var(--line); background: var(--chip); color: var(--fg); border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; }
 .listening .mic, .listening .mic2 { background: #d32f2f !important; border-color: #d32f2f !important; color: #fff !important; animation: cpblink 1s ease-in-out infinite; }
-.cpdia { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.cpdia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .cpdia .btn.on { border-color: var(--accent); color: var(--accent); }
 .htool[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .cpdia .btn .ic { color: inherit; }
@@ -876,6 +876,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 .rdfoot .rdnext { flex: 1 1 140px; background: #ffd400; border-color: #ffd400; color: #000; font-weight: 800; }
 .rdfoot .rdsent { flex: 1 1 100%; background: #1f7a3f; border-color: #1f7a3f; color: #fff; }
 .cpdia .btn { min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+/* v36: am Handy Symbol über dem Text – sonst drücken die drei Knöpfe die Seite breiter als den Bildschirm */
+@media (max-width: 520px) { .cpdia .btn { flex-direction: column; gap: 2px; padding: 6px 4px; font-size: 15px; } }
 </style>
 </head><body>
 
@@ -6275,7 +6277,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v35 · 22.12.2026';
+  var APPVER = 'EPF 2 · v36 · 22.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* v24: Toolbox als Symbol in der Kopfzeile – eigener Bereich ohne Reiter unten */
