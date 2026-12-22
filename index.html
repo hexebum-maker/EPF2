@@ -618,8 +618,12 @@ details.settings select { min-height: 48px; width: 100%; border: 1px solid var(-
 .archrow { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 6px 6px 12px; }
 .archrow span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 /* Abschluss in Schritten */
+.abseg { display: flex; width: 100%; margin: 4px 0 6px; order: 0; }
+.abseg button { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 4px 6px; font-size: 16px; line-height: 1.15; white-space: normal; }
+.absp[hidden] { display: none; }
+.absnext { margin-top: 16px; }
 .absh { display: flex; align-items: center; gap: 10px; margin: 22px 0 10px; }
-#sec-abschluss .absh:first-of-type { margin-top: 6px; }
+#sec-abschluss .absp > .absh:first-child { margin-top: 6px; }
 .absn { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); font-weight: 700; font-size: 16px; }
 .absdur { margin: 6px 0 0; }
 .gsbox { margin-top: 8px; }
@@ -3862,7 +3866,7 @@ body.glove .gbin button { min-height: 68px; }
       var pn = d.pn || {}, k = pn['eingeklemmt'] > 0 ? 'eingeklemmt' : pn['eingeschlossen'] > 0 ? 'eingeschlossen' : ''; if (!k) return [];
       return [h('p', { class: 'sub', style: 'margin:0', text: 'Noch eingetragen: ' + pn[k] + ' ' + k + '. War diese Person darunter?' }), evBtns([['Ja, auch befreit', function () { evFire(d, ['pb', 'Person befreit'], EV_REDRAW); }]])];
     },
-    ge: function () { return [evBtns([['Zum Bericht', function () { openOnly('sec-abschluss'); }]])]; },
+    ge: function () { return [evBtns([['Zum Bericht', function () { gAbs('abs-4'); }]])]; },
     bg: function (d, cfg) {
       return [h('p', { class: 'sub', style: 'margin:0', text: 'Wie viel Bindemittel? (geht ins Verbrauchsmaterial)' })].concat(cfg.verbrauch.filter(function (v) { return /Ölbinde|Bindevlies/.test(v[0]); }).map(function (v) { return vbStepper(d, v); }),
         [evBtns([['Untere Wasserbehörde informiert', function () { evNote(d, 'Untere Wasserbehörde / Umweltamt informiert'); }, function () { return hasNote(d, 'Untere Wasserbehörde / Umweltamt informiert'); }]], true)]);
@@ -3874,7 +3878,7 @@ body.glove .gbin button { min-height: 68px; }
       var g = grpOf(cfg, 'Ergebnis');
       return [g ? chipGroup(d, g) : null, evBtns([
         ['Meldung Einsatzende', function () { openOnly('sec-lage'); if (lageTplHook) lageTplHook(2); }],
-        ['Zum Bericht', function () { openOnly('sec-abschluss'); }]
+        ['Zum Bericht', function () { gAbs('abs-4'); }]
       ])];
     }
   };
@@ -4886,7 +4890,7 @@ body.glove .gbin button { min-height: 68px; }
     };
     return h('div', null, h('div', { class: 'tools' }, saveB, h('label', { class: 'btn pick ghost' }, 'Einsatz laden', inp), go), bst);
   }
-  /* ---------- Abschluss: 1 Einsatzende, 2 Exposition und PSNV, 3 Prüfen, 4 Bericht, 5 Einsatz beenden ---------- */
+  /* ---------- Abschluss: Einsatzstelle (Einsatzende, Ergebnis und Übergabe, Meldung), Gerätehaus (Nachbereitung, Prüfen, Bericht, Beenden) ---------- */
   var EB = {
     brand: ['Löschwasser-Tank gefüllt', 'Atemschutzgeräte, Flaschen und Masken getauscht', 'Schläuche getauscht', 'Verbrauchsmaterial ergänzt, Geräte verlastet'],
     thl: ['Rettungsgeräte geprüft, Akkus geladen', 'Bindemittel und Verbrauchsmaterial ergänzt', 'Geräte gereinigt und verlastet', 'Tank gefüllt, Fahrzeug betankt']
@@ -4926,10 +4930,10 @@ body.glove .gbin button { min-height: 68px; }
     (d.diary || []).forEach(function (e) { if (e.au && e.x === AU_TXT) out.push([false, 'Sprachnotiz von ' + e.t + ' abtippen', 'sec-tagebuch']); });
     var erg = (d.c || {})['Ergebnis'] || [], vl = (d.c || {})['Verletzte'] || [];
     if (!ab) out.push([erg.length > 0, 'Ergebnis', 'lab:Ergebnis']);
-    if (erg.some(function (x) { return /Übergabe/.test(x); })) out.push([!!String(f.ueb || '').trim(), 'Übergabe: an wen (Name, Dienststelle)', 'fl:sec-abschluss|Übergeben an']); else if (erg.length && !ab) out.push([ueOk(d), 'Übergabe eingetragen oder „Keine Übergabe nötig“', 'abs-1']);
+    if (erg.some(function (x) { return /Übergabe/.test(x); })) out.push([!!String(f.ueb || '').trim(), 'Übergabe: an wen (Name, Dienststelle)', 'fl:sec-abschluss|Übergeben an']); else if (erg.length && !ab) out.push([ueOk(d), 'Übergabe eingetragen oder „Keine Übergabe nötig“', 'abs-6']);
     if (vl.indexOf('Einsatzkräfte') >= 0) {
-      out.push([!!(d.uv && String(d.uv.n || '').trim() && String(d.uv.w || '').trim()), 'Unfall Einsatzkraft: Name und Hergang', 'abs-1']);
-      out.push([!!d.chk['uv:2'], 'Unfall an Wehrführung / Gemeinde gemeldet', 'abs-1']);
+      out.push([!!(d.uv && String(d.uv.n || '').trim() && String(d.uv.w || '').trim()), 'Unfall Einsatzkraft: Name und Hergang', 'abs-6']);
+      out.push([!!d.chk['uv:2'], 'Unfall an Wehrführung / Gemeinde gemeldet', 'abs-6']);
     }
     if (TRUPPS.some(function (tp) { return atUsed((d.at || {})[tp[0]]); })) out.push([!!String(f.atue || '').trim(), 'Atemschutzüberwachung: Name eingetragen', 'sec-atem']);
     /* v32: Prüfpunkt „Exposition erfasst“ entfernt (Exposition nicht mehr im Abschluss) */
@@ -4942,13 +4946,14 @@ body.glove .gbin button { min-height: 68px; }
     return out;
   }
   function absGo(t) {
-    if (/^abs-/.test(t)) { goTo(t); return; }
+    if (/^abs-/.test(t)) { absZeig(document.getElementById(t)); goTo(t); return; }
     if (/^erk:/.test(t)) { openOnly('sec-gefahr'); if (ERK_SHOW) ERK_SHOW(+t.slice(4)); return; }
-    if (t === 'lab:Ergebnis') { var lb = Array.prototype.filter.call(document.querySelectorAll('#sec-abschluss .lab'), function (x) { return x.textContent === 'Ergebnis'; })[0]; if (lb) lb.scrollIntoView({ block: 'center' }); return; }
+    if (t === 'lab:Ergebnis') { var lb = Array.prototype.filter.call(document.querySelectorAll('#sec-abschluss .lab'), function (x) { return x.textContent === 'Ergebnis'; })[0]; if (lb) { absZeig(lb); lb.scrollIntoView({ block: 'center' }); } return; }
     if (/^fl:/.test(t)) {
       var q = t.slice(3).split('|'); if (q[0] !== 'sec-abschluss') openSub(q[0]);
       var los = function () {
         var el = document.querySelector('#' + q[0] + ' [aria-label="' + q[1] + '"]'); if (!el) return;
+        absZeig(el);
         for (var p = el.parentNode; p && p !== document; p = p.parentNode) if (p.tagName === 'DETAILS') p.open = true;
         el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true });
       };
@@ -5011,18 +5016,34 @@ body.glove .gbin button { min-height: 68px; }
     }
     MEDIA_VIEWS.push(draw); draw(); picsLoad(d); return box;
   }
+  /* v43: zwei Teile – „An der Einsatzstelle“ und „Im Gerätehaus“. ABS_SHOW(teil) schaltet um, ohne Angabe wählt die App den passenden Teil */
+  var ABS_SHOW = null;
+  function absStelle(d) { return !!d.abbr || (!!String(d.f.ende || '').trim() && ((d.c || {})['Ergebnis'] || []).length > 0 && ueOk(d) && lmEnde(d)); }
+  /* Vor einem Sprung den Teil zeigen, in dem das Ziel steht */
+  function absZeig(el) { var p = el && el.closest ? el.closest('.absp') : null; if (p && ABS_SHOW) ABS_SHOW(p.getAttribute('data-p')); }
   function secAbschluss(cfg, d) {
-    var c = card('sec-abschluss', 'Abschluss', 'In fünf Schritten von oben nach unten. „auto“ = von der App aus anderen Angaben eingetragen, änderbar.', true);
+    var c = card('sec-abschluss', 'Abschluss', 'Zwei Teile: erst an der Einsatzstelle, dann im Gerätehaus. „auto“ = von der App eingetragen, änderbar.', true);
     var hooks = [];
     var step = function (n, t, id) { return h('h3', { class: 'absh', id: id }, h('span', { class: 'absn', text: String(n) }), t); };
+    var pS = h('div', { class: 'absp', 'data-p': 's', role: 'group', 'aria-label': 'An der Einsatzstelle' }), pG = h('div', { class: 'absp', 'data-p': 'g', role: 'group', 'aria-label': 'Im Gerätehaus' });
+    var bS = h('button', { type: 'button', onclick: function () { zeig('s'); } }), bG = h('button', { type: 'button', onclick: function () { zeig('g'); } }, 'Im Gerätehaus');
+    function zeig(p) {
+      if (!p) p = absStelle(d) || evList(d, 'ge').length ? 'g' : 's';
+      pS.hidden = p !== 's'; pG.hidden = p !== 'g';
+      bS.setAttribute('aria-pressed', p === 's' ? 'true' : 'false'); bG.setAttribute('aria-pressed', p === 'g' ? 'true' : 'false');
+    }
+    ABS_SHOW = zeig; zeig();
+    hooks.push(function () { bS.textContent = (absStelle(d) ? '✓ ' : '') + 'An der Einsatzstelle'; });
+    c.append(h('div', { class: 'seg abseg' }, bS, bG), pS, pG);
     /* 1 Einsatzende */
     var dur = h('div', { class: 'sub absdur' });
     hooks.push(function () { var m = archMin({ e: d }); dur.textContent = m != null ? 'Einsatzdauer (Alarm ' + d.f.alarm + ' bis Ende): ' + durTxt(m) : ''; });
-    c.append(step(1, 'Einsatzende', 'abs-1'),
+    pS.append(step(1, 'Einsatzende', 'abs-1'),
       h('div', { class: 'fields' },
         labeled('Einsatzende', nowField(d, 'ende', 'Einsatzende')),
         labeled('Einsatzleiter (Name)', textField('Einsatzleiter (Abschluss)', d.f, 'el', { cap: 'words', names: true, sync: true, upd: true }))),
-      dur, h('div', { style: 'margin-top:8px' }, cfg.schluss.map(function (g) { return chipGroup(d, g); })));
+      dur, step(2, 'Ergebnis und Übergabe', 'abs-6'),
+      h('div', null, cfg.schluss.filter(function (g) { return g[0] !== 'Geräteschäden'; }).map(function (g) { return chipGroup(d, g); })));
     d.gs = d.gs || {};
     var gsBox = h('div', { class: 'fields gsbox' }, labeled('Beschädigtes Gerät', textField('Beschädigtes Gerät', d.gs, 'g', { ph: 'z. B. C-Schlauch, Rettungsschere' })), labeled('Was ist kaputt?', textField('Geräteschaden', d.gs, 's', { ph: 'z. B. Riss, undicht, Akku defekt' })));
     hooks.push(function () { gsBox.hidden = ((d.c || {})['Geräteschäden'] || []).indexOf('ja') < 0 && !(d.gs.g || d.gs.s); });
@@ -5059,7 +5080,13 @@ body.glove .gbin button { min-height: 68px; }
       labeled('Vermutete Ursache', textField('Vermutete Ursache', d.sd, 'u', { ph: 'z. B. Essen auf dem Herd (Angabe Bewohner)' }))),
       h('p', { class: 'sub', text: 'Nur eintragen, was für den Bericht nötig ist. Die Ursache ist eine Vermutung; ermitteln darf nur die Polizei.' }));
     sdBox.open = !!(d.sd.e || d.sd.a || d.sd.u);
-    c.append(gsBox, uvBox, ueKB, uebBox, sdBox, labeled('Notiz', note));
+    var lmB = h('button', { type: 'button', class: 'btn', onclick: function () { if (lmEnde(d)) openOnly('sec-lage'); else gLm(2); } }), lmS = h('p', { class: 'sub', style: 'margin:0 0 8px' });
+    hooks.push(function () {
+      var ok = lmEnde(d); lmB.textContent = ok ? 'Meldung ansehen' : 'Meldung Einsatzende schreiben'; lmB.classList.toggle('ghost', ok);
+      lmS.textContent = ok ? '✓ Meldung an die Leitstelle ist erledigt.' : 'Ergebnis und Übergabe werden übernommen. Vorlesen und speichern.';
+    });
+    pS.append(uvBox, ueKB, uebBox, sdBox, step(3, 'Meldung an die Leitstelle', 'abs-7'), lmS, h('div', { class: 'tools' }, lmB),
+      h('div', { class: 'tools absnext' }, h('button', { type: 'button', class: 'btn ghost', onclick: function () { zeig('g'); goTo('abs-2'); } }, 'Weiter: Im Gerätehaus →')));
     /* 2 Nach dem Einsatz: Hygiene (DGUV Information 205-035), Exposition, PSNV, Einsatzbereitschaft */
     d.ex = d.ex || { p: [], s: [] };
     var exBox = h('div', { class: 'exbox' });
@@ -5080,7 +5107,8 @@ body.glove .gbin button { min-height: 68px; }
     /* v32: Exposition aus dem Abschluss entfernt (Maik) – exDraw bleibt ungenutzt im Code; alte Angaben stehen weiter im Bericht */
     void exDraw;
     /* Einsatzstellenhygiene als Abhakliste entfernt (Maik, v21) */
-    c.append(step(2, 'Nach dem Einsatz: PSNV', 'abs-2'),
+    pG.append(step(1, 'Nachbereitung', 'abs-2'),
+      h('div', null, cfg.schluss.filter(function (g) { return g[0] === 'Geräteschäden'; }).map(function (g) { return chipGroup(d, g); })), gsBox, labeled('Notiz', note),
       h('h4', { text: 'Belastende Einsätze' }), checkRow(d, 'psnv:0', 'PSNV für Einsatzkräfte angeboten (Nachgespräch, Ansprechpartner genannt)'),
       h('p', { class: 'sub', text: 'Nach Einsätzen mit Toten, Kindern oder schwer Verletzten (DGUV Information 205-038).' }));
     /* 3 Prüfen */
@@ -5096,7 +5124,7 @@ body.glove .gbin button { min-height: 68px; }
       });
       if (L.length > open) chk.append(okD);
     });
-    c.append(step(3, 'Prüfen', 'abs-3'), chk);
+    pG.append(step(2, 'Prüfen', 'abs-3'), chk);
     /* 4 Bericht: Zwischen- oder Einsatzbericht je nach Einsatzende */
     var st = h('span', { class: 'status', 'aria-live': 'polite' });
     var zw = function () { return !String(d.f.ende || '').trim(); };
@@ -5138,7 +5166,7 @@ body.glove .gbin button { min-height: 68px; }
       to.textContent = 'E-Mail an: ' + ((S.mail || '').trim() || 'keine Adresse') + ' (ändern in den Einstellungen)' + (d.sent ? ' · zuletzt ' + d.sent.how + ' um ' + d.sent.t + ' Uhr' : '');
     });
     var wahl = repWahl(function () { kurz.hidden = repArt() === 'kurz'; if (prev.open) pre.textContent = report(cfg, d, zw()); }); kurz.hidden = repArt() === 'kurz';
-    c.append(step(4, 'Bericht', 'abs-4'), kind, kurzBox(d, hooks), wahl, picWahl(d),
+    pG.append(step(3, 'Bericht', 'abs-4'), kind, kurzBox(d, hooks), wahl, picWahl(d),
       h('div', { class: 'tools' }, shareB),
       h('div', { class: 'tools absmall' },
         h('button', { type: 'button', class: 'btn ghost', onclick: copyIt }, 'Kopieren'),
@@ -5159,7 +5187,7 @@ body.glove .gbin button { min-height: 68px; }
       if (!arm) { reset.textContent = 'Nochmal tippen: beenden und ins Archiv'; reset.classList.add('armed'); arm = setTimeout(function () { arm = null; reset.textContent = 'Einsatz beenden'; reset.classList.remove('armed'); }, 4000); return; }
       clearTimeout(arm); newEinsatz();
     };
-    c.append(h('div', { class: 'absend' }, step(5, 'Einsatz beenden', 'abs-5'), warn, h('div', { class: 'tools' }, reset),
+    pG.append(h('div', { class: 'absend' }, step(4, 'Einsatz beenden', 'abs-5'), warn, h('div', { class: 'tools' }, reset),
       h('p', { class: 'sub', style: 'margin:0', text: 'Legt den Einsatz im Archiv ab (mit Bericht, Suche und Jahresübersicht) und zeigt wieder den Startbildschirm.' })));
     var run = function () {
       /* v26: Einsatzbereitschaft entfernt (Maik) */
@@ -6204,7 +6232,7 @@ body.glove .gbin button { min-height: 68px; }
     fo.append(h('h3', { text: 'Lage entwickelt sich' }), h('p', { class: 'sub', text: 'Ändert sich die Lage, hier antippen. Reiter, Taktik und Einsatzart passen sich an, alle Eingaben bleiben erhalten, der Wechsel steht mit Uhrzeit im Tagebuch.' }),
       h('div', { class: 'chips' },
         fl.map(function (l) { return h('button', { type: 'button', class: 'chip tk-f', onclick: function () { setLage(l.id); } }, '→ ' + l.name); }),
-        L.fehl ? h('button', { type: 'button', class: 'chip tk-f', onclick: function () { var r = d.c['Ergebnis'] || (d.c['Ergebnis'] = []); if (r.indexOf('Fehlalarm') < 0) r.push('Fehlalarm'); d.diary.push({ t: nowT(), x: 'Ergebnis: Fehlalarm / Täuschungsalarm' }); save(); render(); openOnly('sec-abschluss'); } }, '→ Fehlalarm, Einsatz beenden') : null,
+        L.fehl ? h('button', { type: 'button', class: 'chip tk-f', onclick: function () { var r = d.c['Ergebnis'] || (d.c['Ergebnis'] = []); if (r.indexOf('Fehlalarm') < 0) r.push('Fehlalarm'); d.diary.push({ t: nowT(), x: 'Ergebnis: Fehlalarm / Täuschungsalarm' }); save(); render(); gAbs('abs-1'); } }, '→ Fehlalarm, Einsatz beenden') : null,
         L.gross ? h('button', { type: 'button', class: 'chip tk-f', 'aria-pressed': !!d.zf, onclick: function () { d.zf = !d.zf; d.diary.push({ t: nowT(), x: d.zf ? 'Lage größer: Führung im Zug, Abschnitte bilden' : 'Zugführer-Block wieder aus' }); save(); render(); openOnly(d.zf ? 'sec-funk' : 'sec-ablauf'); } }, 'Lage größer: Zugführer-Block und Abschnitte') : null,
         h('button', { type: 'button', class: 'chip tk-f', onclick: function () { S.lagOpen = true; save(); render(); openOnly('sec-daten'); } }, 'Andere Lage wählen')));
     return out;
@@ -6254,6 +6282,7 @@ body.glove .gbin button { min-height: 68px; }
     }
     var ht = document.getElementById('htool'); if (ht) ht.setAttribute('aria-pressed', t === 'tools' ? 'true' : 'false');
     /* Tablet quer: Cockpit links über die ganze Höhe, Rest rechts */
+    if (t === 'ende' && document.body.getAttribute('data-tab') !== t && ABS_SHOW) ABS_SHOW();
     document.body.setAttribute('data-tab', t);
     var cp = document.getElementById('cockpit');
     if (cp) { var nr = Array.prototype.filter.call(app.children, function (c) { return c !== cp && c.getAttribute('data-tab') === t; }).length; cp.style.gridRow = '1 / span ' + Math.max(1, nr); }
@@ -6329,7 +6358,7 @@ body.glove .gbin button { min-height: 68px; }
     EVQ = null; if (EV_REDRAW) EV_REDRAW(); evGo(id);
   }
   function gLm(i) { var hier = lmHier(S.e, i === 0 ? 'lm1' : i === 2 ? 'lmE' : ''); if (hier) { lmLuecke(); return; } openOnly('sec-lage'); if (lageTplHook) lageTplHook(i); }
-  function gAbs(id) { openOnly('sec-abschluss'); goTo(id); window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { goTo(id); }); }); }
+  function gAbs(id) { openOnly('sec-abschluss'); absZeig(document.getElementById(id)); goTo(id); window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { goTo(id); }); }); }
   /* Nur das Vorgehen der Lage (ohne Punkte, die eigene Schritte sind) */
   function vorCount(d) {
     var L = curLage(d), n = 0, t = 0, c = function (k) { t++; if (d.chk[k]) n++; };
@@ -6387,7 +6416,7 @@ body.glove .gbin button { min-height: 68px; }
       S1('abl', 'Abarbeitung', vc.n + ' von ' + vc.t + ' abgehakt, sonst „Abarbeitung fertig“', vc.n >= vc.t || d.ablF, function () { openOnly('sec-ablauf'); }),
       S1('ende', 'Einsatzende', evList(d, 'ende').length ? 'Uhrzeit fehlt, bitte eintragen' : 'Alles erledigt? Dann antippen', has('ende'), function () { if (evList(d, 'ende').length) gAbs('abs-1'); else gEv('ende'); }),
       /* vor der Meldung: Ergebnis und Übergabe stehen dann schon in der Vorlage „Einsatzende“ */
-      S1('ueb', 'Ergebnis und Übergabe', (c['Ergebnis'] || []).length ? 'An wen übergeben? Oder „Keine Übergabe nötig“' : 'Ergebnis wählen, Übergabe eintragen', (c['Ergebnis'] || []).length && ueOk(d), function () { gAbs('abs-1'); }),
+      S1('ueb', 'Ergebnis und Übergabe', (c['Ergebnis'] || []).length ? 'An wen übergeben? Oder „Keine Übergabe nötig“' : 'Ergebnis wählen, Übergabe eintragen', (c['Ergebnis'] || []).length && ueOk(d), function () { gAbs('abs-6'); }),
       S1('lmE', 'Meldung Einsatzende', 'Prüfen, vorlesen, speichern', lmEnde(d), function () { gLm(2); }),
       S1('rep', 'Einsatzbericht', 'Prüfen und weitergeben', d.sent && !d.sent.zw, function () { gAbs('abs-3'); }),
       S1('ge', 'Im Gerätehaus', 'Status 2 · wieder einsatzbereit', evList(d, 'ge').length, function () { gEv('ge'); })
@@ -6571,7 +6600,7 @@ body.glove .gbin button { min-height: 68px; }
     var PH = PHASES.map(function (g) { return [g[0], g[1].slice()]; });
     if (lageMoved(d)) { PH[1][1] = PH[1][1].filter(function (x) { return x !== 'sec-lage'; }); PH[2][1].unshift('sec-lage'); }
     var FL = PH.map(function (g) { return [g[0], g[1].filter(function (x) { return lay.main.indexOf(x) >= 0; }).map(function (x) { return [x, NAVT[x]]; })]; }).filter(function (g) { return g[1].length; });
-    NUM = {}; PHASE = {}; verlaufRedraw = null; unitChipRedraw = []; lageTplHook = null; GSIG = ''; ERK_SHOW = null; ERK_PAINT = null; if (DIC) DIC.stop(); guideClose();
+    NUM = {}; PHASE = {}; verlaufRedraw = null; unitChipRedraw = []; lageTplHook = null; ABS_SHOW = null; GSIG = ''; ERK_SHOW = null; ERK_PAINT = null; if (DIC) DIC.stop(); guideClose();
     /* Namen der Besatzung in die Vorschlagsliste – aber nicht, wenn sie unter „Namen bearbeiten“ bewusst gelöscht wurden */
     [S.e].forEach(function (ee) { var cr = (ee && ee.crew) || {}, del = S.namesDel || []; Object.keys(cr).forEach(function (r) { var nm = String((cr[r] && cr[r].n) || '').trim(), lo = nm.toLowerCase(); if (nm.length > 1 && del.indexOf(lo) < 0 && S.names.map(function (x) { return x.toLowerCase(); }).indexOf(lo) < 0 && S.names.length < 150) S.names.push(nm); }); });
     app.append(h('datalist', { id: 'nameList' })); nameOpts();
@@ -6619,7 +6648,7 @@ body.glove .gbin button { min-height: 68px; }
     if (!document.getElementById('lagebox')) { var lbx = lageBox(d), first = app.querySelector('.accbar'); if (first) first.after(lbx); else app.prepend(lbx); }
     [['sec-tagebuch', 'sec-abschluss', 'Zwischenbericht erstellen']].forEach(function (j) {
       var from = document.getElementById(j[0]); if (!from || !document.getElementById(j[1])) return;
-      from.append(h('div', { class: 'tools', style: 'margin-top:14px' }, h('button', { type: 'button', class: 'btn ghost', onclick: function () { openOnly(j[1]); } }, j[2])));
+      from.append(h('div', { class: 'tools', style: 'margin-top:14px' }, h('button', { type: 'button', class: 'btn ghost', onclick: function () { gAbs('abs-4'); } }, j[2])));
     });
     var nav = document.getElementById('nav'); nav.textContent = '';
     SECS.forEach(function (s) {
@@ -6866,7 +6895,7 @@ body.glove .gbin button { min-height: 68px; }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v42 · 22.12.2026';
+  var APPVER = 'EPF 2 · v43 · 22.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* v24: Toolbox als Symbol in der Kopfzeile – eigener Bereich ohne Reiter unten */
