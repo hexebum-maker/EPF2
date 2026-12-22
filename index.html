@@ -362,6 +362,14 @@ input[type="time"] { font-variant-numeric: tabular-nums; }
 .gc { width: 100%; min-height: 56px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 22px; font-weight: 700; line-height: 1; }
 .gc[data-s="1"] { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
 .gc[data-s="2"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+/* v37: am Handy je Gefahr eine Zeile mit sechs beschrifteten Feldern statt seitlichem Schieben */
+@media (max-width: 760px) {
+  .gm, .gm tbody { display: block; min-width: 0; } .gm thead { display: none; }
+  .gm tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px 4px; margin-bottom: 10px; }
+  .gm td { padding: 0; min-width: 0; } .gm td.gl { grid-column: 1 / -1; width: auto; }
+  .gm td[data-c]::after { content: attr(data-c); display: block; text-align: center; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .gm .gc { width: 100%; min-width: 0; padding: 0; }
+}
 .legend { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 14px; margin: 4px 0 10px; }
 .legend i { display: inline-grid; place-items: center; width: 30px; height: 24px; margin-right: 6px; border-radius: 6px; border: 1px solid var(--line); font-style: normal; font-weight: 700; }
 .legend .l1 { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
@@ -876,6 +884,65 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 .rdfoot .rdnext { flex: 1 1 140px; background: #ffd400; border-color: #ffd400; color: #000; font-weight: 800; }
 .rdfoot .rdsent { flex: 1 1 100%; background: #1f7a3f; border-color: #1f7a3f; color: #fff; }
 .cpdia .btn { min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+/* v37: Führungsleiste über den Reitern */
+.gbar { position: fixed; left: 0; right: 0; bottom: var(--gb, 70px); z-index: 9; display: none; background: var(--surface); border-top: 2px solid var(--accent); padding: 6px max(8px, env(safe-area-inset-right, 0px)) 6px max(8px, env(safe-area-inset-left, 0px)); box-shadow: 0 -2px 12px rgba(0,0,0,.18); }
+body.hasg:not(.idle):not(.setopen):not([data-tab="drohne"]) .gbar { display: block; }
+.gbar + .bnav { box-shadow: none; }
+.gbin { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; max-width: 760px; margin: 0 auto; }
+.gbin button { min-height: 58px; border-radius: 12px; touch-action: manipulation; }
+.gbn { border: 1px solid var(--line); background: var(--chip); color: var(--fg); padding: 4px 8px; display: grid; align-content: center; justify-items: center; line-height: 1.15; }
+.gbn b { font-family: var(--font-d); font-size: 20px; font-variant-numeric: tabular-nums; }
+.gbn small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.gbn small.op { color: var(--warn); }
+.gbw { border: 0; background: var(--accent); color: var(--accent-fg); text-align: left; padding: 6px 12px; display: grid; align-content: center; gap: 1px; min-width: 0; }
+.gbw b { font-family: var(--font-d); font-size: 21px; line-height: 1.1; }
+.gbw span { font-size: 13px; line-height: 1.2; opacity: .95; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gbw.warn { background: #d32f2f; color: #fff; animation: cpblink 1.2s ease-in-out infinite; }
+.gbw.rem { background: #f2b705; color: #111; }
+:root[data-theme="night"] .gbw.rem { background: #5a0d08; color: #ffd6d2; border: 2px solid #ff5a4d; }
+:root[data-theme="night"] .gbw.warn { background: #8f120b; color: #ffd6d2; }
+:root[data-theme="night"] .lmr.gap { border-color: #ff5a4d; background: #240503; }
+.gbs { border: 1px solid var(--line); background: transparent; color: var(--fg); font-size: 14px; font-weight: 700; padding: 0 10px; }
+body.hasg:not(.idle):not([data-tab="drohne"]) { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
+body.hasg.glove:not(.idle):not([data-tab="drohne"]) { padding-bottom: calc(200px + env(safe-area-inset-bottom, 0px)); }
+body.hasg:not(.idle):not(.setopen):not([data-tab="drohne"]) .toast { bottom: calc(var(--gt, 160px) + 8px); }
+body.glove .gbin button { min-height: 68px; }
+@media (max-width: 899px) { body.typing.hasg:not(.idle) .gbar { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .gbw.warn { animation: none; } }
+.gov { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.6); display: grid; align-items: end; justify-items: center; }
+.gsh { width: min(620px, 100%); max-height: 88vh; overflow-y: auto; background: var(--surface); color: var(--fg); border-radius: 16px 16px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 6px; }
+.gshh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gshh b { font-family: var(--font-d); font-size: 24px; text-transform: uppercase; }
+.gsi { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; min-height: 48px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--chip); color: var(--fg); font-size: 16px; }
+.gsi i { font-style: normal; font-weight: 700; text-align: center; }
+.gsi small { font-size: 13px; font-weight: 700; color: var(--muted); }
+.gsi.ok { background: transparent; } .gsi.ok i { color: var(--ok); }
+.gsi.op { border-color: var(--warn); } .gsi.op i, .gsi.op small { color: var(--warn); }
+.gsi.cur { border: 2px solid var(--accent); font-weight: 700; }
+/* v37: Lagemeldung Zeile für Zeile */
+.lmr { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 4px 8px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
+.lmr .lab2 { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; }
+.lmr .lab2 small { font-size: 13px; color: var(--muted); font-weight: 600; }
+.lmr textarea { min-height: 48px; resize: none; overflow: hidden; padding: 11px 12px; }
+.lmr.gap { border: 2px solid #f2b705; background: rgba(242, 183, 5, .14); }
+.lmr.gap .lab2 small { color: var(--warn); }
+.lmr .tools { grid-column: 1 / -1; margin: 0; }
+.lmr.on { border: 2px solid #d32f2f; }
+.lmr.on .mic { background: #d32f2f; border-color: #d32f2f; color: #fff; animation: cpblink 1s ease-in-out infinite; }
+.lmr.on .lab2 small { color: var(--fg); }
+#sec-lage .btn .ic, .lmr.on .mic .ic { color: inherit; vertical-align: middle; }
+.lmr .mic { align-self: start; }
+.lmgap { font-weight: 700; margin: 4px 0 8px; }
+/* v37: Erkundung in drei Abschnitten */
+.erk { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
+.erkh { width: 100%; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; min-height: 58px; padding: 8px 12px; background: transparent; border: 0; color: var(--fg); border-radius: 12px; }
+.erkh i { font-style: normal; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); font-weight: 700; }
+.erk.ok .erkh i { background: var(--ok); color: var(--surface); }
+.erkh b { font-family: var(--font-d); font-size: 22px; text-transform: uppercase; }
+.erkh small { font-size: 14px; font-weight: 700; color: var(--muted); text-align: right; overflow-wrap: anywhere; }
+.erk.need .erkh small { color: var(--warn); }
+.erkb { padding: 0 12px 12px; }
+.erkb[hidden] { display: none; }
 /* v36: am Handy Symbol über dem Text – sonst drücken die drei Knöpfe die Seite breiter als den Bildschirm */
 @media (max-width: 520px) { .cpdia .btn { flex-direction: column; gap: 2px; padding: 6px 4px; font-size: 15px; } }
 </style>
@@ -890,6 +957,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   <button type="button" class="halarm" id="halarm" hidden></button>
   <nav class="nav" id="nav" aria-label="Abschnitte"></nav>
 </div></div>
+<div class="gbar" id="gbar" role="region" aria-label="Nächster Schritt"></div>
 <nav class="bnav" id="bnav" aria-label="Bereiche"></nav>
 <main class="wrap"><div class="grid" id="app"></div>
 <p class="foot">Alle Eingaben, Fotos und Videos liegen nur in diesem Browser auf diesem Gerät. Nach dem Einsatz Bericht kopieren und Medien über Sichern ablegen. Befehlsschema und Abläufe gegen die aktuelle FwDV 3 und die Thüringer Vorgaben prüfen.</p></main>
@@ -1086,7 +1154,9 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     }
   }
   var AUTO_BUSY = false;
+  var GP_T = null;
   function save() {
+    clearTimeout(GP_T); GP_T = setTimeout(function () { try { bnavPaint(); } catch (e) { /* noch nicht aufgebaut */ } }, 40);
     var ach = false;
     if (!AUTO_BUSY) { AUTO_BUSY = true; try { ach = autoFill(S.e); } catch (e) { ach = false; } AUTO_BUSY = false; }
     SAVED.ok = false;
@@ -1468,6 +1538,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, REC = null;
   function listen(onFinal, onInterim) {
     if (!SR) { toast('Spracheingabe gibt es in diesem Browser nicht. Tipp: Mikrofon der Tastatur nutzen.'); return; }
+    if (DIC) { DIC.stop(); return; }
     if (REC) { try { REC.stop(); } catch (e) { /* schon aus */ } return; }
     var r = new SR(), fin = '';
     r.lang = 'de-DE'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
@@ -1480,6 +1551,38 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     r.onend = function () { REC = null; document.body.classList.remove('listening'); var t = fin.trim(); if (t) onFinal(t.charAt(0).toUpperCase() + t.slice(1)); };
     try { r.start(); REC = r; document.body.classList.add('listening'); toast('Ich höre zu … jetzt sprechen', null, 6000); } catch (e) { REC = null; toast('Spracheingabe nicht möglich.'); }
   }
+  /* v37: Diktat für längere Texte – läuft über Sprechpausen weiter, bis „Fertig“ getippt wird (oder zweimal nichts zu hören ist) */
+  var DIC = null;
+  function dicJoin(a, b) { return [String(a || '').trim(), String(b || '').trim()].filter(Boolean).join(' '); }
+  function dictate(o) {
+    if (!SR) { toast('Spracheingabe gibt es in diesem Browser nicht. Tipp: Mikrofon der Tastatur nutzen.'); return false; }
+    if (REC) { try { REC.stop(); } catch (e) { /* schon aus */ } return false; }
+    if (DIC) return false;
+    var base = '', cur = '', stop = false, quiet = 0, ended = false, r = null, me = {};
+    function finish() { if (ended) return; ended = true; base = dicJoin(base, cur); if (DIC === me) DIC = null; o.done(base); }
+    function run() {
+      r = new SR(); cur = '';
+      r.lang = 'de-DE'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+      r.onresult = function (ev) { if (ended) return; var t = ''; for (var i = 0; i < ev.results.length; i++) t = dicJoin(t, ev.results[i][0].transcript); cur = t; if (t) quiet = 0; o.text(dicJoin(base, cur)); };
+      r.onerror = function (ev) {
+        if (ev.error === 'no-speech' || ev.error === 'aborted') return;
+        stop = true; toast(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Mikrofon ist nicht erlaubt (Browser-Einstellungen).' : ev.error === 'network' ? 'Spracheingabe braucht Internet. Tippen oder Mikrofon der Tastatur nutzen.' : 'Spracheingabe nicht möglich.'); me.err = true;
+      };
+      r.onend = function () {
+        if (ended) return;
+        if (!cur) quiet++;
+        base = dicJoin(base, cur); cur = '';
+        if (stop) { finish(); return; }
+        if (quiet >= 2) { me.quiet = true; toast('Nichts mehr gehört – Aufnahme beendet.'); finish(); return; }
+        setTimeout(function () { if (stop) finish(); else run(); }, 150);
+      };
+      try { r.start(); } catch (e) { me.err = true; toast('Spracheingabe nicht möglich.'); finish(); }
+    }
+    me.stop = function () { if (stop) return; stop = true; try { r.stop(); } catch (e) { /* schon aus */ } setTimeout(finish, 1500); };
+    DIC = me; run();
+    return ended ? false : me;
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden && DIC) DIC.stop(); });
   function micBtn(label, onFinal, onInterim) {
     return h('button', { type: 'button', class: 'mic', 'aria-label': label, title: label, onclick: function () { listen(onFinal, onInterim); } }, icon('mic', 24));
   }
@@ -1523,6 +1626,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
           /* Von Hand geändert: Automatik fasst diese Angabe nicht mehr an */
           if (d.au && d.au['c|' + g[0] + '|' + o]) d.au['c|' + g[0] + '|' + o] = 2;
           paint();
+          if (g[0] === 'Weitere Gefahren' && sel.length) delete d.chk['gef:0'];
           if (g[0] === 'Nachforderung') nachfSync(d);
           save(); refsCheck();
         };
@@ -1739,6 +1843,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   }
   function openOnly(id) {
     /* EPF 2: erst in den passenden Bereich der Leiste unten wechseln */
+    if (DIC && id !== 'sec-lage') DIC.stop();
+    if (id === 'sec-matrix' && ERK_SHOW) ERK_SHOW(2);
     var tg = document.getElementById(id), tb = tg && tg.getAttribute('data-tab');
     /* v24: Bereich steckt in einer anderen Karte (z. B. Gefahrenmatrix in der Erkundung, Wetter in der Toolbox): erst die äußere Karte öffnen */
     if (tg && tg.parentNode && tg.parentNode.id !== 'app') {
@@ -3220,37 +3326,70 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     draw();
     return box;
   }
+  /* v37: drei kurze Abschnitte nacheinander – Personen, Lage, Gefahren. Personen und Gefahren brauchen eine Antwort (auch „keine“) */
+  var ERK_SHOW = null, ERK_PAINT = null;
+  var ERK_LAGE = ['Lage bei Eintreffen', 'Objekt', 'Etage', 'Maßnahmen', 'Fahrzeuge', 'Absicherung'];
   function secGefahr(cfg, d) {
-    var c = card('sec-gefahr', 'Erkundung', 'Was ist los? Erkundung, Personen und Ausbreitung antippen. Bei Gefahrgut oder Fahrzeugen Gefahrguttafel und Rettungskarte nutzen, danach die Gefahren in der Gefahrenmatrix (unten) markieren.', true);
-    /* v24: Typische Gefahren der Lage stehen hier (früher in der Karte Taktik) */
-    var GLg = curLage(d);
-    if (GLg && GLg.gef && GLg.gef.length) c.append(h('details', { class: 'more' }, h('summary', { text: 'Typische Gefahren: ' + GLg.name }), h('ul', { class: 'tk-list' }, GLg.gef.map(function (t) { return h('li', { text: t }); }))));
+    var c = card('sec-gefahr', 'Erkundung', 'Drei Abschnitte nacheinander. Personen und Gefahren brauchen eine Antwort, auch „keine“. Alles fließt in die Lagemeldung ein.', true);
+    var GLg = curLage(d), GL = GLg, vo = vorOrtGruppen(cfg), P = [];
     if (GLg && GLg.id === 'bma') c.append(bmaBox(cfg, d));
-    c.append(chipGroup(d, ['Erkundung', cfg.erk]),
-      h('div', { class: 'row' }, h('div', { class: 'lab', text: 'Nachschlagen' }),
-        h('div', { class: 'chips' },
-          h('button', { type: 'button', class: 'chip', onclick: function () { openSub('sec-gefahrgut'); } }, 'Gefahrgut: Tafel lesen'),
-          h('button', { type: 'button', class: 'chip', onclick: function () { openSub('sec-rettung'); } }, 'Rettungskarte scannen'))),
-      persCounter(d, cfg.pers),
-      h('div', { class: 'row' }, h('div', { class: 'lab', text: 'Personen, Anzahl und Hinweis' }), textField('Personen Anzahl und Hinweis', d.f, 'pers', { ph: 'z. B. 2 vermisst, 1. OG' })),
-      chipGroup(d, ['Ausbreitung', cfg.ausb]));
-    c.append(h('h3', { text: 'Vor Ort' }), h('div', null, vorOrtGruppen(cfg).map(function (g) { return chipGroup(d, g); })));
+    var isL = function (g) { return ERK_LAGE.indexOf(g[0]) >= 0; };
     /* Beteiligte nur bei Technischer Hilfe, PKW-Brand oder wenn schon jemand eingetragen ist; sonst ein Knopf */
-    var GL = curLage(d);
-    if (S.mode === 'thl' || (GL && GL.id === 'pkw') || (d.bt && d.bt.length)) c.append(beteiligte(d));
+    var bt;
+    if (S.mode === 'thl' || (GL && GL.id === 'pkw') || (d.bt && d.bt.length)) bt = beteiligte(d);
     else {
       var btB = h('button', { type: 'button', class: 'btn ghost', onclick: function () { d.bt = d.bt || []; if (!d.bt.length) d.bt.push({}); save(); btW.replaceWith(beteiligte(d)); } }, '+ Beteiligte Fahrzeuge oder Personen erfassen');
-      var btW = h('div', { class: 'tools', style: 'margin-top:14px' }, btB);
-      c.append(btW);
+      var btW = bt = h('div', { class: 'tools', style: 'margin-top:14px' }, btB);
     }
     var en = h('textarea', { 'aria-label': 'Notizen zu Eintreffen und Erkundung', placeholder: 'Mitschreiben: Beobachtungen, Aussagen, Uhrzeiten, Auffälligkeiten', value: d.f.enot || '', oninput: function () { d.f.enot = en.value; save(); } });
-    c.append(labeled('Notizen zu Eintreffen und Erkundung', en));
-    /* v24: Gefahrenmatrix als aufklappbarer Teil der Erkundung */
-    c.append(secMatrix(cfg, d));
+    var gk = h('button', { type: 'button', class: 'chip', onclick: function () {
+      var g = gmLines(d);
+      if (d.chk['gef:0']) delete d.chk['gef:0'];
+      else if (g.ak.length || g.ge.length || (d.c['Weitere Gefahren'] || []).length) { toast('Es sind schon Gefahren markiert.'); return; }
+      else d.chk['gef:0'] = nowT();
+      save(); paint(); listHooks.forEach(function (f) { f(); });
+    } }, 'keine besonderen Gefahren erkannt');
+    var DEF = [
+      ['Personen', [persCounter(d, cfg.pers), h('div', { class: 'row' }, h('div', { class: 'lab', text: 'Personen, Anzahl und Hinweis' }), textField('Personen Anzahl und Hinweis', d.f, 'pers', { ph: 'z. B. 2 vermisst, 1. OG' }))]],
+      ['Lage', vo.filter(isL).map(function (g) { return chipGroup(d, g); }).concat([chipGroup(d, ['Ausbreitung', cfg.ausb]),
+        h('details', { class: 'more' }, h('summary', { text: 'Weitere Angaben: Geräte, Wetter, Beteiligte, Notizen' }), chipGroup(d, ['Erkundung', cfg.erk]), vo.filter(function (g) { return !isL(g); }).map(function (g) { return chipGroup(d, g); }), bt, labeled('Notizen zu Eintreffen und Erkundung', en))])],
+      ['Gefahren', [h('div', { class: 'chips', style: 'margin-bottom:10px' }, gk),
+        GLg && GLg.gef && GLg.gef.length ? h('details', { class: 'more' }, h('summary', { text: 'Typische Gefahren: ' + GLg.name }), h('ul', { class: 'tk-list' }, GLg.gef.map(function (t) { return h('li', { text: t }); }))) : null,
+        secMatrix(cfg, d),
+        h('div', { class: 'row' }, h('div', { class: 'lab', text: 'Nachschlagen' }),
+          h('div', { class: 'chips' },
+            h('button', { type: 'button', class: 'chip', onclick: function () { openSub('sec-gefahrgut'); } }, 'Gefahrgut: Tafel lesen'),
+            h('button', { type: 'button', class: 'chip', onclick: function () { openSub('sec-rettung'); } }, 'Rettungskarte scannen')))]]
+    ];
+    function show(i, jump) {
+      d.erkI = i;
+      P.forEach(function (p, k) { p.b.hidden = k !== i; p.h.setAttribute('aria-expanded', k === i ? 'true' : 'false'); });
+      if (jump && P[i]) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { goTo('erk-' + i); }); });
+    }
+    function paint() {
+      var g = gmLines(d), ng = g.ak.length + g.ge.length + (d.c['Weitere Gefahren'] || []).length, lg = vo.filter(isL).concat([['Ausbreitung']]).reduce(function (a, x) { return a + (d.c[x[0]] || []).length; }, 0);
+      var ST = [[erkPers(d), chipTxt(d, 'Personen').join(', ') || String(d.f.pers || '').trim(), true], [lg > 0, lg ? lg + (lg === 1 ? ' Angabe' : ' Angaben') : '', false], [erkGef(d), ng ? ng + ' markiert' : d.chk['gef:0'] ? 'keine' : '', true]];
+      P.forEach(function (p, k) { p.el.classList.toggle('ok', ST[k][0]); p.el.classList.toggle('need', ST[k][2] && !ST[k][0]); p.n.textContent = ST[k][0] ? '✓' : String(k + 1); p.s.textContent = ST[k][0] ? ST[k][1].slice(0, 60) : ST[k][2] ? 'Antwort fehlt' : 'wenn bekannt'; });
+      gk.setAttribute('aria-pressed', d.chk['gef:0'] ? 'true' : 'false');
+    }
+    DEF.forEach(function (x, i) {
+      var n = h('i', { 'aria-hidden': 'true' }), s = h('small'), hd = h('button', { type: 'button', class: 'erkh', onclick: function () { var on = P[i].b.hidden; show(on ? i : -1, on); save(); } }, n, h('b', { text: x[0] }), s);
+      var b = h('div', { class: 'erkb' }, x[1], h('div', { class: 'tools', style: 'margin-top:12px' }, h('button', { type: 'button', class: 'btn', onclick: function () {
+        if (i < 2) { show(i + 1, true); save(); return; }
+        if (!erkPers(d)) { toast('Personen: Antwort fehlt noch, auch „keine“.'); show(0, true); return; }
+        if (!erkGef(d)) { toast('Gefahren markieren oder „keine besonderen Gefahren erkannt“ antippen.'); return; }
+        guideGo();
+      } }, i < 2 ? 'Weiter: ' + DEF[i + 1][0] : 'Erkundung fertig')));
+      var el = h('div', { class: 'erk', id: 'erk-' + i }, hd, b);
+      P.push({ el: el, h: hd, b: b, n: n, s: s }); c.append(el);
+    });
+    show(d.erkI == null ? 0 : d.erkI); paint();
+    ERK_SHOW = function (i) { show(i, true); }; ERK_PAINT = paint;
     return c;
   }
   function secMatrix(cfg, d) {
-    var c = card('sec-matrix', 'Gefahrenmatrix', 'Gefahren nach 4A-1C-4E je Gefährdeten markieren (FwDV 3): Einsatzkräfte (Mannschaft), Menschen, Tiere, Umwelt, Sachwerte, Gerät. Die Markierungen fließen in die erste Lagemeldung und den Bericht ein.', true);
+    /* v37: kein eigener Klappbereich mehr, steht offen im Abschnitt „Gefahren“ der Erkundung */
+    var c = h('div', { id: 'sec-matrix' }, h('h4', { text: 'Gefahrenmatrix: wer ist wodurch gefährdet?' }));
     c.append(
       h('div', { class: 'legend' },
         h('span', null, h('i', { class: 'l1', text: '●' }), 'Gefahr vorhanden'),
@@ -3274,8 +3413,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
             var b = h('button', { type: 'button', class: 'gc', 'data-s': String(row[j] || 0) }, GSYM[row[j] || 0]);
             var lab = function () { b.setAttribute('aria-label', r[1] + ', ' + col + ': ' + GLAB[row[j] || 0]); };
             lab();
-            b.onclick = function () { row[j] = ((row[j] || 0) + 1) % 3; b.setAttribute('data-s', String(row[j])); b.textContent = GSYM[row[j]]; lab(); save(); summ(); };
-            return h('td', null, b);
+            b.onclick = function () { row[j] = ((row[j] || 0) + 1) % 3; if (row[j]) delete d.chk['gef:0']; b.setAttribute('data-s', String(row[j])); b.textContent = GSYM[row[j]]; lab(); save(); summ(); };
+            return h('td', { 'data-c': ['Kräfte', 'Mensch', 'Tiere', 'Umwelt', 'Sachen', 'Gerät'][j] }, b);
           }));
       })));
     c.append(h('div', { class: 'gscroll' }, tbl), sum, chipGroup(d, ['Weitere Gefahren', cfg.weitere]));
@@ -3356,7 +3495,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var nu = (d.nu || []).filter(function (u) { return u.t1; })[0];
     var out = [];
     if (atRel) out.push(['agt', 'Atemschutzgeräteträger festgelegt', pa ? true : '', 'sec-besatzung']);
-    out.push(['erk', 'Erkundung: Personen, Ausbreitung, Gefahren', (c['Erkundung'] || []).length || (c['Personen'] || []).length || gm.ak.length + gm.ge.length ? true : '', 'sec-gefahr']);
+    out.push(['erk', 'Erkundung: Personen, Ausbreitung, Gefahren', erkPers(d) && erkGef(d) ? true : '', 'sec-gefahr']);
     out.push(['lm', 'Erste Lagemeldung an die Leitstelle', (d.lage || []).length ? d.lage[0].t || true : '', 'sec-lage']);
     out.push(['bf', 'Befehl erteilt (Einheit, Auftrag, Mittel, Ziel, Weg)', bfE ? bfE.t || true : '', 'sec-befehl']);
     if (atRel) out.push(['at', 'Atemschutz überwacht (Zeiten, Druck)', atT || '', 'sec-atem']);
@@ -3515,6 +3654,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     add(f.ende, 'Einsatzdaten', 'Einsatzende');
     (HYG[S.mode] || HYG.brand).forEach(function (t, i) { add(d.chk['hy:' + i], 'Hygiene', t); });
     ['Erste Hilfe geleistet, Verbandbuch', 'Arzt aufgesucht', 'Unfall an Wehrführung / Gemeinde gemeldet'].forEach(function (t, i) { add(d.chk['uv:' + i], 'Unfall', t); });
+    add(d.chk['gef:0'], 'Erkundung', 'Keine besonderen Gefahren erkannt');
     add(d.chk['psnv:0'], 'PSNV', 'PSNV für Einsatzkräfte angeboten');
     add(f.uebt, 'Einsatzdaten', 'Einsatzstelle übergeben' + (f.ueb ? ' an ' + f.ueb : ''));
     Object.keys(CFG).forEach(function (m) { checkItems(m).forEach(function (it) { add(d.chk[it[0]], it[2], it[1]); }); });
@@ -4848,8 +4988,8 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     ['Einsatzende', 'Meldung Einsatzende', ['!Ergebnis', '!Personen', '!Übergabe an', '!Kräfte rücken ab']]
   ];
   function secLage(cfg, d) {
-    var c = card('sec-lage', lageMoved(d) ? 'Folgemeldung' : 'Erste Lagemeldung', lageMoved(d) ? 'Folgemeldung an die Leitstelle: Vorlage „Folgemeldung“ trägt ein, was seit der letzten Meldung passiert ist. Zum Schluss „Einsatzende“. Darunter alle gespeicherten Meldungen.' : 'Erste Lagemeldung nach der Erkundung. Vorlage wählen, ausfüllen, speichern. Danach steht die Karte als „Folgemeldung“ oben im Reiter Arbeit.', true);
-    var ta = h('textarea', { class: 'lage-ta', 'aria-label': 'Lagemeldung', placeholder: 'Vorlage antippen (erste, Folge, Ende)', value: d.draft || '', oninput: function () { d.draft = ta.value; save(); } });
+    var c = card('sec-lage', lageMoved(d) ? 'Folgemeldung' : 'Erste Lagemeldung', lageMoved(d) ? 'Folgemeldung an die Leitstelle: Vorlage „Folgemeldung“ trägt ein, was seit der letzten Meldung passiert ist. Zum Schluss „Einsatzende“. Darunter alle gespeicherten Meldungen.' : 'Erste Lagemeldung nach der Erkundung. Bekanntes ist ausgefüllt, gelbe Zeilen fehlen noch: tippen oder Mikrofon. Dann vorlesen und speichern.', true);
+    var ta = h('textarea', { class: 'lage-ta', 'aria-label': 'Lagemeldung', placeholder: 'Lagemeldung als freier Text', value: d.draft || '', oninput: function () { d.draft = ta.value; save(); } });
     var list = h('div'), lurls = [];
     if (!d.draftm) d.draftm = [];
     function lageThumbs(e) {
@@ -4898,13 +5038,15 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       if (lines.length > 10) lines = lines.slice(-10);
       return { from: last ? last + ' Uhr' : 'Alarmierung', lines: lines };
     }
-    function fillFrom(t) {
+    /* v37: Zeilen einer Vorlage mit den bekannten Angaben: [{k, l, v, must}] */
+    function rowsFor(t) {
       var gm = gmLines(d), pers = chipTxt(d, 'Personen').join(', ');
       var nf = chipTxt(d, 'Nachforderung').filter(function (v) { return v !== 'keine'; });
       var cl2 = curLage(d);
       var lageTxt = [cl2 ? cl2.name : ''].concat(chipTxt(d, 'Lage bei Eintreffen'), chipTxt(d, 'Ausbreitung').filter(function (v) { return v !== 'keine'; }).map(function (v) { return 'Ausbreitung ' + v; })).filter(Boolean).join(', ');
+      var gef = gm.ak.concat(gm.ge).slice(0, 4).concat(chipTxt(d, 'Weitere Gefahren')).join('; ') || (d.chk['gef:0'] ? 'keine besonderen erkannt' : '');
       var tc = totalCrew(d), mass = chipTxt(d, 'Maßnahmen').join(', ');
-      var map = { 'Einsatzstelle': adr(d), 'Lage': lageTxt, 'Lage jetzt': lageTxt, 'Personen': [pers, d.f.pers].filter(Boolean).join(', '), 'Gefahren': gm.ak.concat(gm.ge).slice(0, 4).join('; '), 'Neue Gefahren': gm.ak.concat(gm.ge).slice(0, 4).join('; '), 'Maßnahmen eingeleitet': mass, 'Bisher getan': mass, 'Stärke vor Ort': tc.any ? tc.txt : '', 'Nachforderung': nf.join(', '), 'Ergebnis': chipTxt(d, 'Ergebnis').join(', ') };
+      var map = { 'Einsatzstelle': adr(d), 'Lage': lageTxt, 'Lage jetzt': lageTxt, 'Personen': [pers, d.f.pers].filter(Boolean).join(', '), 'Gefahren': gef, 'Neue Gefahren': gef, 'Maßnahmen eingeleitet': mass, 'Bisher getan': mass, 'Stärke vor Ort': tc.any ? tc.txt : '', 'Nachforderung': nf.join(', '), 'Ergebnis': chipTxt(d, 'Ergebnis').join(', ') };
       /* v31: BMA – Melder zur Lage, Ursache zum Ergebnis */
       var bM = String(d.f.bmaM || '').trim(), bW = String(d.f.bmaW || '').trim();
       if (bM) { map['Lage'] = [map['Lage'], 'Melder ' + bM].filter(Boolean).join(', '); map['Lage jetzt'] = map['Lage']; }
@@ -4912,37 +5054,129 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       /* v27: „Übergabe an“ aus dem Abschluss (übergeben an / Uhrzeit), sonst aus Ergebnis-Chips bzw. abgehakter Übergabe */
       var uebN = String(d.f.ueb || '').trim(), uebT = /^\d{1,2}:\d{2}(:\d{2})?$/.test(d.f.uebt || '') ? d.f.uebt : (d.chk['end:0'] || '');
       map['Übergabe an'] = uebN ? uebN + (uebT ? ', ' + uebT + ' Uhr' : '') : chipTxt(d, 'Ergebnis').filter(function (v) { return /Übergabe/.test(v); }).join(', ') || (d.chk['end:0'] ? 'Einsatzstelle übergeben, ' + d.chk['end:0'] + ' Uhr' : '');
-      var out = ['Hier ' + rufName() + ' – ' + t[1] + ' ' + nowT() + ' Uhr'];
+      var out = [];
       t[2].forEach(function (k) {
         var must = k.charAt(0) === '!'; if (must) k = k.slice(1);
-        var v = map[k] || '';
-        if (v || must) out.push(k + ': ' + v);
+        out.push({ k: k, l: k, v: map[k] || '', must: must });
         /* v23: Folgemeldung – was seit der letzten Lagemeldung passiert ist (aus dem Verlauf) */
-        if (k === 'Lage jetzt' || (k === 'Ergebnis' && d.lage.length)) { var nw = sinceLast(); if (nw.lines.length) { out.push('Neu seit ' + nw.from + ':'); nw.lines.forEach(function (l) { out.push('- ' + l); }); } }
+        if (k === 'Lage jetzt' || (k === 'Ergebnis' && d.lage.length)) { var nw = sinceLast(); if (nw.lines.length) out.push({ k: '_neu', l: 'Neu seit ' + nw.from, v: nw.lines.map(function (l) { return '- ' + l; }).join('\n') }); }
       });
-      return out.join('\n') + '\n';
+      return out;
     }
-    /* Ist schon ein Entwurf da, wird er nicht still verdoppelt: erst Hinweis, zweites Tippen ersetzt ihn */
+    /* d.dl = {i: Vorlage, v: {Zeile: Text}} – nur von Hand Geändertes wird gemerkt, alles andere bleibt automatisch aktuell */
+    function rows() {
+      var dl = d.dl, R = rowsFor(TPLS[dl.i]);
+      R.forEach(function (x) { x.man = dl.v[x.k] != null; if (x.man) x.v = dl.v[x.k]; });
+      if (dl.v._neu && !R.some(function (x) { return x.k === '_neu'; })) R.splice(1, 0, { k: '_neu', l: 'Neu', v: dl.v._neu, man: true });
+      return R;
+    }
+    function gaps() { return rows().filter(function (x) { return x.must && !String(x.v).trim(); }); }
+    function compose(final) {
+      if (!d.dl) return ta.value.trim();
+      var out = ['Hier ' + rufName() + ' – ' + TPLS[d.dl.i][1] + ' ' + nowT() + ' Uhr'];
+      rows().forEach(function (x) { var v = String(x.v).trim(); if (x.k === '_neu') { if (v) out.push(x.l + ':', v); } else if (v || (x.must && !final)) out.push(x.l + ': ' + v); });
+      return out.join('\n');
+    }
+    function drafted() { return !!(d.dl && Object.keys(d.dl.v).some(function (k) { return String(d.dl.v[k]).trim(); })) || !!ta.value.trim(); }
+    var form = h('div'), RW = {}, LSIG = '', DQ = null, QUICK = { 'Personen': ['keine Personen betroffen'], 'Kräfte rücken ab': ['ja, alle Kräfte', 'teilweise, Brandwache bleibt'] };
+    if (d.dl && !TPLS[d.dl.i]) d.dl = null;
+    function fit(t) { t.style.height = 'auto'; if (t.scrollHeight) t.style.height = (t.scrollHeight + 2) + 'px'; }
+    function rowState(k) {
+      var w = RW[k], x = rows().filter(function (y) { return y.k === k; })[0]; if (!w || !x) return;
+      var gap = !!x.must && !String(x.v).trim(), on = !!w.on;
+      w.el.classList.toggle('gap', gap && !on); w.el.classList.toggle('on', !!on);
+      w.st.textContent = on ? 'Ich höre zu …' : gap ? 'fehlt noch' : !String(x.v).trim() ? 'nur wenn nötig' : x.man ? 'geändert' : 'automatisch';
+      w.q.textContent = '';
+      if (on) {
+        if (DQ) w.q.append(h('button', { type: 'button', class: 'btn', onclick: function () { if (DIC) DIC.stop(); } }, DQ.length ? 'Nächste Zeile ▶' : 'Fertig'), h('button', { type: 'button', class: 'btn ghost', onclick: function () { DQ = null; if (DIC) DIC.stop(); } }, 'Beenden'));
+        else w.q.append(h('button', { type: 'button', class: 'btn', onclick: function () { if (DIC) DIC.stop(); } }, 'Fertig'));
+      } else if (!String(x.v).trim() && QUICK[k]) QUICK[k].forEach(function (t) { w.q.append(h('button', { type: 'button', class: 'chip', onclick: function () { setRow(k, t); } }, t)); });
+      w.q.hidden = !w.q.firstChild;
+      var g = gaps(); gapEl.textContent = !d.dl ? '' : g.length ? 'Fehlt noch: ' + g.map(function (y) { return y.l; }).join(', ') : 'Vollständig – bereit zum Vorlesen.'; gapEl.style.color = g.length ? 'var(--warn)' : 'var(--ok)';
+    }
+    function setRow(k, v) { if (!d.dl) return; d.dl.v[k] = v; var w = RW[k]; if (w && w.ta.value !== v) { w.ta.value = v; fit(w.ta); } save(); rowState(k); }
+    var gapEl = h('p', { class: 'lmgap', 'aria-live': 'polite' });
+    /* Diktat in eine Zeile; vorhandener Text bleibt stehen, Gesprochenes kommt dahinter */
+    function speak(k) {
+      var w = RW[k]; if (!w) return;
+      if (DIC) { DQ = null; DIC.stop(); return; }
+      var x = rows().filter(function (y) { return y.k === k; })[0], old = String((x && x.v) || '').trim(), dl = d.dl;
+      var put = function (t) { if (d.dl !== dl || !t) return; t = old ? old + ', ' + t : t.charAt(0).toUpperCase() + t.slice(1); setRow(k, t); };
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      var me = dictate({ text: put, done: function (t) {
+        put(t); if (RW[k]) RW[k].on = false; rowState(k);
+        var q = DQ; if (!q) return;
+        if (!q.length || !me || me.err || me.quiet || d.dl !== dl) { DQ = null; if (q.length === 0) toast('Durch. Jetzt prüfen und vorlesen.'); return; }
+        var nx = q.shift(); setTimeout(function () { speak(nx); }, 200);
+      } });
+      if (!me) { DQ = null; return; }
+      w.on = true; rowState(k);
+      var r = w.el.getBoundingClientRect(), tp = document.querySelector('.top'), y = r.top + window.pageYOffset - (tp ? tp.offsetHeight : 0) - 12; try { window.scrollTo(0, Math.max(0, y)); } catch (e) { /* kein Scrollen */ }
+    }
+    function speakAll() {
+      if (DIC) { DQ = null; DIC.stop(); return; }
+      var q = rows().filter(function (x) { return !String(x.v).trim(); }).map(function (x) { return x.k; });
+      if (!q.length) { toast('Alle Zeilen sind ausgefüllt.'); return; }
+      if (!SR) { toast('Dieser Browser kann nicht mithören. Mikrofon der Tastatur nutzen.'); if (RW[q[0]]) RW[q[0]].ta.focus(); return; }
+      var k = q.shift(); DQ = q; speak(k);
+    }
+    function drawForm() {
+      form.textContent = ''; RW = {}; ta.hidden = !!d.dl || !ta.value; freeB.textContent = d.dl ? 'Als freien Text bearbeiten' : 'Freier Text';
+      tpl.forEach(function (b, i) { b.setAttribute('aria-pressed', d.dl && d.dl.i === i ? 'true' : 'false'); });
+      act.hidden = !d.dl && ta.hidden; gapEl.hidden = !d.dl;
+      if (!d.dl) { LSIG = ''; return; }
+      var R = rows(); LSIG = JSON.stringify(R);
+      form.append(h('div', { class: 'tools', style: 'margin:0 0 10px' }, h('button', { type: 'button', class: 'btn', onclick: speakAll }, icon('mic', 22), ' Alles einsprechen')));
+      R.forEach(function (x) {
+        var t = h('textarea', { rows: 1, 'aria-label': 'Lagemeldung: ' + x.l, value: x.v, oninput: function () { d.dl.v[x.k] = t.value; fit(t); save(); rowState(x.k); } });
+        var st = h('small'), q = h('div', { class: 'tools' });
+        var el = h('div', { class: 'lmr' }, h('div', { class: 'lab2' }, h('span', { text: x.l }), st), t, h('button', { type: 'button', class: 'mic', 'aria-label': x.l + ' einsprechen', onclick: function () { speak(x.k); } }, icon('mic', 24)), q);
+        RW[x.k] = { el: el, ta: t, st: st, q: q }; form.append(el);
+      });
+      R.forEach(function (x) { rowState(x.k); fit(RW[x.k].ta); });
+    }
+    /* Automatische Zeilen nachziehen, solange nicht gerade getippt oder diktiert wird */
+    function refresh() {
+      if (!d.dl || DIC || form.contains(document.activeElement)) return;
+      if (JSON.stringify(rows()) !== LSIG) drawForm(); else if (form.offsetHeight) R0();
+    }
+    function R0() { Object.keys(RW).forEach(function (k) { fit(RW[k].ta); }); }
+    function useTpl(i) { if (DIC) { DQ = null; DIC.stop(); } d.dl = { i: i, v: {} }; d.draft = ''; ta.value = ''; save(); drawForm(); }
+    /* Ist schon etwas von Hand eingetragen, wird es nicht still verworfen: erst Hinweis, zweites Tippen ersetzt */
     var tplArm = null;
     var tpl = TPLS.map(function (t, i) { return h('button', { type: 'button', class: 'chip', onclick: function () {
-      if (ta.value.trim() && tplArm !== i) {
+      if (d.dl && d.dl.i === i && tplArm !== i && !drafted()) return;
+      if (drafted() && tplArm !== i) {
         tplArm = i; setTimeout(function () { if (tplArm === i) tplArm = null; }, 5000);
-        toast('Es gibt schon einen Entwurf. Noch einmal „' + t[0] + '“ tippen ersetzt ihn.'); ta.focus(); return;
+        toast('Es gibt schon einen Entwurf. Noch einmal „' + t[0] + '“ tippen ersetzt ihn.'); return;
       }
-      tplArm = null; ta.value = fillFrom(t);
-      d.draft = ta.value; save(); ta.focus();
+      tplArm = null; useTpl(i);
     } }, t[0]); });
+    var freeB = h('button', { type: 'button', class: 'btn ghost', onclick: function () {
+      if (DIC) { DQ = null; DIC.stop(); }
+      if (d.dl) { ta.value = compose(false) + '\n'; d.dl = null; d.draft = ta.value; save(); }
+      drawForm(); ta.hidden = false; act.hidden = false; ta.focus();
+    } }, 'Freier Text');
+    ta.addEventListener('input', function () { act.hidden = false; });
     var go = h('button', { type: 'button', class: 'btn', onclick: function () {
-      var x = ta.value.trim(), ms = (d.draftm || []).filter(function (id) { return d.media.some(function (m) { return m.id === id; }); });
+      if (DIC) { DQ = null; DIC.stop(); }
+      var x = compose(true), ms = (d.draftm || []).filter(function (id) { return d.media.some(function (m) { return m.id === id; }); });
       if (!x && !ms.length) return;
       var en = { t: nowT(), x: x }; if (ms.length) en.m = ms;
-      d.lage.push(en); d.draft = ''; d.draftm = []; ta.value = ''; save(); renderList(); mediaRefresh();
+      d.lage.push(en); d.draft = ''; d.dl = null; d.draftm = []; ta.value = ''; save(); drawForm(); renderList(); mediaRefresh(); toast('Lagemeldung um ' + en.t + ' Uhr gespeichert');
       /* v24: erste Lagemeldung gespeichert → Reiter „Arbeit“ */
       if (d.lage.length === 1) setTimeout(function () { render(); autoTab('ar'); }, 600);
-    } }, 'Als Lagemeldung speichern');
-    lageTplHook = function (i) { if (!tpl[i]) return; if (ta.value.trim()) { toast('Entwurf der Lagemeldung ist noch offen.'); ta.focus(); return; } tpl[i].click(); };
-    var rd = h('button', { type: 'button', class: 'btn ghost', onclick: function () { readMode(ta.value, function () { go.click(); toast('Lagemeldung um ' + nowT() + ' Uhr gespeichert'); }); } }, 'Vorlesen (große Schrift)');
-    c.append(h('div', { class: 'lbar' }, tpl), ta, h('div', { class: 'tools', style: 'margin-top:10px' }, rd, go), h('h3', { text: 'Foto oder Video zur Lage' }), mediaBar(d, { ids: function () { return d.draftm || (d.draftm = []); }, onAdd: function (en) { (d.draftm || (d.draftm = [])).push(en.id); }, drop: function (id) { d.draftm = (d.draftm || []).filter(function (v) { return v !== id; }); } }), h('h3', { text: 'Gespeicherte Lagemeldungen' }), list);
+    } }, 'Speichern');
+    lageTplHook = function (i) {
+      if (!TPLS[i]) return;
+      if (d.dl && d.dl.i === i) { refresh(); return; }
+      if (drafted()) { toast('Entwurf der Lagemeldung ist noch offen.'); return; }
+      useTpl(i);
+    };
+    var rd = h('button', { type: 'button', class: 'btn ghost', onclick: function () { if (DIC) { DQ = null; DIC.stop(); } readMode(compose(false), function () { go.click(); }); } }, 'Vorlesen (große Schrift)');
+    var act = h('div', { class: 'tools', style: 'margin-top:10px' }, rd, go);
+    c.append(h('div', { class: 'lbar' }, tpl), form, gapEl, ta, act, h('div', { class: 'tools', style: 'margin-top:8px' }, freeB), h('h3', { text: 'Foto oder Video zur Lage' }), mediaBar(d, { ids: function () { return d.draftm || (d.draftm = []); }, onAdd: function (en) { (d.draftm || (d.draftm = [])).push(en.id); }, drop: function (id) { d.draftm = (d.draftm || []).filter(function (v) { return v !== id; }); } }), h('h3', { text: 'Gespeicherte Lagemeldungen' }), list);
+    drawForm(); tick.push(refresh);
     renderList();
     return c;
   }
@@ -5552,6 +5786,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var o = d.c['Ort'] || (d.c['Ort'] = []); if (o.indexOf('Bahnstrecke') < 0) o.push('Bahnstrecke');
     var wg = d.c['Weitere Gefahren'] || (d.c['Weitere Gefahren'] = []);
     ['Oberleitung / Bahnstrom', 'Zugverkehr'].forEach(function (v) { if (wg.indexOf(v) < 0) wg.push(v); });
+    if (d.chk) delete d.chk['gef:0'];
     var nf = d.c['Nachforderung'] || (d.c['Nachforderung'] = []);
     if (nf.indexOf('Notfallmanager Bahn') < 0) { nf.push('Notfallmanager Bahn'); var k = nf.indexOf('keine'); if (k >= 0) nf.splice(k, 1); nachfSync(d); }
     d.diary.push({ t: nowT(), x: 'Einsatzstelle an der Bahnstrecke / im Gleisbereich' });
@@ -5583,7 +5818,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       case 'sec-funk': return Object.keys(d.fk || {}).some(function (k) { var o = d.fk[k] || {}; return o.r || o.k || o.n; }) || (d.ab || []).some(function (o) { return o.a || o.l || o.r || o.k || o.x || o.at || (o.kv && o.kv.length); });
       case 'sec-verbrauch': return Object.keys(d.vb || {}).some(function (k) { return d.vb[k]; });
       case 'sec-medien': return (d.media || []).length > 0;
-      case 'sec-lage': return (d.lage || []).length > 0 || !!String(d.draft || '').trim() || !!(d.draftm && d.draftm.length);
+      case 'sec-lage': return (d.lage || []).length > 0 || !!d.dl || !!String(d.draft || '').trim() || !!(d.draftm && d.draftm.length);
       case 'sec-nachf': return (d.nu || []).length > 0 || (d.c['Nachforderung'] || []).some(function (v) { return v !== 'keine'; });
     }
     return false;
@@ -5814,6 +6049,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     Array.prototype.forEach.call(document.querySelectorAll('#bnav button'), function (b) { if (b.getAttribute('data-tab') === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   }
   function setTab(t) {
+    if (DIC) DIC.stop();
     S.tab = t;
     /* v26: Nachforderung wurde in der Ereignis-Leiste geändert → Karten neu aufbauen */
     if (NF_DIRTY) { NF_DIRTY = false; render(); }
@@ -5834,6 +6070,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       var x = B[b.getAttribute('data-tab')], bb = b.querySelector('.bb'); if (!bb) return;
       bb.textContent = x ? x[0] : ''; bb.classList.toggle('al', !!(x && x[1]));
     });
+    guidePaint();
   }
   function bnavBuild() {
     var nav = document.getElementById('bnav'); if (!nav) return;
@@ -5875,30 +6112,121 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var e = (EV[S.mode] || EV.brand).filter(function (x) { return x[0] === id; })[0];
     if (e && EV_REDRAW) { evFire(S.e, e, EV_REDRAW); if (id !== 'lm') goTo('evbar'); }
   }
-  /* Nächster sinnvoller Schritt – die App denkt mit */
-  function nextStep(d) {
-    var al = CFG[S.mode].atem ? atAlerts(d) : [];
-    if (al.length) return { warn: true, t: 'Atemschutz prüfen', s: al[0], go: function () { openSub('sec-atem'); } };
-    /* v24: Reihenfolge wie im Einsatz – Besatzung sitzt, Ausrücken, während der Anfahrt Lage und Ort, Eintreffen, Erkundung, erste Lagemeldung */
-    var an = arrived(d);
-    if (!crewCount(d).total) return { t: 'Besatzung eintragen', s: 'Wer sitzt auf dem Fahrzeug? AGT markieren', go: function () { openOnly('sec-besatzung'); } };
-    if (!an && !evList(d, 'aus').length && !String(d.f.aus || '').trim()) return { t: 'Ausgerückt', s: 'Status 3 · Beim Losfahren antippen – Uhrzeit kommt ins Tagebuch', go: function () { evGo('aus'); } };
-    if (!d.lg) return { t: 'Einsatzlage wählen', s: 'Alarmtext einfügen oder Lage antippen', go: function () { openOnly('sec-daten'); } };
-    if (!String(d.f.str || '').trim() && !String(d.f.ort || '').trim()) return { t: 'Einsatzort eintragen', s: 'Ort und Straße – oder „Hier“ an der Einsatzstelle', go: function () { openOnly('sec-daten'); } };
-    if (!an) return { t: 'Eingetroffen', s: 'Status 4 · An der Einsatzstelle antippen', go: function () { evGo('an'); } };
-    if (!(d.lage || []).length) {
-      var erk = ((d.c || {})['Erkundung'] || []).length;
-      if (!erk) return { t: 'Erkundung', s: 'Was ist los? Erkundung, Personen, Ausbreitung, Gefahren antippen', go: function () { openOnly('sec-gefahr'); } };
-      return { t: 'Erste Lagemeldung', s: 'Vorlage öffnen und an die Leitstelle geben', go: function () { evGo('lm'); } };
-    }
-    if (!String(d.f.ende || '').trim()) {
-      var ac = ablCount(d);
-      if (ac.t && ac.n < ac.t) return { t: 'Abarbeitung', s: ac.n + ' von ' + ac.t + ' Punkten erledigt – weiter abhaken', go: function () { openOnly('sec-ablauf'); } };
-      return { t: 'Einsatzende', s: 'Alles erledigt? Dann Einsatzende eintragen', go: function () { evGo('ende'); } };
-    }
-    if (d.sent && !d.sent.zw && !evList(d, 'ge').length) return { t: 'Einsatzbereit im Gerätehaus', s: 'Status 2 · Fahrzeug wieder einsatzbereit? Dann antippen', go: function () { evGo('ge'); } };
-    return { t: 'Bericht abschließen', s: 'Abschluss prüfen und Bericht weitergeben', go: function () { openOnly('sec-abschluss'); } };
+  /* ---------- v37: Durchgehende Führung – feste Leiste mit dem nächsten Schritt, Liste aller Schritte, „Später“ ---------- */
+  function gEv(id) {
+    if (['an', 'vo', 'ar'].indexOf(curTab()) < 0) setTab('ar');
+    EVQ = null; if (EV_REDRAW) EV_REDRAW(); evGo(id);
   }
+  function gLm(i) { openOnly('sec-lage'); if (lageTplHook) lageTplHook(i); }
+  function gAbs(id) { openOnly('sec-abschluss'); goTo(id); window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { goTo(id); }); }); }
+  /* Nur das Vorgehen der Lage (ohne Punkte, die eigene Schritte sind) */
+  function vorCount(d) {
+    var L = curLage(d), n = 0, t = 0, c = function (k) { t++; if (d.chk[k]) n++; };
+    if (L) L.vor.forEach(function (x, i) { c('tk:' + L.id + ':' + i); });
+    else CFG[S.mode].list.forEach(function (g, gi) { if (g[0] === 'Einsatzende') return; g[1].forEach(function (x, ii) { c(S.mode + ':' + gi + ':' + ii); }); });
+    return { n: n, t: t };
+  }
+  function erkPers(d) { return (d.c['Personen'] || []).some(function (v) { return !/vor Ort/.test(v); }) || !!String(d.f.pers || '').trim(); }
+  function erkGef(d) { var g = gmLines(d); return !!(g.ak.length || g.ge.length || (d.c['Weitere Gefahren'] || []).length || d.chk['gef:0']); }
+  function lmEnde(d) { return (d.lage || []).some(function (e) { return /Meldung Einsatzende/.test(e.x || ''); }); }
+  /* [id, Titel, Hinweis, erledigt, Sprung] in der Reihenfolge des Einsatzes */
+  function guideSteps(d) {
+    var f = d.f, has = function (k) { return !!String(f[k] || '').trim(); }, vc = vorCount(d), L = curLage(d), ep = erkPers(d), eg = erkGef(d);
+    var c = d.c || {}, S1 = function (id, t, s, ok, go) { return { id: id, t: t, s: s, ok: !!ok, go: go }; };
+    return [
+      S1('crew', 'Besatzung', 'Wer sitzt auf dem Fahrzeug? AGT markieren', crewCount(d).total, function () { openOnly('sec-besatzung'); }),
+      S1('aus', 'Ausgerückt', 'Status 3 · beim Losfahren antippen', has('aus') || evList(d, 'aus').length, function () { if (arrived(d)) openOnly('sec-daten'); else gEv('aus'); }),
+      S1('lage', 'Lage und Einsatzort', d.lg ? 'Ort und Straße fehlen noch' : 'Alarmtext einfügen oder Lage antippen', d.lg && (has('ort') || has('str')), function () { openOnly('sec-daten'); }),
+      S1('an', 'Eingetroffen', 'Status 4 · an der Einsatzstelle antippen', arrived(d), function () { if (has('ende')) openOnly('sec-daten'); else gEv('an'); }),
+      S1('erk', 'Erkundung', ep === eg ? 'Personen, Lage und Gefahren' : ep ? 'Gefahren fehlen noch (auch „keine“)' : 'Personen fehlen noch (auch „keine“)', ep && eg, function () { openOnly('sec-gefahr'); if (ERK_SHOW) ERK_SHOW(!ep ? 0 : 2); }),
+      S1('lm1', 'Erste Lagemeldung', 'Prüfen, vorlesen, speichern', (d.lage || []).length || d.chk['auto:lm'], function () { gLm(0); }),
+      S1('bf', 'Befehl', L ? 'Typischen Befehl antippen' : 'Einheit, Auftrag, Ziel, Weg', d.chk['auto:bf'] || (d.diary || []).some(function (e) { return /^Befehl: /.test(e.x || ''); }), function () { if (L) openOnly('sec-ablauf'); else openSub('sec-befehl'); }),
+      S1('nf', 'Nachforderung', 'Reichen die Kräfte? Auch „keine“ antippen', (c['Nachforderung'] || []).length || d.chk['auto:nf'], function () { gEv('nf'); }),
+      S1('abl', 'Abarbeitung', vc.n + ' von ' + vc.t + ' Punkten abgehakt', vc.n >= vc.t, function () { openOnly('sec-ablauf'); }),
+      S1('ende', 'Einsatzende', 'Alles erledigt? Dann antippen', has('ende'), function () { gEv('ende'); }),
+      /* vor der Meldung: Ergebnis und Übergabe stehen dann schon in der Vorlage „Einsatzende“ */
+      S1('ueb', 'Ergebnis und Übergabe', (c['Ergebnis'] || []).length ? 'An wen übergeben? Name, Dienststelle' : 'Ergebnis wählen, Übergabe eintragen', (c['Ergebnis'] || []).length && (!c['Ergebnis'].some(function (x) { return /Übergabe/.test(x); }) || has('ueb') || d.chk['end:0']), function () { gAbs('abs-1'); }),
+      S1('lmE', 'Meldung Einsatzende', 'Prüfen, vorlesen, speichern', lmEnde(d), function () { gLm(2); }),
+      S1('rep', 'Einsatzbericht', 'Prüfen und weitergeben', d.sent && !d.sent.zw, function () { gAbs('abs-3'); }),
+      S1('ge', 'Im Gerätehaus', 'Status 2 · wieder einsatzbereit', evList(d, 'ge').length, function () { gEv('ge'); })
+    ];
+  }
+  /* Folgemeldung: 20 Minuten nach der letzten Meldung erinnern, „Später“ verschiebt um 10 Minuten */
+  var FM_MIN = 20, FM_SEEN = null;
+  function fmDue(d) {
+    var l = (d.lage || [])[(d.lage || []).length - 1], a = l && tMin(l.t); if (a == null || a === false) return 0;
+    if (String(d.f.ende || '').trim() || lmEnde(d) || (d.fmS && Date.now() < d.fmS)) return 0;
+    var m = tDiff(a, tMin(nowT())); return m >= FM_MIN && m < 720 ? m : 0;
+  }
+  /* Aktueller Schritt. Übersprungenes kommt vor dem Einsatzende und vor dem Bericht noch einmal */
+  function guide(d) {
+    var st = guideSteps(d), sk = d.gsk || {}, ie = 0, cur = null, rev = false, ended, arr = arrived(d);
+    st.forEach(function (x, i) { x.i = i; if (x.id === 'ende') { ie = i; ended = x.ok; } });
+    st.forEach(function (x) { x.miss = !x.ok && ((ended && x.i < ie) || (x.id === 'aus' && arr)); x.sk = !x.ok ? sk[x.id] || 0 : 0; });
+    var open = function (to) { return st.filter(function (x) { return x.i < to && !x.ok && x.sk !== 2 && (x.miss || x.sk === 1); })[0]; };
+    for (var i = 0; i < st.length && !cur; i++) {
+      var x = st[i]; if (x.ok) continue;
+      if (x.id === 'ende' || x.id === 'rep') { cur = open(i); if (cur) { rev = true; break; } }
+      if (x.miss || x.sk) continue;
+      cur = x;
+    }
+    if (!cur) { cur = open(st.length); rev = !!cur; }
+    var n = st.filter(function (y) { return y.ok; }).length;
+    var res = { st: st, cur: cur, rev: rev, n: n, open: st.filter(function (y) { return !y.ok && (y.sk || y.miss); }).length };
+    if (!cur) res.cur = { id: 'fin', i: st.length - 1, t: 'Einsatz beenden', s: res.open ? 'Übersprungen: ' + res.open + ' – Zahl links antippen' : 'Alle Schritte erledigt', go: function () { gAbs('abs-5'); } };
+    return res;
+  }
+  function guideGo() { var d = S.e; if (d) guide(d).cur.go(); }
+  var GSIG = '', GSH = null;
+  function guidePaint() {
+    var d = S.e, bar = document.getElementById('gbar'), nav = document.getElementById('bnav'); if (!bar || !d || !d.f) return;
+    document.body.classList.toggle('hasg', !S.idle);
+    if (S.idle || S.view === 'drohne' || S.view === 'arch') return;
+    if (ERK_PAINT) ERK_PAINT();
+    if (nav && nav.offsetHeight) bar.style.setProperty('--gb', nav.offsetHeight + 'px');
+    var al = CFG[S.mode].atem ? atAlerts(d) : [], g = guide(d), c = g.cur, fm = al.length ? 0 : fmDue(d), kind = al.length ? 'warn' : fm ? 'rem' : '';
+    if (fm && FM_SEEN !== d.lage.length) { FM_SEEN = d.lage.length; try { if (S.vib !== false && navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* kein Vibrieren */ } }
+    var t = al.length ? 'Atemschutz prüfen' : fm ? 'Folgemeldung fällig' : (g.rev ? 'Noch offen: ' : c.id === 'fin' ? '' : 'Weiter: ') + c.t;
+    var s = al.length ? al[0] : fm ? 'Letzte Meldung vor ' + fm + ' min' : c.s;
+    var sig = [kind, t, s, c.id, c.i, g.n, g.open, g.rev].join('|'); if (sig === GSIG && bar.firstChild) return; GSIG = sig;
+    bar.textContent = '';
+    bar.append(h('div', { class: 'gbin' },
+      h('button', { type: 'button', class: 'gbn', 'aria-label': 'Schritt ' + (c.i + 1) + ' von ' + g.st.length + ', alle Schritte anzeigen' + (g.open ? ', ' + g.open + ' übersprungen' : ''), onclick: guideSheet }, h('b', { text: (c.i + 1) + '/' + g.st.length }), h('small', { class: g.open ? 'op' : '', text: g.open ? g.open + ' offen' : 'Schritte' })),
+      h('button', { type: 'button', class: 'gbw' + (kind ? ' ' + kind : ''), onclick: al.length ? function () { openSub('sec-atem'); } : fm ? function () { gLm(1); } : c.go }, h('b', { text: t }), h('span', { text: s })),
+      al.length || (c.id === 'fin' && !fm) ? h('span') : h('button', { type: 'button', class: 'gbs', 'aria-label': fm ? 'In 10 Minuten wieder erinnern' : c.t + ' überspringen, bleibt als offen gemerkt', onclick: function () {
+        if (fm) { d.fmS = Date.now() + 10 * 60000; toast('Erinnerung an die Folgemeldung in 10 Minuten.'); }
+        else { var k = d.gsk || (d.gsk = {}); k[c.id] = g.rev ? 2 : 1; }
+        save(); guidePaint();
+      } }, 'Später')));
+    if (bar.offsetHeight) document.documentElement.style.setProperty('--gt', ((nav && nav.offsetHeight) || 70) + bar.offsetHeight + 'px');
+  }
+  function guideClose() { if (GSH) { GSH.remove(); GSH = null; } }
+  function guideSheet() {
+    guideClose();
+    var d = S.e, g = guide(d);
+    var x = h('button', { type: 'button', class: 'setx', 'aria-label': 'Liste schließen', onclick: guideClose }, '×');
+    var box = h('div', { class: 'gsh', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Alle Schritte' }, h('div', { class: 'gshh' }, h('b', { text: g.n + ' von ' + g.st.length + ' erledigt' }), x),
+      g.st.map(function (y) {
+        var cur = y.id === g.cur.id, op = !y.ok && (y.sk || y.miss);
+        return h('button', { type: 'button', class: 'gsi' + (y.ok ? ' ok' : op ? ' op' : '') + (cur ? ' cur' : ''), onclick: function () {
+          guideClose();
+          /* Erledigte Zeit-Ereignisse nicht noch einmal auslösen, nur hinführen */
+          if (y.ok && ['aus', 'an'].indexOf(y.id) >= 0) { openOnly('sec-daten'); return; }
+          if (y.ok && y.id === 'ende') { gAbs('abs-1'); return; }
+          if (y.id === 'lm1' && y.ok) { openOnly('sec-lage'); return; }
+          if (y.id === 'lmE' && y.ok) { openOnly('sec-lage'); return; }
+          if (y.id === 'ge' && !y.ok && !String(d.f.ende || '').trim()) { toast('Erst nach dem Einsatzende.'); return; }
+          if (d.gsk) delete d.gsk[y.id];
+          y.go();
+        } }, h('i', { 'aria-hidden': 'true', text: y.ok ? '✓' : op ? '!' : String(y.i + 1) }), h('span', { text: y.t }), h('small', { text: y.ok ? 'erledigt' : op ? 'offen' : cur ? 'jetzt' : '' }));
+      }));
+    GSH = h('div', { class: 'gov', onclick: function (e) { if (e.target === GSH) guideClose(); } }, box);
+    document.body.append(GSH); x.focus();
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') guideClose(); });
+  /* Beim Tippen macht die Leiste der Bildschirmtastatur Platz */
+  document.addEventListener('focusin', function (e) { var t = e.target; document.body.classList.toggle('typing', !!(t && t.matches && t.matches('textarea, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button])'))); });
+  document.addEventListener('focusout', function () { setTimeout(function () { var t = document.activeElement; if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) document.body.classList.remove('typing'); }, 120); });
   /* ---------- EPF 2: Lagemeldung im Vorlesemodus (große Schrift, Zeile für Zeile) ---------- */
   var READ_OPEN = false;
   function readMode(text, onSent) {
@@ -5952,8 +6280,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         h('button', { type: 'button', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: 'Dauer' }), h('b', { text: dur })),
         h('button', { type: 'button', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: 'Lage' }), h('b', { text: L ? L.name : '–' })),
         h('button', { type: 'button', class: 'cpo', onclick: function () { openOnly('sec-daten'); } }, h('small', { text: 'Einsatzort' }), h('b', { text: ort || '–' }))));
-      var n = nextStep(d);
-      box.append(h('button', { type: 'button', class: 'cpnext' + (n.warn ? ' warn' : ''), onclick: n.go }, h('small', { text: 'Nächster Schritt' }), h('b', { text: n.t }), h('span', { text: n.s })));
+      /* v37: „Nächster Schritt“ steht jetzt immer sichtbar in der Leiste unten (guidePaint) */
       if (DR && S.dr) box.append(h('button', { type: 'button', class: 'cpnext', onclick: function () { DR.open(); } }, h('small', { text: 'Drohneneinsatz' }), h('b', { text: DR.running() ? 'Flug läuft – öffnen' : 'Drohneneinsatz läuft – öffnen' }), h('span', { text: 'Freigabe-Check, Luftraum, Flüge, Flugbuch' })));
       /* Schnell ins Tagebuch: sprechen oder tippen */
       box.append(h('div', { class: 'cpdia' },
@@ -5990,7 +6317,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     var PH = PHASES.map(function (g) { return [g[0], g[1].slice()]; });
     if (lageMoved(d)) { PH[1][1] = PH[1][1].filter(function (x) { return x !== 'sec-lage'; }); PH[2][1].unshift('sec-lage'); }
     var FL = PH.map(function (g) { return [g[0], g[1].filter(function (x) { return lay.main.indexOf(x) >= 0; }).map(function (x) { return [x, NAVT[x]]; })]; }).filter(function (g) { return g[1].length; });
-    NUM = {}; PHASE = {}; verlaufRedraw = null; unitChipRedraw = []; lageTplHook = null;
+    NUM = {}; PHASE = {}; verlaufRedraw = null; unitChipRedraw = []; lageTplHook = null; ERK_SHOW = null; ERK_PAINT = null; if (DIC) DIC.stop(); guideClose();
     /* Namen der Besatzung in die Vorschlagsliste – aber nicht, wenn sie unter „Namen bearbeiten“ bewusst gelöscht wurden */
     [S.e].forEach(function (ee) { var cr = (ee && ee.crew) || {}, del = S.namesDel || []; Object.keys(cr).forEach(function (r) { var nm = String((cr[r] && cr[r].n) || '').trim(), lo = nm.toLowerCase(); if (nm.length > 1 && del.indexOf(lo) < 0 && S.names.map(function (x) { return x.toLowerCase(); }).indexOf(lo) < 0 && S.names.length < 150) S.names.push(nm); }); });
     app.append(h('datalist', { id: 'nameList' })); nameOpts();
@@ -6036,12 +6363,6 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     SECS.forEach(function (x) { app.append(BUILD[x[0]](cfg, d)); });
     /* Die Einsatzlage steckt jetzt im Bereich „Alarm“ (secDaten); nur falls der fehlt, oben anzeigen */
     if (!document.getElementById('lagebox')) { var lbx = lageBox(d), first = app.querySelector('.accbar'); if (first) first.after(lbx); else app.prepend(lbx); }
-    var JL = { 'sec-lage': lageMoved(d) ? 'Weiter: Folgemeldung' : 'Weiter: erste Lagemeldung absetzen', 'sec-ablauf': 'Weiter: Abarbeitung' };
-    [['sec-gefahr', ['sec-lage']], ['sec-lage', ['sec-ablauf']]].forEach(function (j) {
-      var from = document.getElementById(j[0]); if (!from || from.parentNode !== app) return;
-      var to = j[1].filter(function (x) { var e = document.getElementById(x); return e && e.parentNode === app; })[0]; if (!to) return;
-      from.append(h('div', { class: 'tools', style: 'margin-top:14px' }, h('button', { type: 'button', class: 'btn ghost', onclick: function () { openOnly(to); } }, JL[to])));
-    });
     [['sec-tagebuch', 'sec-lage', 'Folgemeldung absetzen'], ['sec-tagebuch', 'sec-abschluss', 'Zwischenbericht erstellen']].forEach(function (j) {
       var from = document.getElementById(j[0]); if (!from || !document.getElementById(j[1])) return;
       from.append(h('div', { class: 'tools', style: 'margin-top:14px' }, h('button', { type: 'button', class: 'btn ghost', onclick: function () { openOnly(j[1]); } }, j[2])));
@@ -6277,7 +6598,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v36 · 22.12.2026';
+  var APPVER = 'EPF 2 · v37 · 22.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* v24: Toolbox als Symbol in der Kopfzeile – eigener Bereich ohne Reiter unten */
