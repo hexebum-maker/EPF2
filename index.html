@@ -680,15 +680,8 @@ details.more[open] > summary { margin-bottom: 8px; }
 .lchg b { color: var(--warn); }
 .tk-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; line-height: 1.4; }
 .tk-p { margin: 0; line-height: 1.45; }
-.tk-bef { display: grid; gap: 8px; }
-.tk-b.ok { border-color: var(--ok); }
-.tk-b .tools { margin: 8px 0 0; }
-.tkok { color: var(--ok); font-weight: 700; align-self: center; }
-.tk-b { text-align: left; min-height: 52px; padding: 10px 14px; border: 1px solid var(--accent); border-radius: 10px; background: var(--bg); color: var(--fg); font-weight: 600; font-size: 16px; line-height: 1.3; }
 .tk-f { border-color: var(--accent); }
 @media (max-width: 600px) { .lagebox { padding: 10px; gap: 6px; } .lagebox .sub { font-size: 15px; margin: 0; } .lagebox .row { padding: 6px 0; } .lagebox .chips { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; } .lagebox .chip { min-width: 0; min-height: 46px; padding: 4px 8px; font-size: 14.5px; line-height: 1.2; white-space: normal; overflow-wrap: break-word; hyphens: auto; } .lb-t b { font-size: 21px; } }
-.bfout { font-family: var(--font-d); font-size: 26px; font-weight: 700; line-height: 1.25; padding: 12px 14px; border: 2px solid var(--accent); border-radius: 10px; background: var(--bg); overflow-wrap: anywhere; }
-.bfout.empty { font-size: 18px; font-weight: 500; color: var(--muted); border-style: dashed; border-color: var(--line); }
 .bt { margin-top: 12px; }
 .calcout.empty { font-size: 17px; font-weight: 500; color: var(--muted); border-style: dashed; border-color: var(--line); }
 ul.bl { margin: 4px 0 8px; padding-left: 22px; display: grid; gap: 4px; }
@@ -967,7 +960,7 @@ body.glove .gbin button { min-height: 68px; }
   <div class="top-row">
     <div class="brand">Einsatzprotokoll Feuerwehr Tautenhain<small>Gruppenführer · HLF 10</small></div>
     <button type="button" class="gear" id="hgear" aria-label="Einstellungen" title="Einstellungen"></button>
-    <div class="clocks"><button type="button" class="hwx htool" id="htool" aria-label="Toolbox" title="Toolbox: Befehl, Karte, Gefahrgut, Atemschutzüberwachung …" hidden></button><button type="button" class="hwx hstr" id="hstr" hidden></button><button type="button" class="hwx" id="hwx" aria-label="Wetter"></button><div class="clockbox"><div class="cdate" id="cdate"></div><div class="clock" id="clock" aria-label="Uhrzeit">--:--</div><div class="hsave" id="hsave"></div></div></div>
+    <div class="clocks"><button type="button" class="hwx htool" id="htool" aria-label="Toolbox" title="Toolbox: Karte, Gefahrgut, Atemschutzüberwachung …" hidden></button><button type="button" class="hwx hstr" id="hstr" hidden></button><button type="button" class="hwx" id="hwx" aria-label="Wetter"></button><div class="clockbox"><div class="cdate" id="cdate"></div><div class="clock" id="clock" aria-label="Uhrzeit">--:--</div><div class="hsave" id="hsave"></div></div></div>
   </div>
   <button type="button" class="halarm" id="halarm" hidden></button>
   <nav class="nav" id="nav" aria-label="Abschnitte"></nav>
@@ -975,7 +968,7 @@ body.glove .gbin button { min-height: 68px; }
 <div class="gbar" id="gbar" role="region" aria-label="Nächster Schritt"></div>
 <nav class="bnav" id="bnav" aria-label="Bereiche"></nav>
 <main class="wrap"><div class="grid" id="app"></div>
-<p class="foot">Alle Eingaben, Fotos und Videos liegen nur in diesem Browser auf diesem Gerät. Nach dem Einsatz Bericht kopieren und Medien über Sichern ablegen. Befehlsschema und Abläufe gegen die aktuelle FwDV 3 und die Thüringer Vorgaben prüfen.</p></main>
+<p class="foot">Alle Eingaben, Fotos und Videos liegen nur in diesem Browser auf diesem Gerät. Nach dem Einsatz Bericht kopieren und Medien über Sichern ablegen. Abläufe gegen die aktuelle FwDV 3 und die Thüringer Vorgaben prüfen.</p></main>
 
 <script src="drohne.js?v=22"></script>
 <script>
@@ -1032,7 +1025,8 @@ body.glove .gbin button { min-height: 68px; }
       list: [
         ['Anfahrt', ['Lage, Zufahrt und Wasserentnahme durchdacht', 'Atemschutzgeräteträger festgelegt, PSA angelegt']],
         ['Eintreffen und Erkundung', ['Fahrzeug sicher abgestellt (Eigensicherung)', 'Erkundung: Personen, Ausbreitung, Gefahren (4A-1C-4E)', 'Erste Lagemeldung an Leitstelle']],
-        ['Entschluss und Befehl', ['Menschenrettung vor Brandbekämpfung', 'Befehl erteilt: Einheit, Auftrag, Mittel, Ziel, Weg', 'Wasserversorgung aufgebaut, Einsatzstelle abgesichert']],
+        /* v41: Platz 2 bleibt absichtlich leer (früher „Befehl erteilt“), damit Haken alter Einsätze nicht verrutschen */
+        ['Entschluss', ['Menschenrettung vor Brandbekämpfung', , 'Wasserversorgung aufgebaut, Einsatzstelle abgesichert']],
         ['Durchführung', ['Atemschutz überwacht (Zeiten, Druck)', 'Nachforderungen rechtzeitig gestellt', 'Lage laufend neu bewertet, Tagebuch geführt']],
         ['Einsatzende', ['Brandstelle kontrolliert (Wärmebild, Glutnester)', 'Einsatzstelle übergeben (Eigentümer / Polizei)', 'Einsatzende gemeldet']]
       ],
@@ -1936,7 +1930,6 @@ body.glove .gbin button { min-height: 68px; }
   var ICONS = {
     'sec-daten': '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 11h6M9 15h6"/>',
     'sec-besatzung': '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 14c3 0 6 2 6 5"/>',
-    'sec-befehl': '<path d="M4 9v6h3l6 4V5L7 9z"/><path d="M16 8l4-2M16 12h5M16 16l4 2"/>',
     'sec-taktik': '<path d="M4 4h16v16H4z"/><path d="M8 9l2 2 4-4M8 16h8"/>',
     'sec-wetter': '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7z"/>',
     'sec-standort': '<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
@@ -3178,50 +3171,6 @@ body.glove .gbin button { min-height: 68px; }
     var el = document.getElementById(id);
     if (el) { setOpen(el, true); save(); upd(); goTo(id); }
   }
-  var BEF = {
-    e: ['Angriffstrupp', 'Wassertrupp', 'Schlauchtrupp', 'Sicherheitstrupp', 'Melder', 'Maschinist', 'Gruppe'],
-    a: {
-      brand: ['zur Menschenrettung', 'zur Brandbekämpfung', 'zur Erkundung', 'zur Wasserentnahme', 'zur Wasserversorgung', 'zur Riegelstellung', 'zum Belüften', 'zur Absicherung', 'als Sicherheitstrupp bereitstellen'],
-      thl: ['zur Menschenrettung', 'zur technischen Rettung', 'zum Brandschutz', 'zur Absicherung', 'zur Erkundung', 'zum Stabilisieren', 'zum Ausleuchten', 'zur Glasentfernung', 'zur Patientenbetreuung']
-    },
-    m: {
-      brand: ['mit 1. C-Rohr', 'mit 2. C-Rohr', 'mit B-Rohr', 'mit Schnellangriff', 'unter Atemschutz', 'mit Wärmebildkamera', 'mit tragbarer Leiter', 'mit Überdrucklüfter', 'über Hydrant', 'über Verteiler', 'mit Laufkarte'],
-      thl: ['mit hydraulischem Rettungsgerät', 'mit Rettungszylinder', 'mit Unterbaumaterial', 'mit Hebekissen', 'mit Glasmanagement', 'mit Pulverlöscher', 'mit Schnellangriff', 'mit Beleuchtung', 'mit Abdeckung / Kantenschutz']
-    }
-  };
-  function befehlText(b) {
-    var parts = [b.e, b.a, (b.m || []).join(' '), b.z, b.w ? b.w : ''].filter(Boolean);
-    return parts.length ? parts.join(' ') + (b.e ? ' – vor!' : '') : '';
-  }
-  function secBefehl(cfg, d) {
-    var b = d.bf || (d.bf = { m: [] });
-    var c = card('sec-befehl', 'Befehl', 'Befehlsschema nach FwDV 3: Einheit, Auftrag, Mittel, Ziel, Weg. Antippen, Ziel und Weg kurz schreiben, laut vorlesen. Mit „Erteilt“ steht der Befehl mit Uhrzeit im Tagebuch und in der Lagemeldung.');
-    var out = h('div', { class: 'bfout', 'aria-live': 'polite' }), st = h('span', { class: 'status' });
-    function show() { var t = befehlText(b); out.textContent = t || 'Noch kein Befehl zusammengestellt.'; out.classList.toggle('empty', !t); }
-    function one(lab, key, list) {
-      return h('div', { class: 'row' }, h('div', { class: 'lab', text: lab }), h('div', { class: 'chips' }, list.map(function (o) {
-        var btn = h('button', { type: 'button', class: 'chip', 'aria-pressed': b[key] === o }, o);
-        btn.onclick = function () { b[key] = b[key] === o ? '' : o; Array.prototype.forEach.call(btn.parentNode.children, function (x) { x.setAttribute('aria-pressed', x.textContent === b[key]); }); save(); show(); };
-        return btn;
-      })));
-    }
-    var mrow = h('div', { class: 'row' }, h('div', { class: 'lab', text: '3 Mittel (mehrere möglich)' }), h('div', { class: 'chips' }, BEF.m[S.mode].map(function (o) {
-      var btn = h('button', { type: 'button', class: 'chip', 'aria-pressed': (b.m || []).indexOf(o) >= 0 }, o);
-      btn.onclick = function () { b.m = b.m || []; var i = b.m.indexOf(o); if (i >= 0) b.m.splice(i, 1); else b.m.push(o); btn.setAttribute('aria-pressed', i < 0); save(); show(); };
-      return btn;
-    })));
-    var zf = textField('Ziel', b, 'z', { ph: 'z. B. zum 1. OG, Wohnung links' }), wf = textField('Weg', b, 'w', { ph: 'z. B. über den Treppenraum' });
-    zf.addEventListener('input', show); wf.addEventListener('input', show);
-    var toD = h('button', { type: 'button', class: 'btn' }, 'Erteilt – ins Tagebuch');
-    toD.onclick = function () { var t = befehlText(b); if (!t) { st.textContent = 'Erst Einheit und Auftrag wählen.'; return; } befErteilt(d, b); st.textContent = 'Im Einsatztagebuch eingetragen (' + nowT() + ').'; };
-    var neu = h('button', { type: 'button', class: 'btn ghost' }, 'Neuer Befehl');
-    neu.onclick = function () { d.bf = { m: [] }; save(); var nc = secBefehl(cfg, d); nc.classList.add('open'); c.replaceWith(nc); setOpen(nc, true); };
-    c.append(one('1 Einheit', 'e', BEF.e), one('2 Auftrag', 'a', BEF.a[S.mode]), mrow,
-      h('div', { class: 'fields' }, labeled('4 Ziel', zf), labeled('5 Weg', wf)),
-      h('h4', { text: 'Befehl zum Vorlesen' }), out, h('div', { class: 'tools', style: 'margin-top:10px' }, toD, neu, st));
-    show();
-    return c;
-  }
   /* ---------- Toolbox-Erweiterung: Lagevortrag, Kontakte, Rechner, Abstände ---------- */
   function numField(label, obj, key, ph, cb) {
     var i = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: ph || '', 'aria-label': label, value: obj[key] == null ? '' : obj[key], oninput: function () { obj[key] = i.value; save(); if (cb) cb(); } });
@@ -3449,9 +3398,9 @@ body.glove .gbin button { min-height: 68px; }
     return c;
   }
   function secToolbox(cfg, d) {
-    var c = card('sec-toolbox', 'Toolbox', 'Werkzeuge: Befehl, Lagevortrag, Kontakte, Wetter, Karte, Gefahrgut (Warntafel), Rettungskarte, Rechner, Elektro und Hochvolt sowie Atemschutzüberwachung. Bereich antippen.');
+    var c = card('sec-toolbox', 'Toolbox', 'Werkzeuge: Lagevortrag, Kontakte, Wetter, Karte, Gefahrgut (Warntafel), Rettungskarte, Rechner, Elektro und Hochvolt sowie Atemschutzüberwachung. Bereich antippen.');
     var prom = layout(d).prom;
-    [['sec-befehl', secBefehl], ['sec-vortrag', secVortrag], ['sec-kontakte', secKontakte], ['sec-wetter', secWetter], ['sec-standort', secStandort], ['sec-gefahrgut', secGefahrgut], ['sec-rettung', secRettung], ['sec-rechner', secRechner], ['sec-abstand', secAbstand]].forEach(function (x) { if (prom.indexOf(x[0]) < 0) c.append(x[1](cfg, d)); });
+    [['sec-vortrag', secVortrag], ['sec-kontakte', secKontakte], ['sec-wetter', secWetter], ['sec-standort', secStandort], ['sec-gefahrgut', secGefahrgut], ['sec-rettung', secRettung], ['sec-rechner', secRechner], ['sec-abstand', secAbstand]].forEach(function (x) { if (prom.indexOf(x[0]) < 0) c.append(x[1](cfg, d)); });
     if ((cfg.atem || S.idle) && prom.indexOf('sec-atem') < 0) c.append(secAtem(d));
     return c;
   }
@@ -3681,19 +3630,24 @@ body.glove .gbin button { min-height: 68px; }
     var atT = TRUPPS.map(function (tp) { var o = (d.at || {})[tp[0]]; return o && o.a; }).filter(Boolean).sort()[0];
     var atRel = cfg.atem && (atT || S.mode === 'brand' || (L && L.promote.indexOf('sec-atem') >= 0));
     var pa = ROLES.some(function (r) { return crew[r] && crew[r].pa && String(crew[r].n || '').trim(); });
-    var gm = gmLines(d), bfE = (d.diary || []).filter(function (e) { return /^Befehl: /.test(e.x || ''); })[0];
+    var gm = gmLines(d);
     var nu = (d.nu || []).filter(function (u) { return u.tq || u.t1; })[0];
     var out = [];
     if (atRel) out.push(['agt', 'Atemschutzgeräteträger festgelegt', pa ? true : '', 'sec-besatzung']);
     out.push(['erk', 'Erkundung: Personen, Ausbreitung, Gefahren', erkPers(d) && erkGef(d) ? true : '', 'sec-gefahr']);
     out.push(['lm', 'Erste Lagemeldung an die Leitstelle', (d.lage || []).length ? d.lage[0].t || true : '', 'sec-lage']);
-    out.push(['bf', 'Befehl erteilt (Einheit, Auftrag, Mittel, Ziel, Weg)', bfE ? bfE.t || true : '', 'sec-befehl']);
     if (atRel) out.push(['at', 'Atemschutz überwacht (Zeiten, Druck)', atT || '', 'sec-atem']);
     out.push(['nf', 'Nachforderung geprüft', (c['Nachforderung'] || []).length && !nfFehlt(d).length ? (nu ? nu.tq || nu.t1 : true) : '', 'sec-nachf']);
     /* v39: erst mit der Meldung selbst erledigt, nicht schon mit der Uhrzeit */
     var lE = (d.lage || []).filter(function (e) { return /Meldung Einsatzende/.test(e.x || ''); })[0];
     out.push(['ende', 'Einsatzende gemeldet', lE ? lE.t || true : '', 'sec-lage']);
     return out;
+  }
+  /* v41: Befehle gibt es in der App nicht mehr. In Berichten älterer Einsätze bleibt ein damals erteilter Befehl stehen */
+  function ablRep(d) {
+    var a = ablAuto(d), b = (d.diary || []).filter(function (e) { return /^Befehl: /.test(e.x || '') && (e.bo || /vor!$/.test(e.x)); })[0];
+    if (b || (d.chk || {})['auto:bf']) a.splice(a.map(function (x) { return x[0]; }).indexOf('lm') + 1, 0, ['bf', 'Befehl erteilt', b ? b.t || true : '', 'sec-tagebuch']);
+    return a;
   }
   function ablCount(d) {
     var cfg = CFG[S.mode], L = curLage(d), n = 0, t = 0;
@@ -3712,16 +3666,14 @@ body.glove .gbin button { min-height: 68px; }
     /* Steht es schon im Protokoll, führt Antippen dorthin; sonst von Hand abhaken (z. B. Lagemeldung nur über Funk) */
     b.onclick = function () { if (v) { openSub(it[3]); return; } if (d.chk[k]) delete d.chk[k]; else chkSet(d, k); save(); askTime(d, k, it[1]); };
     var row = h('div', { class: 'arow' }, b);
-    if (!done) row.append(h('button', { type: 'button', class: 'mini ago', 'aria-label': 'Zu ' + (NAVT[it[3]] || 'Befehl'), title: 'Zu ' + (NAVT[it[3]] || 'Befehl'), onclick: function () { openSub(it[3]); } }, '→'));
+    if (!done) row.append(h('button', { type: 'button', class: 'mini ago', 'aria-label': 'Zu ' + (NAVT[it[3]] || it[1]), title: 'Zu ' + (NAVT[it[3]] || it[1]), onclick: function () { openSub(it[3]); } }, '→'));
     return row;
   }
   function secAblauf(cfg, d) {
     var L = curLage(d);
-    var c = card('sec-ablauf', 'Abarbeitung' + (L ? ': ' + L.name : ''), 'Eine Liste für die gewählte Lage: Befehle, Vorgehen zum Abhaken und Hinweise. Punkte antippen: mit Uhrzeit abgehakt, nochmal tippen nimmt zurück. Punkte mit „auto“ hakt die App selbst ab. Taktik-Hinweise sind ein Entwurf aus allgemeinem Feuerwehrwissen – vom Kreisausbilder prüfen lassen.');
+    var c = card('sec-ablauf', 'Abarbeitung' + (L ? ': ' + L.name : ''), 'Eine Liste für die gewählte Lage: Vorgehen zum Abhaken und Hinweise. Punkte antippen: mit Uhrzeit abgehakt, nochmal tippen nimmt zurück. Punkte mit „auto“ hakt die App selbst ab. Taktik-Hinweise sind ein Entwurf aus allgemeinem Feuerwehrwissen – vom Kreisausbilder prüfen lassen.');
     var tk = taktikBits(cfg, d);
     if (tk.chg) c.append(tk.chg);
-    c.append(h('div', { class: 'tools' }, h('button', { type: 'button', class: 'btn ghost', onclick: function () { openSub('sec-befehl'); } }, 'Befehl zusammenstellen (Einheit, Auftrag, Mittel, Ziel, Weg)')));
-    if (tk.bef) c.append(tk.bef);
     if (L) {
       c.append(h('h3', { text: 'Vorgehen: ' + L.name }));
       L.vor.forEach(function (t, i) { c.append(checkRow(d, 'tk:' + L.id + ':' + i, t)); });
@@ -3857,7 +3809,7 @@ body.glove .gbin button { min-height: 68px; }
     Object.keys(CFG).forEach(function (m) { checkItems(m).forEach(function (it) { addC(it[0], it[2], it[1]); }); });
     taktikItems(d).forEach(function (it) { if (d.chA && d.chA[it[0]]) return; addC(it[0], it[3].id === 'bahn' || it[3].id === 'bab' ? it[2] : 'Abarbeitung', it[1]); });
     /* Von Hand abgehakte Punkte der Abarbeitung (die automatischen stehen schon über ihre Quelle im Verlauf) */
-    ablAuto(d).forEach(function (it) { if (!it[2]) addC('auto:' + it[0], 'Abarbeitung', it[1]); });
+    ablRep(d).forEach(function (it) { if (!it[2]) addC('auto:' + it[0], 'Abarbeitung', it[1]); });
     END_ITEMS.forEach(function (t, i) { addC('end:' + i, 'Abarbeitung', t); });
     if (!d.ablN) add(d.ablF, 'Abarbeitung', 'Abarbeitung fertig');
     var bn = d.bahnn || {};
@@ -4047,33 +3999,13 @@ body.glove .gbin button { min-height: 68px; }
     }
   };
   var EV_REDRAW = null;
-  /* v38: Ein Tipp erledigt alles, was dazugehört. Nur eindeutige Paare: Befehl Nr. → Punkt im Vorgehen der Lage (Zählung ab 0) */
-  var AUTO_BEF = { pkw: { 0: [2] }, geb: { 0: [2], 1: [3] }, keller: { 0: [1] }, bma: { 0: [3] }, vu: { 1: [2] }, vuo: { 0: [2] }, wald: { 0: [3], 1: [3] }, cont: { 0: [1] }, scheune: { 0: [2], 1: [3] }, rwm: { 0: [3] }, oel: { 0: [0] }, baum: { 1: [1] }, gg: { 1: [2] }, lkwb: { 0: [3] }, vul: { 1: [2] } };
-  /* Ereignis → Punkt */
+  /* v38: Ein Tipp erledigt alles, was dazugehört: Ereignis → Punkt im Vorgehen der Lage (Zählung ab 0) */
   var AUTO_EV = { vu: { pb: [7], pu: [7] }, vuo: { bg: [5] }, oel: { bg: [3] }, baum: { ff: [5] } };
   function autoTick(d, en, ix) {
     var L = curLage(d); if (!L || !ix) return;
-    ix.forEach(function (i) { var id = 'tk:' + L.id + ':' + i; if (d.chk[id] || (en.bo && /Atemschutz/.test(L.vor[i]) && !/unter Atemschutz/.test(en.x))) return; d.chk[id] = en.t; (d.chA || (d.chA = {}))[id] = 1; (en.ak || (en.ak = [])).push(id); });
+    ix.forEach(function (i) { var id = 'tk:' + L.id + ':' + i; if (d.chk[id]) return; d.chk[id] = en.t; (d.chA || (d.chA = {}))[id] = 1; (en.ak || (en.ak = [])).push(id); });
   }
-  /* Typischer Befehl passend zum Einsatz: Etage aus der Erkundung, sonst ohne erfundenes Geschoss */
-  function befFuer(d, b) {
-    var o = { e: b.e, a: b.a, m: b.m.slice(), z: b.z, w: b.w }, et = ((d.c || {})['Etage'] || []).filter(function (x) { return !/^Sonst/.test(x); });
-    if (!/\d\. OG/.test(o.z)) return o;
-    var g = et.length === 1 && S.mode === 'brand' ? et[0].replace(' oder höher', '') : '', kel = g === 'Keller';
-    if (/^in das/.test(o.z)) o.z = g ? (kel ? 'in den Keller' : 'in das ' + g) : 'zum Brandherd';
-    else o.z = o.z.replace(/ im \d\. OG/, g ? ' im ' + g : '');
-    return o;
-  }
-  function befGiven(d, L, i) { return (d.diary || []).filter(function (e) { return e.bk === L.id + ':' + i; }).pop(); }
-  /* Befehl erteilt: Tagebuch mit Uhrzeit, passender Punkt der Abarbeitung, Zeile „Maßnahmen“ der Lagemeldung */
-  function befErteilt(d, b, i) {
-    var L = curLage(d), en = { t: nowT(), x: 'Befehl: ' + befehlText(b) };
-    en.bo = en.x; en.bs = [b.e, b.a].filter(Boolean).join(' ') + ((b.m || []).indexOf('unter Atemschutz') >= 0 ? ' unter Atemschutz' : '');
-    if (L && i == null) L.bef.forEach(function (x, k) { if (i == null && x.e === b.e && x.a === b.a) i = k; });
-    if (L && i != null) { en.bk = L.id + ':' + i; autoTick(d, en, (AUTO_BEF[L.id] || {})[i]); }
-    d.diary.push(en); evRefresh(); return en;
-  }
-  /* Was schon veranlasst ist – für „Maßnahmen eingeleitet“ und „Bisher getan“ */
+  /* „Befehl: …“ steht nur noch in älteren Einsätzen. Was schon veranlasst ist – für „Maßnahmen eingeleitet“ und „Bisher getan“ */
   function massTxt(d) {
     var out = chipTxt(d, 'Maßnahmen'), bef = [];
     (d.diary || []).forEach(function (e) { if (/^Befehl: /.test(e.x || '')) bef.push(e.bs && e.x === e.bo ? e.bs : e.x.replace(/^Befehl: /, '').replace(/\s+–\s+vor!$/, '')); });
@@ -4175,7 +4107,7 @@ body.glove .gbin button { min-height: 68px; }
             /* v30: gelöschtes Ereignis nimmt auch seine Folgen zurück (Uhrzeit Ausgerückt/Eingetroffen …, Zähler, „Feuer aus“) */
             if (e.k && d.f[e.k] === e.t) { d.f[e.k] = ''; evTimeInputs(e.k, ''); }
             evGone(d, e);
-            save(); renderList(); if (e.ev || e.ak || e.bk) { evRefresh(); upd(); } if (e.au) mediaRefresh();
+            save(); renderList(); if (e.ev || e.ak) { evRefresh(); upd(); } if (e.au) mediaRefresh();
           }) }, '×'), e.au ? auPlay(e.au) : null));
       })(d.diary[k], k);
     }
@@ -5749,7 +5681,7 @@ body.glove .gbin button { min-height: 68px; }
     if (cl) { grp = 'Vorgehen: ' + cl.name; cl.vor.forEach(function (t, i) { ck('tk:' + cl.id + ':' + i, t); }); }
     else { grp = null; cfg.list.forEach(function (g, gi) { g[1].forEach(function (t, ii) { ck(S.mode + ':' + gi + ':' + ii, t); }); }); }
     grp = 'Führung und Dokumentation';
-    ablAuto(d).forEach(function (it) { printed['auto:' + it[0]] = 1; line(it[2] || chkT(d, 'auto:' + it[0]), it[1]); });
+    ablRep(d).forEach(function (it) { printed['auto:' + it[0]] = 1; line(it[2] || chkT(d, 'auto:' + it[0]), it[1]); });
     grp = 'Einsatzende';
     END_ITEMS.forEach(function (t, i) { ck('end:' + i, t); });
     if (d.zf) { grp = 'Zugführer'; cfg.zf.forEach(function (t, i) { ck(S.mode + ':zf:' + i, t); }); }
@@ -5860,10 +5792,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Der Tank des Löschfahrzeugs reicht für einen normalen PKW-Brand meist aus. Bei Elektro- oder Hybridfahrzeugen ist deutlich mehr Wasser nötig: früh Wasserversorgung vom Hydranten aufbauen lassen oder Tanklöschfahrzeug nachfordern.',
       atem: 'Angriffstrupp unter Atemschutz, auch im Freien. Sicherheitstrupp nach FwDV 7 bereitstellen.',
       nachf: ['Polizei', 'Abschleppdienst', 'Rettungsdienst'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Brandbekämpfung', m: ['mit Schnellangriff', 'unter Atemschutz'], z: 'zum brennenden PKW', w: 'schräg von vorne' },
-        { e: 'Wassertrupp', a: 'zur Wasserversorgung', m: ['über Hydrant'], z: 'zum HLF', w: '' }
-      ],
       folge: ['geb', 'vu']
     },
     {
@@ -5875,11 +5803,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Erstangriff aus dem Tank, sofort eine stabile Wasserversorgung vom Hydranten aufbauen. Bei langer Wegstrecke Wasserförderung nachfordern.',
       atem: 'Angriffstrupp unter Atemschutz, Sicherheitstrupp nach FwDV 7. Für Ablösung und weitere Trupps früh Atemschutzgeräteträger nachfordern.',
       nachf: ['DLK', 'Atemschutz', 'Rettungsdienst', 'Polizei', 'Energieversorger', 'Kreisbrandmeister'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Menschenrettung', m: ['mit 1. C-Rohr', 'unter Atemschutz'], z: 'in das 1. OG', w: 'über den Treppenraum' },
-        { e: 'Wassertrupp', a: 'zur Wasserversorgung', m: ['über Hydrant'], z: 'zum Verteiler', w: '' },
-        { e: 'Schlauchtrupp', a: 'zur Brandbekämpfung', m: ['mit 2. C-Rohr', 'unter Atemschutz'], z: 'in das 1. OG', w: 'über den Treppenraum' }
-      ],
       folge: ['keller'], gross: true
     },
     {
@@ -5891,10 +5814,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Erstangriff aus dem Tank, Wasserversorgung vom Hydranten aufbauen.',
       atem: 'Angriffstrupp unter Atemschutz, Sicherheitstrupp nach FwDV 7. Hoher Luftverbrauch durch Hitze: Einsatzzeiten eher kurz ansetzen.',
       nachf: ['Atemschutz', 'Energieversorger', 'Rettungsdienst', 'Polizei'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Brandbekämpfung', m: ['mit 1. C-Rohr', 'unter Atemschutz', 'mit Wärmebildkamera'], z: 'in den Keller', w: 'über den Kellerabgang' },
-        { e: 'Wassertrupp', a: 'zur Wasserversorgung', m: ['über Hydrant'], z: 'zum Verteiler', w: '' }
-      ],
       folge: ['geb'], gross: true
     },
     {
@@ -5906,9 +5825,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Schnellangriff bereithalten. Wasserversorgung erst aufbauen, wenn ein Brand bestätigt ist.',
       atem: 'Erkundungstrupp unter Atemschutz oder mit angelegtem Gerät einsatzbereit.',
       nachf: ['Polizei'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Erkundung', m: ['mit Laufkarte', 'mit Wärmebildkamera', 'unter Atemschutz'], z: 'zum ausgelösten Melder', w: 'laut Laufkarte' }
-      ],
       folge: ['geb', 'keller'], fehl: true
     },
     {
@@ -5920,11 +5836,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Schnellangriff als Brandschutz vornehmen, der Tank reicht in der Regel.',
       atem: 'In der Regel kein Atemschutz. Bei Brand oder Gefahrstoff Atemschutz und Lage neu bewerten.',
       nachf: ['Rettungsdienst', 'Notarzt', 'Polizei', 'Abschleppdienst'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Menschenrettung', m: ['mit hydraulischem Rettungsgerät'], z: 'zum Unfallfahrzeug', w: '' },
-        { e: 'Wassertrupp', a: 'zum Brandschutz', m: ['mit Pulverlöscher', 'mit Schnellangriff'], z: 'zum Unfallfahrzeug', w: '' },
-        { e: 'Schlauchtrupp', a: 'zur Absicherung', m: ['mit Beleuchtung'], z: 'der Einsatzstelle', w: '' }
-      ],
       folge: ['vuo', 'pkw']
     },
     {
@@ -5936,10 +5847,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Schnellangriff als Brandschutz, der Tank reicht in der Regel.',
       atem: 'In der Regel kein Atemschutz.',
       nachf: ['Polizei', 'Rettungsdienst', 'Abschleppdienst', 'Straßenmeisterei'],
-      bef: [
-        { e: 'Wassertrupp', a: 'zum Brandschutz', m: ['mit Pulverlöscher', 'mit Schnellangriff'], z: 'zum Unfallfahrzeug', w: '' },
-        { e: 'Schlauchtrupp', a: 'zur Absicherung', m: ['mit Beleuchtung'], z: 'der Einsatzstelle', w: '' }
-      ],
       folge: ['vu', 'pkw']
     },
     {
@@ -5951,10 +5858,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Der Tank ist schnell leer. Früh Tanklöschfahrzeuge und Pendelverkehr nachfordern, offene Gewässer und Löschwasserbehälter erkunden.',
       atem: 'In der Regel kein Atemschutzgerät. Rauch meiden, mit Wind im Rücken arbeiten, bei starker Verrauchung Kräfte zurückziehen.',
       nachf: ['Wasserförderung', 'Kreisbrandmeister', 'Polizei', 'Forst / Revierförster'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Brandbekämpfung', m: ['mit Schnellangriff'], z: 'an der linken Flanke', w: 'von der verbrannten Fläche aus' },
-        { e: 'Wassertrupp', a: 'zur Brandbekämpfung', m: ['mit Feuerpatsche'], z: 'an der rechten Flanke', w: 'von der verbrannten Fläche aus' }
-      ],
       folge: ['geb'], gross: true
     },
     {
@@ -5966,9 +5869,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Der Tank reicht meist. Bei großen Containern oder Ausbreitung Wasserversorgung vom Hydranten aufbauen.',
       atem: 'Angriffstrupp unter Atemschutz, auch im Freien.',
       nachf: ['Polizei'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Brandbekämpfung', m: ['mit Schnellangriff', 'unter Atemschutz'], z: 'zum brennenden Container', w: 'mit dem Wind' }
-      ],
       folge: ['geb']
     },
     {
@@ -5980,9 +5880,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Kein Löschwasser in den Schornstein. Schnellangriff nur für eine Brandübertragung auf das Gebäude bereithalten.',
       atem: 'Kontrollen in verrauchten Bereichen unter Atemschutz.',
       nachf: ['Schornsteinfeger', 'Rettungsdienst'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Erkundung', m: ['mit Wärmebildkamera', 'unter Atemschutz'], z: 'entlang des Schornsteins vom Keller bis zum Dachboden', w: 'über den Treppenraum' }
-      ],
       folge: ['geb']
     },
     {
@@ -5994,10 +5891,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Hoher Wasserbedarf. Sofort Wasserförderung über lange Wegstrecke und Tanklöschfahrzeuge nachfordern.',
       atem: 'Angriffstrupp unter Atemschutz, Sicherheitstrupp nach FwDV 7. Für längere Einsätze Atemschutz nachfordern.',
       nachf: ['Wasserförderung', 'Atemschutz', 'DLK', 'Kreisbrandmeister', 'Polizei', 'Energieversorger', 'Tierarzt'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Riegelstellung', m: ['mit 1. C-Rohr', 'unter Atemschutz'], z: 'zwischen Scheune und Wohnhaus', w: 'über den Hof' },
-        { e: 'Wassertrupp', a: 'zur Wasserversorgung', m: ['über Hydrant'], z: 'zum Verteiler', w: '' }
-      ],
       folge: ['geb'], gross: true
     },
     {
@@ -6009,9 +5902,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Schnellangriff bis vor die Wohnungstür vornehmen.',
       atem: 'Angriffstrupp unter Atemschutz einsatzbereit vor der Tür.',
       nachf: ['Polizei', 'Rettungsdienst'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Erkundung', m: ['mit Schnellangriff', 'unter Atemschutz'], z: 'zur Wohnung im 1. OG', w: 'über den Treppenraum' }
-      ],
       folge: ['geb', 'tuer']
     },
     {
@@ -6023,10 +5913,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Kein Wasser zum Abspülen in den Kanal.',
       atem: 'In der Regel kein Atemschutz.',
       nachf: ['Polizei', 'Straßenmeisterei', 'Untere Wasserbehörde'],
-      bef: [
-        { e: 'Schlauchtrupp', a: 'zur Absicherung', m: ['mit Beleuchtung'], z: 'der Einsatzstelle', w: '' },
-        { e: 'Angriffstrupp', a: 'zum Abstreuen', m: ['mit Ölbindemittel'], z: 'auf der Ölspur', w: 'in Fahrtrichtung' }
-      ],
       folge: ['vuo']
     },
     {
@@ -6038,9 +5924,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Nicht nötig.',
       atem: 'Nicht nötig, außer bei Rauch oder Gas.',
       nachf: ['Polizei', 'Rettungsdienst', 'Schlüsseldienst'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Türöffnung', m: ['mit Türöffnungswerkzeug'], z: 'zur Wohnungstür im 2. OG', w: 'über den Treppenraum' }
-      ],
       folge: ['rwm', 'gas', 'trage']
     },
     {
@@ -6052,10 +5935,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Nicht nötig.',
       atem: 'Nicht nötig.',
       nachf: ['Straßenmeisterei', 'Polizei', 'Energieversorger', 'DLK'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zum Freiräumen der Fahrbahn', m: ['mit Motorsäge'], z: 'am umgestürzten Baum', w: '' },
-        { e: 'Schlauchtrupp', a: 'zur Absicherung', m: ['mit Beleuchtung'], z: 'der Einsatzstelle', w: '' }
-      ],
       folge: ['vu']
     },
     {
@@ -6067,9 +5946,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Kein Löschwasser nötig. Ableitung so wählen, dass kein Schaden bei Nachbarn entsteht.',
       atem: 'In der Regel nicht nötig.',
       nachf: ['Energieversorger', 'Untere Wasserbehörde'],
-      bef: [
-        { e: 'Wassertrupp', a: 'zum Lenzen', m: ['mit Tauchpumpe'], z: 'in den Keller', w: 'über die Kellertreppe' }
-      ],
       folge: ['oel']
     },
     {
@@ -6081,10 +5957,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Schnellangriff als Brandschutz bereithalten.',
       atem: 'Angriffstrupp unter Atemschutz bereit. Gebäude nur mit Messung betreten.',
       nachf: ['Energieversorger', 'Polizei', 'Rettungsdienst'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Erkundung', m: ['mit Gaswarngerät', 'unter Atemschutz'], z: 'zum Keller', w: 'über den Hauseingang' },
-        { e: 'Schlauchtrupp', a: 'zur Absperrung', m: ['mit Absperrband'], z: 'des Gefahrenbereichs', w: '' }
-      ],
       folge: ['geb']
     },
     {
@@ -6096,10 +5968,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Schnellangriff als Brandschutz. Kein Wasser bei X vor der Kemler-Zahl.',
       atem: 'Atemschutz für jeden Einsatz im Gefahrenbereich. Für Chemikalienschutz Spezialkräfte nachfordern.',
       nachf: ['Gefahrgutzug / ABC', 'Rettungsdienst', 'Polizei', 'Kreisbrandmeister', 'Untere Wasserbehörde'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Erkundung', m: ['unter Atemschutz', 'mit Fernglas'], z: 'zur Warntafel', w: 'mit dem Wind im Rücken' },
-        { e: 'Schlauchtrupp', a: 'zur Absperrung', m: ['mit Absperrband'], z: 'des Gefahrenbereichs', w: '' }
-      ],
       folge: ['vu'], gross: true
     },
     {
@@ -6111,9 +5979,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Nicht nötig.',
       atem: 'Nicht nötig.',
       nachf: ['DLK', 'Rettungsdienst'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Tragehilfe', m: ['mit Tragetuch'], z: 'zum Patienten', w: 'über den Treppenraum' }
-      ],
       folge: ['tuer']
     },
     {
@@ -6125,9 +5990,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Nicht nötig.',
       atem: 'Nicht nötig.',
       nachf: ['Tierarzt', 'Polizei'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Tierrettung', m: ['mit Fangschlinge'], z: 'zum Tier', w: '' }
-      ],
       folge: []
     },
     {
@@ -6139,10 +6001,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Der Tank reicht nicht für einen voll brennenden LKW oder Bus. Sofort Tanklöschfahrzeuge oder Wasserförderung nachfordern.',
       atem: 'Angriffstrupp unter Atemschutz, Sicherheitstrupp nach FwDV 7. Für Ablösung Atemschutz nachfordern.',
       nachf: ['Wasserförderung', 'Atemschutz', 'Polizei', 'Rettungsdienst', 'Abschleppdienst', 'Kreisbrandmeister'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Brandbekämpfung', m: ['mit B-Rohr', 'unter Atemschutz'], z: 'zum brennenden LKW', w: 'schräg von vorne' },
-        { e: 'Wassertrupp', a: 'zur Wasserversorgung', m: ['über Hydrant'], z: 'zum Verteiler', w: '' }
-      ],
       folge: ['gg', 'vul'], gross: true
     },
     {
@@ -6154,9 +6012,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Feuerlöscher und Wandhydranten vor Ort kennen. Bei Brand Leitstelle alarmieren.',
       atem: 'In der Regel nicht nötig.',
       nachf: [],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Brandsicherheitswache', m: ['mit Feuerlöscher'], z: 'an der Bühne', w: '' }
-      ],
       folge: ['geb']
     },
     {
@@ -6168,11 +6023,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Schnellangriff als Brandschutz. Bei auslaufendem Kraftstoff Schaum bereithalten.',
       atem: 'In der Regel kein Atemschutz. Bei Gefahrgut oder Brand Lage wechseln.',
       nachf: ['Rettungsdienst', 'Notarzt', 'Polizei', 'Abschleppdienst', 'Kreisbrandmeister', 'Rüstwagen'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Menschenrettung', m: ['mit hydraulischem Rettungsgerät'], z: 'zur Fahrerkabine', w: 'über die tragbare Leiter' },
-        { e: 'Wassertrupp', a: 'zum Brandschutz', m: ['mit Pulverlöscher', 'mit Schnellangriff'], z: 'zum Unfallfahrzeug', w: '' },
-        { e: 'Schlauchtrupp', a: 'zum Stabilisieren', m: ['mit Unterbaumaterial'], z: 'am LKW', w: '' }
-      ],
       folge: ['lkwb', 'gg', 'vu'], gross: true
     },
     {
@@ -6184,9 +6034,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Nicht nötig.',
       atem: 'Nicht nötig.',
       nachf: ['Wasserrettung / Taucher', 'Rettungsdienst', 'Notarzt', 'Polizei'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Menschenrettung', m: ['mit Steckleiter', 'mit Rettungsleine gesichert'], z: 'zur eingebrochenen Person', w: 'über das Eis' }
-      ],
       folge: []
     },
     {
@@ -6198,9 +6045,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Nicht nötig.',
       atem: 'Nicht nötig.',
       nachf: ['Rettungsdienst'],
-      bef: [
-        { e: 'Schlauchtrupp', a: 'zum Ausleuchten', m: ['mit Beleuchtung'], z: 'der Einsatzstelle', w: '' }
-      ],
       folge: ['tuer']
     },
     { id: 'allgb', name: 'Sonstiger Brand (alle Reiter)', mode: 'brand', gen: true },
@@ -6214,10 +6058,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Schnellangriff als Brandschutz. Bei Brand am Zug oder Fahrzeug die Lage wechseln.',
       atem: 'In der Regel kein Atemschutz. Bei Brand oder Gefahrgut die Lage wechseln.',
       nachf: ['Rettungsdienst', 'Notarzt', 'Polizei', 'Notfallmanager Bahn', 'Abschleppdienst', 'Kreisbrandmeister'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Menschenrettung', m: ['mit hydraulischem Rettungsgerät'], z: 'zum Unfallfahrzeug', w: 'nach Freigabe durch den Notfallmanager' },
-        { e: 'Wassertrupp', a: 'zum Brandschutz', m: ['mit Schnellangriff'], z: 'am Unfallfahrzeug', w: '' }
-      ],
       folge: ['gleis', 'zugb', 'vu', 'gg'], gross: true
     },
     {
@@ -6229,9 +6069,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Nicht nötig.',
       atem: 'Nicht nötig.',
       nachf: ['Rettungsdienst', 'Notarzt', 'Polizei', 'Notfallmanager Bahn', 'PSNV', 'Kreisbrandmeister'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Menschenrettung', m: ['mit Hebekissen'], z: 'zur verletzten Person', w: 'nach Freigabe durch den Notfallmanager' }
-      ],
       folge: ['buel', 'zugb']
     },
     {
@@ -6243,10 +6080,6 @@ body.glove .gbin button { min-height: 68px; }
       wasser: 'Der Tank reicht oft nicht, besonders bei Personenzügen. Früh Wasserförderung und Tanklöschfahrzeuge nachfordern.',
       atem: 'Angriffstrupp und Sicherheitstrupp unter Atemschutz nach FwDV 7.',
       nachf: ['Notfallmanager Bahn', 'Wasserförderung', 'Atemschutz', 'Rettungsdienst', 'Polizei', 'Kreisbrandmeister'],
-      bef: [
-        { e: 'Angriffstrupp', a: 'zur Brandbekämpfung', m: ['unter Atemschutz', 'mit B-Rohr'], z: 'zum brennenden Zug', w: 'nach Freigabe durch den Notfallmanager' },
-        { e: 'Wassertrupp', a: 'zur Wasserversorgung', m: ['über Hydrant'], z: 'zum Verteiler', w: '' }
-      ],
       folge: ['gg', 'gleis', 'buel'], gross: true
     },
   ];
@@ -6406,7 +6239,7 @@ body.glove .gbin button { min-height: 68px; }
   }
   var lageTplHook = null;
   /* v24: Die frühere Karte „Taktik“ ist in die Abarbeitung eingezogen. taktikBits liefert die Teile:
-     chg (Lage geändert), bef (typische Befehle), road (Autobahn/Bahn), hints (Wasser, Atemschutz, Nachforderung), folge (Lage entwickelt sich). */
+     chg (Lage geändert), road (Autobahn/Bahn), hints (Wasser, Atemschutz, Nachforderung), folge (Lage entwickelt sich). */
   function taktikBits(cfg, d) {
     var L = curLage(d), out = {};
     if (!L) return out;
@@ -6415,7 +6248,7 @@ body.glove .gbin button { min-height: 68px; }
       out.chg = h('div', { class: 'lchg', role: 'status' },
         h('b', { text: 'Lage geändert um ' + ch.t + ': ' + ch.from + ' → ' + ch.to }),
         ch.neu && ch.neu.length ? h('div', { text: 'Neu eingeblendet: ' + ch.neu.join(', ') }) : null,
-        h('div', { text: 'Jetzt: Folgemeldung an die Leitstelle, Nachforderung prüfen, Befehle anpassen.' }),
+        h('div', { text: 'Jetzt: Folgemeldung an die Leitstelle, Nachforderung prüfen.' }),
         h('div', { class: 'tools' },
           h('button', { type: 'button', class: 'btn', onclick: function () { openOnly('sec-lage'); if (lageTplHook) lageTplHook(1); } }, 'Folgemeldung absetzen'),
           h('button', { type: 'button', class: 'btn ghost', onclick: function () { openOnly('sec-nachf'); } }, 'Nachforderung prüfen'),
@@ -6462,23 +6295,6 @@ body.glove .gbin button { min-height: 68px; }
       bhBtn.onclick = function () { if (d.bahn) bahnOff(d); else bahnOn(d); save(); render(); openOnly('sec-ablauf'); window.requestAnimationFrame(function () { goTo('tk-bahn'); }); };
       rd.append(h('h3', { id: 'tk-bahn', text: 'Bahnstrecke' }), h('p', { class: 'sub', text: 'Antippen, wenn die Einsatzstelle an der Bahnstrecke oder im Gleisbereich liegt: Dann erscheinen die Punkte zur Sicherheit, die Oberleitung und der Zugverkehr werden als Gefahr markiert, und der Notfallmanager Bahn wird als Nachforderung vorgeschlagen.' }), h('div', { class: 'chips' }, bhBtn), bhBox);
     }
-    var befBox = h('div', { class: 'tk-bef' }), befSig = '';
-    var drawBef = function () {
-      var sig = JSON.stringify(L.bef.map(function (b, i) { var g = befGiven(d, L, i); return [befehlText(befFuer(d, b)), g ? g.t : '']; })); if (sig === befSig) return; befSig = sig;
-      befBox.textContent = '';
-      L.bef.forEach(function (b, i) {
-        var o = befFuer(d, b), g = befGiven(d, L, i);
-        befBox.append(h('div', { class: 'tk-b' + (g ? ' ok' : '') }, h('div', { text: g ? g.x.replace(/^Befehl: /, '') : befehlText(o) }),
-          h('div', { class: 'tools' },
-            g ? h('span', { class: 'tkok', text: '✓ Erteilt ' + g.t + ' Uhr' }) : h('button', { type: 'button', class: 'btn', onclick: function () {
-              if (befGiven(d, L, i)) return; var en = befErteilt(d, o, i);
-              toast('Befehl steht mit Uhrzeit im Tagebuch und in der Lagemeldung' + (en.ak ? ', der Punkt im Vorgehen ist abgehakt.' : '.'));
-            } }, 'Erteilt'),
-            h('button', { type: 'button', class: 'btn ghost', onclick: function () { d.bf = o; save(); render(); openSub('sec-befehl'); } }, g ? 'Neuer Befehl' : 'Anpassen'))));
-      });
-    };
-    drawBef(); tick.push(drawBef);
-    out.bef = h('div', null, h('h3', { text: 'Typische Befehle' }), h('p', { class: 'sub', text: '„Erteilt“ schreibt den Befehl mit Uhrzeit ins Tagebuch und in die Lagemeldung und hakt den passenden Punkt im Vorgehen ab. Stimmt etwas nicht, erst „Anpassen“.' }), befBox);
     var fl = (L.folge || []).map(lageById).filter(Boolean);
     var fo = out.folge = h('div');
     fo.append(h('h3', { text: 'Lage entwickelt sich' }), h('p', { class: 'sub', text: 'Ändert sich die Lage, hier antippen. Reiter, Taktik und Einsatzart passen sich an, alle Eingaben bleiben erhalten, der Wechsel steht mit Uhrzeit im Tagebuch.' }),
@@ -6640,7 +6456,7 @@ body.glove .gbin button { min-height: 68px; }
     }
     draw(); tick.push(draw); return box;
   }
-  /* v40: Kleine Einsätze – kurzer Ablauf ohne Pflicht zu Erkundung, Befehl, Nachforderung und Abarbeitung. Andere Lage oder „Voller Ablauf“ schaltet um. */
+  /* v40: Kleine Einsätze – kurzer Ablauf ohne Pflicht zu Erkundung, Nachforderung und Abarbeitung. Andere Lage oder „Voller Ablauf“ schaltet um. */
   var KLEIN = ['oel', 'trage', 'bma', 'rwm', 'baum', 'tuer'];
   function kleinL(d) { var L = curLage(d); return !!L && KLEIN.indexOf(L.id) >= 0; }
   function klein(d) { return kleinL(d) && !d.voll; }
@@ -6650,7 +6466,7 @@ body.glove .gbin button { min-height: 68px; }
       if (x.id === 'rep') a.push({ id: 'abbr', t: 'Einsatz abgebrochen', s: '', ok: true, go: function () { if (['an', 'vo', 'ar'].indexOf(curTab()) < 0) setTab('ar'); EVQ = 'abbr'; if (EV_REDRAW) EV_REDRAW(); goTo('evbar'); } });
       a.push(x); return a;
     }, []);
-    return klein(d) ? st.filter(function (x) { return x.id === 'nf' ? nfFehlt(d).length : ['erk', 'bf', 'abl'].indexOf(x.id) < 0; }) : st;
+    return klein(d) ? st.filter(function (x) { return x.id === 'nf' ? nfFehlt(d).length : ['erk', 'abl'].indexOf(x.id) < 0; }) : st;
   }
   /* [id, Titel, Hinweis, erledigt, Sprung] in der Reihenfolge des Einsatzes */
   function guideAlle(d) {
@@ -6662,8 +6478,6 @@ body.glove .gbin button { min-height: 68px; }
       S1('lage', 'Lage und Einsatzort', d.lg ? 'Ort und Straße fehlen noch' : 'Alarmtext einfügen oder Lage antippen', d.lg && (has('ort') || has('str')), function () { openOnly('sec-daten'); }),
       S1('an', 'Eingetroffen', 'Status 4 · an der Einsatzstelle antippen', arrived(d), function () { if (has('ende')) openOnly('sec-daten'); else gEv('an'); }),
       S1('erk', 'Erkundung', ep === eg ? 'Personen, Lage und Gefahren' : ep ? 'Gefahren fehlen noch (auch „keine“)' : 'Personen fehlen noch (auch „keine“)', ep && eg, function () { openOnly('sec-gefahr'); if (ERK_SHOW) ERK_SHOW(!ep ? 0 : 2); }),
-      /* v40: Befehl vor der ersten Lagemeldung, damit „Maßnahmen eingeleitet“ schon gefüllt ist */
-      S1('bf', 'Befehl', L ? 'Beim passenden Befehl „Erteilt“ antippen' : 'Einheit, Auftrag, Ziel, Weg', d.chk['auto:bf'] || (d.diary || []).some(function (e) { return /^Befehl: /.test(e.x || ''); }), function () { if (L) openOnly('sec-ablauf'); else openSub('sec-befehl'); }),
       S1('lm1', 'Erste Lagemeldung', 'Prüfen, vorlesen, speichern', (d.lage || []).length || d.chk['auto:lm'], function () { gLm(0); }),
       S1('nf', 'Nachforderung', nfFehlt(d).length ? nfFehlt(d).join(', ') + ' anfordern' : 'Reichen die Kräfte? Auch „keine“ antippen', nfOk(d), function () { gEv('nf'); }),
       S1('abl', 'Abarbeitung', vc.n + ' von ' + vc.t + ' abgehakt, sonst „Abarbeitung fertig“', vc.n >= vc.t || d.ablF, function () { openOnly('sec-ablauf'); }),
@@ -6746,7 +6560,7 @@ body.glove .gbin button { min-height: 68px; }
           y.go();
         } }, h('i', { 'aria-hidden': 'true', text: y.ok ? '✓' : op ? '!' : String(y.i + 1) }), h('span', { text: y.t }), h('small', { text: y.ok ? 'erledigt' : op ? 'offen' : cur ? 'jetzt' : '' }));
       }),
-      d.abbr || !kleinL(d) ? null : h('button', { type: 'button', class: 'btn ghost', style: 'margin-top:6px', onclick: function () { d.voll = !d.voll; save(); guideClose(); guidePaint(); toast(d.voll ? 'Voller Ablauf: Erkundung, Befehl, Nachforderung und Abarbeitung gehören jetzt dazu.' : 'Kurzer Ablauf für kleine Einsätze.'); } }, d.voll ? 'Kurzer Ablauf reicht' : 'Mehr als gedacht? Voller Ablauf'));
+      d.abbr || !kleinL(d) ? null : h('button', { type: 'button', class: 'btn ghost', style: 'margin-top:6px', onclick: function () { d.voll = !d.voll; save(); guideClose(); guidePaint(); toast(d.voll ? 'Voller Ablauf: Erkundung, Nachforderung und Abarbeitung gehören jetzt dazu.' : 'Kurzer Ablauf für kleine Einsätze.'); } }, d.voll ? 'Kurzer Ablauf reicht' : 'Mehr als gedacht? Voller Ablauf'));
     GSH = h('div', { class: 'gov', onclick: function (e) { if (e.target === GSH) guideClose(); } }, box);
     document.body.append(GSH); x.focus();
   }
@@ -7125,7 +6939,7 @@ body.glove .gbin button { min-height: 68px; }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v40 · 22.12.2026';
+  var APPVER = 'EPF 2 · v41 · 22.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* v24: Toolbox als Symbol in der Kopfzeile – eigener Bereich ohne Reiter unten */
