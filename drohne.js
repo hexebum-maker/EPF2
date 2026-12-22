@@ -782,18 +782,18 @@ window.EPF2_DROHNE = function (A) {
   }
   /* Start-/Landezeit nachträglich korrigieren (z. B. Landung vergessen, Fly-away) – wird im Verlauf vermerkt */
   function korrZeit(d, f) {
-    var ok = function (v) { return /^([01]?\d|2[0-3]):[0-5]\d$/.test(v); };
-    var s = window.prompt('Startzeit Flug ' + f.n + ' (HH:MM)', f.start); if (s == null) return; s = s.trim();
-    var l = window.prompt('Landezeit Flug ' + f.n + ' (HH:MM)', f.land); if (l == null) return; l = l.trim();
-    if (!ok(s) || !ok(l)) { A.toast('Bitte Uhrzeit als HH:MM eingeben.'); return; }
+    var ok = function (v) { return /^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(v); }; /* v34: auch mit Sekunden (Zeiten seit v28) */
+    var s = window.prompt('Startzeit Flug ' + f.n + ' (HH:MM oder HH:MM:SS)', f.start); if (s == null) return; s = s.trim();
+    var l = window.prompt('Landezeit Flug ' + f.n + ' (HH:MM oder HH:MM:SS)', f.land); if (l == null) return; l = l.trim();
+    if (!ok(s) || !ok(l)) { A.toast('Bitte Uhrzeit als HH:MM oder HH:MM:SS eingeben.'); return; }
     if (s === f.start && l === f.land) return;
-    var m = function (v) { var p = v.split(':'); return +p[0] * 60 + +p[1]; }, dur = m(l) - m(s); if (dur < 0) dur += 1440;
+    var m = function (v) { var p = v.split(':'); return +p[0] * 60 + +p[1] + (+p[2] || 0) / 60; }, dur = m(l) - m(s); if (dur < 0) dur += 1440;
     log('Flug ' + f.n + ' Zeit korrigiert: ' + f.start + '–' + f.land + ' → ' + s + '–' + l);
-    f.start = s; f.land = l; f.dur = Math.max(1, dur); f.korr = nowT();
+    f.start = s; f.land = l; f.dur = Math.max(1, Math.round(dur)); f.korr = nowT();
     /* Zeitstempel mitziehen: neue Startzeit am Tag, der der alten Startzeit am nächsten liegt (über Mitternacht) */
     if (f.ms) {
       var o = new Date(f.ms), best = null;
-      [-1, 0, 1].forEach(function (k) { var c = new Date(o.getFullYear(), o.getMonth(), o.getDate() + k, +s.split(':')[0], +s.split(':')[1]); if (!best || Math.abs(c - o) < Math.abs(best - o)) best = c; });
+      [-1, 0, 1].forEach(function (k) { var c = new Date(o.getFullYear(), o.getMonth(), o.getDate() + k, +s.split(':')[0], +s.split(':')[1], +s.split(':')[2] || 0); if (!best || Math.abs(c - o) < Math.abs(best - o)) best = c; });
       var p2 = function (x) { return (x < 10 ? '0' : '') + x; };
       f.ms = best.getTime(); f.datum = p2(best.getDate()) + '.' + p2(best.getMonth() + 1) + '.' + best.getFullYear();
     }
@@ -861,7 +861,7 @@ window.EPF2_DROHNE = function (A) {
     wrap.append(h('div', { class: 'full' }, topBar(d, ev)));
     var times = h('div', { class: 'drgrid' });
     [['alarm', 'Alarm'], ['aus', 'Ausgerückt'], ['an', 'Eingetroffen'], ['ende', 'Einsatzende'], ['zur', 'Zurück / einsatzbereit']].forEach(function (x) {
-      var i = h('input', { type: 'time', value: d.f[x[0]] || '', 'aria-label': x[1] });
+      var i = h('input', { type: 'time', step: 1, value: d.f[x[0]] || '', 'aria-label': x[1] });
       i.addEventListener('input', function () { d.f[x[0]] = i.value; save(); });
       i.style.minWidth = '0'; i.style.flex = '1 1 auto';
       times.append(h('label', { class: 'fld' }, h('span', { text: x[1] }), h('div', { class: 'tools', style: 'flex-wrap:nowrap;min-width:0' }, i,
