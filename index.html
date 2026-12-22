@@ -249,6 +249,7 @@ input[type="time"] { font-variant-numeric: tabular-nums; }
 @media (max-width: 420px) { .evb b { font-size: 14px; } .evb { padding: 7px 6px; } }
 .evb .evt { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .evb .evt:empty { display: none; }
+.evb .evs { font-size: 13px; font-weight: 600; color: var(--muted); }
 .evb.done { border-color: var(--ok); background: var(--ok-bg); }
 .evb.done .evt { color: var(--ok); font-weight: 700; }
 .evb.cur { outline: 3px solid var(--accent); outline-offset: 1px; }
@@ -3547,10 +3548,13 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   /* ---------- Ereignis-Leiste: ein Tipp = Eintrag mit Uhrzeit, danach nur die passenden Folgefragen ---------- */
   var EV = {
     /* ­ = Trennstelle, damit am Handy drei Knöpfe nebeneinander passen, ohne mitten im Wort umzubrechen */
-    brand: [['aus', 'Aus­ge­rückt', 1], ['an', 'Ein­ge­trof­fen', 1], ['lm', 'Lage­mel­dung'], ['tr', 'Trupp geht vor'], ['wm', 'Wasser marsch', 1], ['pr', 'Person gerettet'], ['uk', 'Feuer unter Kon­trolle', 1], ['fa', 'Feuer aus', 1], ['nf', 'Nach­for­de­rung'], ['ende', 'Einsatz­ende', 1]],
-    thl: [['aus', 'Aus­ge­rückt', 1], ['an', 'Ein­ge­trof­fen', 1], ['lm', 'Lage­mel­dung'], ['pb', 'Person befreit'], ['pu', 'Patient über­geben'], ['bg', 'Betriebs­stoffe ge­bunden', 1], ['ff', 'Fahrbahn frei', 1], ['nf', 'Nach­for­de­rung'], ['ende', 'Einsatz­ende', 1]]
+    brand: [['aus', 'Aus­ge­rückt', 1], ['an', 'Ein­ge­trof­fen', 1], ['lm', 'Lage­mel­dung'], ['tr', 'Trupp geht vor'], ['wm', 'Wasser marsch', 1], ['pr', 'Person gerettet'], ['uk', 'Feuer unter Kon­trolle', 1], ['fa', 'Feuer aus', 1], ['nf', 'Nach­for­de­rung'], ['ende', 'Einsatz­ende', 1], ['ge', 'Einsatz­bereit im Geräte­haus', 1]],
+    thl: [['aus', 'Aus­ge­rückt', 1], ['an', 'Ein­ge­trof­fen', 1], ['lm', 'Lage­mel­dung'], ['pb', 'Person befreit'], ['pu', 'Patient über­geben'], ['bg', 'Betriebs­stoffe ge­bunden', 1], ['ff', 'Fahrbahn frei', 1], ['nf', 'Nach­for­de­rung'], ['ende', 'Einsatz­ende', 1], ['ge', 'Einsatz­bereit im Geräte­haus', 1]]
   };
-  var EV_TXT = { aus: 'Ausgerückt (Einsatz übernommen)', an:'Eingetroffen an der Einsatzstelle', wm: 'Wasser marsch', pr: 'Person gerettet', uk: 'Feuer unter Kontrolle', fa: 'Feuer aus', ende: 'Einsatzende', pb: 'Person befreit und an Rettungsdienst übergeben', pu: 'Patient an Rettungsdienst übergeben', bg: 'Betriebsstoffe gebunden', ff: 'Fahrbahn freigegeben' };
+  var EV_TXT = { aus: 'Ausgerückt (Einsatz übernommen)', an:'Eingetroffen an der Einsatzstelle', wm: 'Wasser marsch', pr: 'Person gerettet', uk: 'Feuer unter Kontrolle', fa: 'Feuer aus', ende: 'Einsatzende', pb: 'Person befreit und an Rettungsdienst übergeben', pu: 'Patient an Rettungsdienst übergeben', bg: 'Betriebsstoffe gebunden', ff: 'Fahrbahn freigegeben', ge: 'Einsatzbereit im Gerätehaus (Status 2)' };
+  /* v35: Funkstatus zum Ereignis (FMS), steht auf der Kachel; „Einsatzbereit im Gerätehaus“ erscheint erst nach Einsatzende */
+  var EV_ST = { aus: 3, an: 4, ge: 2 };
+  function evEnded(d) { return !!String((d.f || {}).ende || '').trim() || evList(d, 'ge').length > 0; }
   var EVQ = null, EV_TICK = null;
   function evList(d, id) { return (d.diary || []).filter(function (e) { return e.ev === id; }); }
   function grpOf(cfg, name) { return cfg.daten.concat(cfg.schluss, cfg.wetter ? [cfg.wetter] : []).filter(function (g) { return g[0] === name; })[0]; }
@@ -3651,6 +3655,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
         evBtns([['Personen ansehen oder ändern', function () { openOnly('sec-gefahr'); }]])];
     },
     pu: function () { return []; },
+    ge: function () { return [evBtns([['Zum Bericht', function () { openOnly('sec-abschluss'); }]])]; },
     bg: function (d, cfg) {
       return [h('p', { class: 'sub', style: 'margin:0', text: 'Wie viel Bindemittel? (geht ins Verbrauchsmaterial)' })].concat(cfg.verbrauch.filter(function (v) { return /Ölbinde|Bindevlies/.test(v[0]); }).map(function (v) { return vbStepper(d, v); }),
         [evBtns([['Untere Wasserbehörde informiert', function () { evNote(d, 'Untere Wasserbehörde / Umweltamt informiert'); }, function () { return hasNote(d, 'Untere Wasserbehörde / Umweltamt informiert'); }]], true)]);
@@ -3718,19 +3723,19 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     function draw() {
       box.textContent = '';
       /* Anfahrt: nur Ausgerückt, Eingetroffen, Nachforderung. Nach dem Eintreffen die übrigen Ereignisse. */
-      var an = arrived(d);
-      list = all.filter(function (e) { return an ? e[0] !== 'aus' : ['aus', 'an', 'nf'].indexOf(e[0]) >= 0; });
+      var an = arrived(d), en = evEnded(d);
+      list = all.filter(function (e) { if (e[0] === 'ge') return en; return an ? e[0] !== 'aus' : ['aus', 'an', 'nf'].indexOf(e[0]) >= 0; });
       box.append(h('div', { class: 'evh' }, h('b', { text: an ? 'Was passiert gerade?' : 'Anfahrt' }), h('span', { text: an ? 'Antippen: Eintrag mit Uhrzeit, die App fragt nur das Nötige nach.' : '„Ausgerückt“ beim Losfahren, „Eingetroffen“ an der Einsatzstelle. Danach erscheinen die übrigen Ereignisse.' })));
       var grid = h('div', { class: 'evg' }), refs = [];
       list.forEach(function (e) {
         var tx = h('span', { class: 'evt' });
-        var b = h('button', { type: 'button', class: 'evb', 'aria-expanded': e[0] === 'lm' ? null : (EVQ === e[0] ? 'true' : 'false'), onclick: function () { evFire(d, e, draw); } }, h('b', { text: e[1] }), tx);
+        var b = h('button', { type: 'button', class: 'evb', 'aria-expanded': e[0] === 'lm' ? null : (EVQ === e[0] ? 'true' : 'false'), onclick: function () { evFire(d, e, draw); } }, h('b', { text: e[1] }), EV_ST[e[0]] ? h('span', { class: 'evs', text: 'Status ' + EV_ST[e[0]] }) : null, tx);
         refs.push([e, b, tx]); grid.append(b);
       });
       box.append(grid);
       var cur = list.filter(function (e) { return e[0] === EVQ; })[0];
       if (cur && EV_FU[cur[0]]) box.append(evPanel(d, cur, draw));
-      EV_TICK = function () { if (arrived(d) !== an) { draw(); return; } refs.forEach(function (r) { var inf = evInfo(d, r[0][0], r[0][2]); r[2].textContent = inf.txt; r[1].classList.toggle('done', inf.done); r[1].classList.toggle('cur', EVQ === r[0][0]); }); };
+      EV_TICK = function () { if (arrived(d) !== an || evEnded(d) !== en) { draw(); return; } refs.forEach(function (r) { var inf = evInfo(d, r[0][0], r[0][2]); r[2].textContent = inf.txt; r[1].classList.toggle('done', inf.done); r[1].classList.toggle('cur', EVQ === r[0][0]); }); };
       EV_TICK();
     }
     draw();
@@ -5875,10 +5880,10 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     /* v24: Reihenfolge wie im Einsatz – Besatzung sitzt, Ausrücken, während der Anfahrt Lage und Ort, Eintreffen, Erkundung, erste Lagemeldung */
     var an = arrived(d);
     if (!crewCount(d).total) return { t: 'Besatzung eintragen', s: 'Wer sitzt auf dem Fahrzeug? AGT markieren', go: function () { openOnly('sec-besatzung'); } };
-    if (!an && !evList(d, 'aus').length && !String(d.f.aus || '').trim()) return { t: 'Ausgerückt', s: 'Beim Losfahren antippen – Uhrzeit kommt ins Tagebuch', go: function () { evGo('aus'); } };
+    if (!an && !evList(d, 'aus').length && !String(d.f.aus || '').trim()) return { t: 'Ausgerückt', s: 'Status 3 · Beim Losfahren antippen – Uhrzeit kommt ins Tagebuch', go: function () { evGo('aus'); } };
     if (!d.lg) return { t: 'Einsatzlage wählen', s: 'Alarmtext einfügen oder Lage antippen', go: function () { openOnly('sec-daten'); } };
     if (!String(d.f.str || '').trim() && !String(d.f.ort || '').trim()) return { t: 'Einsatzort eintragen', s: 'Ort und Straße – oder „Hier“ an der Einsatzstelle', go: function () { openOnly('sec-daten'); } };
-    if (!an) return { t: 'Eingetroffen', s: 'An der Einsatzstelle antippen', go: function () { evGo('an'); } };
+    if (!an) return { t: 'Eingetroffen', s: 'Status 4 · An der Einsatzstelle antippen', go: function () { evGo('an'); } };
     if (!(d.lage || []).length) {
       var erk = ((d.c || {})['Erkundung'] || []).length;
       if (!erk) return { t: 'Erkundung', s: 'Was ist los? Erkundung, Personen, Ausbreitung, Gefahren antippen', go: function () { openOnly('sec-gefahr'); } };
@@ -5889,6 +5894,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
       if (ac.t && ac.n < ac.t) return { t: 'Abarbeitung', s: ac.n + ' von ' + ac.t + ' Punkten erledigt – weiter abhaken', go: function () { openOnly('sec-ablauf'); } };
       return { t: 'Einsatzende', s: 'Alles erledigt? Dann Einsatzende eintragen', go: function () { evGo('ende'); } };
     }
+    if (d.sent && !d.sent.zw && !evList(d, 'ge').length) return { t: 'Einsatzbereit im Gerätehaus', s: 'Status 2 · Fahrzeug wieder einsatzbereit? Dann antippen', go: function () { evGo('ge'); } };
     return { t: 'Bericht abschließen', s: 'Abschluss prüfen und Bericht weitergeben', go: function () { openOnly('sec-abschluss'); } };
   }
   /* ---------- EPF 2: Lagemeldung im Vorlesemodus (große Schrift, Zeile für Zeile) ---------- */
@@ -6269,7 +6275,7 @@ body.glove { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
     document.body.append(ov); document.body.classList.add('setopen'); SET_OPEN = ov;
     x.focus();
   }
-  var APPVER = 'EPF 2 · v34 · 22.12.2026';
+  var APPVER = 'EPF 2 · v35 · 22.12.2026';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SET_OPEN) closeSettings(); });
   (function () { var g = document.getElementById('hgear'); if (g) { g.append(icon('gear', 26)); g.addEventListener('click', openSettings); } })();
   /* v24: Toolbox als Symbol in der Kopfzeile – eigener Bereich ohne Reiter unten */
